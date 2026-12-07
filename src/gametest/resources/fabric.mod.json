@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "cmsj_pets_gametest",
+	"version": "1.0.0",
+	"name": "CMSJ Pets client gametests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.cmsj.gametest.PetScreenGameTest",
+			"com.cmsj.gametest.PetsListGameTest",
+			"com.cmsj.gametest.PetLevelGameTest",
+			"com.cmsj.gametest.PetDownedGameTest",
+			"com.cmsj.gametest.PetCatalogGameTest",
+			"com.cmsj.gametest.PetSustenanceGameTest",
+			"com.cmsj.gametest.PetMountGameTest",
+			"com.cmsj.gametest.PetFightersGameTest",
+			"com.cmsj.gametest.PetCompanionsGameTest",
+			"com.cmsj.gametest.PetCollarConfigGameTest",
+			"com.cmsj.gametest.PetGuardiansGameTest"
+		]
+	},
+	"depends": {
+		"cmsj_pets": "*"
+	}
+}

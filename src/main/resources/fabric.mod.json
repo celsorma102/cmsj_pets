@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "cmsj_pets",
+	"version": "${version}",
+	"name": "CMSJ Pets",
+	"description": "Turns vanilla mobs into pets that fight and help the way they already do in the game.",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/cmsj_pets/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.cmsj.Cmsj_pets"
+		],
+		"client": [
+			"com.cmsj.client.Cmsj_petsClient"
+		]
+	},
+	"mixins": [
+		"cmsj_pets.mixins.json",
+		{
+			"config": "cmsj_pets.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,371 @@
+package com.cmsj.pet.skill;
+
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Locale;
+
+/**
+ * Everything a skill can raise. Attribute stats become attribute modifiers; the others are read by the
+ * ability hooks ({@link PetAbilities}). A pet's value of a stat is the sum of {@code perRank * rank} of its skills.
+ */
+public enum PetStat {
+	MAX_HEALTH(Unit.FLAT, Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE),
+	ARMOR(Unit.FLAT, Attributes.ARMOR, AttributeModifier.Operation.ADD_VALUE),
+	ATTACK_DAMAGE(Unit.FLAT, Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE),
+	SPEED(Unit.PERCENT, Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+	FOLLOW_RANGE(Unit.BLOCKS, Attributes.FOLLOW_RANGE, AttributeModifier.Operation.ADD_VALUE),
+	KNOCKBACK_RESISTANCE(Unit.PERCENT, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE),
+
+	/** Health healed every 5 seconds. */
+	REGEN(Unit.FLAT),
+	CRIT_CHANCE(Unit.PERCENT),
+	DODGE(Unit.PERCENT),
+	LIFESTEAL(Unit.PERCENT),
+	/** Extra damage while the pet is below half health. */
+	FURY(Unit.PERCENT),
+	/** Extra damage against targets below 30% health. */
+	EXECUTE(Unit.PERCENT),
+	THORNS(Unit.PERCENT),
+	PROJECTILE_GUARD(Unit.PERCENT),
+	FIRE_GUARD(Unit.PERCENT),
+	BLAST_GUARD(Unit.PERCENT),
+	/** On hit: seconds of fire / Slowness / Weakness / Poison / heavy Slowness. */
+	BURN(Unit.SECONDS),
+	SLOW(Unit.SECONDS),
+	WEAKEN(Unit.SECONDS),
+	POISON(Unit.SECONDS),
+	STUN(Unit.SECONDS),
+	/** On hit: marks the target; the owner and the owner's pets deal this much more damage to it. */
+	MARK(Unit.PERCENT),
+	SHOCKWAVE(Unit.FLAT),
+
+	ARROW_DAMAGE(Unit.FLAT),
+	DRAW_SPEED(Unit.PERCENT),
+	VOLLEY(Unit.FLAG),
+	SCAVENGER(Unit.PERCENT),
+	HUNTER_SENSE(Unit.FLAG),
+
+	EXPLOSION_DAMAGE(Unit.PERCENT),
+	BLAST_RADIUS(Unit.BLOCKS),
+	FUSE(Unit.PERCENT),
+	RECHARGE(Unit.PERCENT),
+	HEALING_BLAST(Unit.FLAT),
+	CHARGED(Unit.FLAG),
+	LAST_SPARK(Unit.FLAG),
+
+	WAR_CRY(Unit.FLAG),
+	UNDYING(Unit.FLAG),
+
+	// ---- catalogue: generic
+	JUMP(Unit.FLAT, Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_VALUE),
+	/** Less damage from every source. */
+	DAMAGE_GUARD(Unit.PERCENT),
+	/** Extra damage from magic (potions, notes). */
+	MAGIC_DAMAGE(Unit.PERCENT),
+
+	// ---- wolf
+	/** Extra damage for each of the owner's other pets within 8 blocks (up to 3). */
+	PACK(Unit.PERCENT),
+	/** Alpha howl: Strength and Speed for the owner's pets while fighting. */
+	HOWL(Unit.FLAG),
+	/** Guardian: leaps at whoever hurts the owner. */
+	GUARDIAN(Unit.FLAG),
+	/** Loyalty: less damage while the owner is close. */
+	LOYALTY(Unit.FLAG),
+
+	// ---- zombie
+	/** Horde: a kill raises a zombie ally for a while. */
+	HORDE(Unit.FLAG),
+	/** Feast: kills feed the owner. */
+	FEAST(Unit.FLAG),
+	/** Immune to Poison, Weakness, Slowness and Hunger. */
+	RESILIENT(Unit.FLAG),
+
+	// ---- spider
+	/** Ambush: double damage on the first hit on each target. */
+	AMBUSH(Unit.FLAG),
+	/** Web: hits trap the target in a cobweb. */
+	WEB(Unit.FLAG),
+	/** Cocoon: at low health, wraps itself and heals. */
+	COCOON(Unit.FLAG),
+
+	// ---- blaze
+	/** Inferno: fireballs burst and burn enemies around the hit. */
+	INFERNO(Unit.FLAG),
+	/** Fire blessing: Fire Resistance for the owner nearby. */
+	FIRE_BLESSING(Unit.FLAG),
+	/** Flame shield: melee attackers burn and get hurt. */
+	FLAME_SHIELD(Unit.FLAG),
+
+	// ---- breeze
+	/** Cyclone: wind charges lift the target and hurt more. */
+	CYCLONE(Unit.FLAG),
+	/** Updraft: no fall damage for the owner nearby. */
+	UPDRAFT(Unit.FLAG),
+	/** Gust guard: melee attackers are blown away. */
+	GUST_GUARD(Unit.FLAG),
+
+	// ---- witch
+	/** Corrosion: harmful potions also wither. */
+	CORROSION(Unit.FLAG),
+	/** Healer: heals the owner and the owner's pets when they are hurt. */
+	HEALER(Unit.FLAG),
+	/** Elixir: drinks a strong potion at low health. */
+	ELIXIR(Unit.FLAG),
+
+	// ---- bee
+	/** Faster stinger regrowth. */
+	STINGER(Unit.PERCENT),
+	/** Swarm: a sting calls two helper bees. */
+	SWARM(Unit.FLAG),
+	/** Pollinator: crops around the owner grow. */
+	POLLINATOR(Unit.FLAG),
+	/** Honey aura: Absorption for the owner. */
+	HONEY_AURA(Unit.FLAG),
+
+	// ---- fox
+	/** Picks up items in this radius and brings them to the owner. */
+	COLLECT_RADIUS(Unit.BLOCKS),
+	/** Plunder: enemies killed by the fox drop their loot twice. */
+	PLUNDER(Unit.FLAG),
+	/** Lucky find: digs up a small treasure now and then. */
+	LUCKY_FIND(Unit.FLAG),
+	/** Trickster: invisibility and speed after being hurt. */
+	TRICKSTER(Unit.FLAG),
+
+	// ---- allay
+	/** Damage of the allay's sharp note. */
+	NOTE_DAMAGE(Unit.FLAT),
+	/** Symphony: the note jumps to two more enemies. */
+	SYMPHONY(Unit.FLAG),
+	/** Magnet: items around the owner fly into their inventory. */
+	MAGNET(Unit.FLAG),
+	/** Lullaby: calms and slows enemies around. */
+	LULLABY(Unit.FLAG),
+
+	// ---- horse
+	/** Damage of the kick at melee attackers. */
+	KICK(Unit.FLAT),
+	/** Trample: running into enemies while ridden hurts them. */
+	TRAMPLE(Unit.FLAG),
+	/** Gallop: a burst of speed every 20 s while ridden. */
+	GALLOP(Unit.FLAG),
+	/** Rider guard: the rider takes less damage. */
+	RIDER_GUARD(Unit.FLAG),
+
+	// ---- second combat batch, see PetFighters
+	// polar bear
+	/** Maul: a heavy blow that hits every enemy around the target. */
+	MAUL(Unit.FLAG),
+	/** Frost walk: water freezes under the bear and its owner. */
+	FROST_WALK(Unit.FLAG),
+	/** Protective instinct: Strength and Resistance when the owner is hurt. */
+	PROTECTIVE_INSTINCT(Unit.FLAG),
+	// enderman
+	/** Shadow step: teleports behind a far target; the next hit deals double. */
+	SHADOW_STEP(Unit.FLAG),
+	/** Void pocket: opens the owner's ender chest. */
+	VOID_POCKET(Unit.FLAG),
+	/** Rain ward: no longer hurt by water and rain. */
+	RAIN_WARD(Unit.FLAG),
+	// slime
+	/** Crush: landing on enemies hurts and slows them. */
+	CRUSH(Unit.FLAG),
+	/** Split: in a fight, buds off two small slimes for a while. */
+	SPLIT(Unit.FLAG),
+	/** Sticky body: melee attackers get stuck. */
+	STICKY_BODY(Unit.FLAG),
+	// evoker
+	/** Fang storm: a ring of fangs rises around whoever the fangs bite. */
+	FANG_STORM(Unit.FLAG),
+	/** Legion: two more vexes in every summon. */
+	LEGION(Unit.FLAG),
+	/** Undying pact: saves the owner from death like a totem. */
+	UNDYING_PACT(Unit.FLAG),
+
+	// ---- third combat batch, see PetGuardians
+	// iron golem
+	/** Seismic slam: a hit shakes the ground, hurting and launching the enemies around the target. */
+	SEISMIC_SLAM(Unit.FLAG),
+	/** Taunt: monsters going for the owner turn to the golem. */
+	TAUNT(Unit.FLAG),
+	/** Iron skin: Resistance II and Absorption when its health runs low. */
+	IRON_SKIN(Unit.FLAG),
+	// snow golem
+	/** Blizzard: a fan of snowballs every few seconds. */
+	BLIZZARD(Unit.FLAG),
+	/** Deep freeze: snowballs freeze and slow. */
+	DEEP_FREEZE(Unit.FLAG),
+	/** Cold heart: no longer melts in heat, rain or water. */
+	COLD_HEART(Unit.FLAG),
+	// cave spider
+	/** Neurotoxin: bites always poison (Poison II, any difficulty) and cause Nausea. */
+	NEUROTOXIN(Unit.FLAG),
+	/** Brood: in a fight, calls two cave spiders for a while. */
+	BROOD(Unit.FLAG),
+	/** Antivenom: the spider and its owner can't be poisoned. */
+	ANTIVENOM(Unit.FLAG),
+	// wither skeleton
+	/** Decay: every hit makes the Wither on the target stronger (up to III). */
+	DECAY(Unit.FLAG),
+	/** Skull collector: its kills may drop the victim's head. */
+	SKULL_COLLECTOR(Unit.FLAG),
+	/** Soul shield: the owner can't get Wither and resists fire while burning. */
+	SOUL_SHIELD(Unit.FLAG),
+
+	// ---- sustenance (passive) pets, see PetPassives
+	/** Chance of one more item per production (over 100%: more items). */
+	YIELD(Unit.PERCENT),
+	/** Shorter time between productions. */
+	PRODUCE_RATE(Unit.PERCENT),
+	/** Chance of the rare item in a production. */
+	QUALITY(Unit.PERCENT),
+	/** Productions go straight to the owner's inventory. */
+	BARN(Unit.FLAG),
+	/** More blocks of range for the pet's auras. */
+	AURA_RANGE(Unit.BLOCKS),
+	/** Longer buffs and effects. */
+	BUFF_DURATION(Unit.PERCENT),
+	/** More experience for the owner's pets nearby. */
+	INSPIRE(Unit.PERCENT),
+	/** Seconds of Speed II when hurt. */
+	FLEE(Unit.SECONDS),
+	/** Whoever hurts the pet glows. */
+	ALARM(Unit.FLAG),
+	// cow
+	ENCHANTED_MILK(Unit.FLAG),
+	SANCTUARY(Unit.FLAG),
+	HERD_BOND(Unit.FLAG),
+	// chicken
+	GOLDEN_EGG(Unit.FLAG),
+	SKY_RIDE(Unit.FLAG),
+	PHOENIX(Unit.FLAG),
+	// sheep
+	ENDLESS_WOOL(Unit.FLAG),
+	WOOL_MANTLE(Unit.FLAG),
+	WOOL_CLOUD(Unit.FLAG),
+	// pig
+	TRUFFLE(Unit.FLAG),
+	FULL_BELLY(Unit.FLAG),
+	STEED(Unit.FLAG),
+	// rabbit
+	BURROW(Unit.FLAG),
+	LUCKY_FOOT(Unit.FLAG),
+	BLINK(Unit.FLAG),
+	// goat
+	SHEPHERD(Unit.FLAG),
+	WAR_HORN(Unit.FLAG),
+	/** Mountain feet: no fall damage and no knockback. */
+	MOUNTAIN_FEET(Unit.FLAG, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE),
+
+	// ---- second sustenance batch, see PetCompanions
+	// sniffer
+	ANCIENT_DIG(Unit.FLAG),
+	DIG_BUDDY(Unit.FLAG),
+	/** Ancient bulk: less damage and no knockback. */
+	ANCIENT_BULK(Unit.FLAG, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE),
+	// cat
+	HUNTER_GIFT(Unit.FLAG),
+	CREEPER_WARD(Unit.FLAG),
+	NINE_LIVES(Unit.FLAG),
+	// axolotl
+	PEARL_DIVER(Unit.FLAG),
+	TIDAL_BLESSING(Unit.FLAG),
+	HYDRATED(Unit.FLAG),
+	// armadillo
+	ARMOR_SMITH(Unit.FLAG),
+	SHELL_GUARD(Unit.FLAG),
+	SPIKED_SHELL(Unit.FLAG),
+	// mooshroom
+	SUSPICIOUS_STEW(Unit.FLAG),
+	MUSHROOM_FEAST(Unit.FLAG),
+	SPORE_CLOUD(Unit.FLAG),
+	// parrot
+	PIRATE_LOOT(Unit.FLAG),
+	LOOKOUT(Unit.FLAG),
+	EVASIVE_FLIGHT(Unit.FLAG),
+
+	// ---- mounts, see PetMounts
+	FLY_SPEED(Unit.PERCENT, Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+	WATER_SPEED(Unit.PERCENT, Attributes.WATER_MOVEMENT_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE),
+	/** Less fall damage for the mount and its rider. */
+	FALL_GUARD(Unit.PERCENT),
+	/** Seconds of Speed II when the mount or its rider is hurt. */
+	SPUR(Unit.SECONDS),
+	/** Slower hunger. */
+	TIRELESS(Unit.PERCENT),
+	/** Rows of 9 slots of the saddlebags. */
+	SADDLEBAGS(Unit.FLAT),
+	/** Blocks around the ridden mount from which items fly into the saddlebags (or to the rider). */
+	COLLECT(Unit.BLOCKS),
+	/** Less damage for the owner while riding. */
+	RIDER_SHIELD(Unit.PERCENT),
+	/** Night Vision for the owner while riding. */
+	NIGHT_EYES(Unit.FLAG),
+	// donkey and mule
+	CARAVAN(Unit.FLAG),
+	DEEP_BAGS(Unit.FLAG),
+	STUBBORN_KICK(Unit.FLAG),
+	// llama
+	TREK(Unit.FLAG),
+	SPIT_GUARD(Unit.FLAG),
+	THICK_WOOL(Unit.FLAG),
+	// camel
+	DUNE_RUNNER(Unit.FLAG),
+	OASIS(Unit.FLAG),
+	SANDSTORM(Unit.FLAG),
+	// happy ghast
+	TAILWIND(Unit.FLAG),
+	CLOUD_DOCK(Unit.FLAG),
+	GHAST_GUARD(Unit.FLAG);
+
+	private final Unit unit;
+	private final @Nullable Holder<Attribute> attribute;
+	private final AttributeModifier.Operation operation;
+
+	PetStat(Unit unit) {
+		this(unit, null, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	PetStat(Unit unit, @Nullable Holder<Attribute> attribute, AttributeModifier.Operation operation) {
+		this.unit = unit;
+		this.attribute = attribute;
+		this.operation = operation;
+	}
+
+	public Unit unit() {
+		return unit;
+	}
+
+	public @Nullable Holder<Attribute> attribute() {
+		return attribute;
+	}
+
+	public AttributeModifier.Operation operation() {
+		return operation;
+	}
+
+	/** How a value of this stat is shown: "+1.5", "12%", "3 s", "4 blocks". */
+	public String format(float value) {
+		return switch (unit) {
+			case FLAT -> trim(value);
+			case PERCENT -> trim(value * 100.0F) + "%";
+			case SECONDS -> trim(value) + "s";
+			case BLOCKS -> trim(value);
+			case FLAG -> "";
+		};
+	}
+
+	private static String trim(float value) {
+		float rounded = Math.round(value * 100.0F) / 100.0F;
+		return rounded == (int) rounded ? Integer.toString((int) rounded) : String.format(Locale.ROOT, "%s", rounded);
+	}
+
+	public enum Unit {
+		FLAT, PERCENT, SECONDS, BLOCKS, FLAG
+	}
+}

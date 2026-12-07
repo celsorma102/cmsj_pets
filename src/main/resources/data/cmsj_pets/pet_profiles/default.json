@@ -1,0 +1,8 @@
+{
+  "max_level": 30,
+  "xp_base": 20,
+  "xp_exponent": 1.35,
+  "damage_xp": 0.5,
+  "kill_xp": 1.0,
+  "collar": "leather"
+}
