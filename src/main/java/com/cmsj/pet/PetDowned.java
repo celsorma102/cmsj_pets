@@ -1,5 +1,6 @@
 package com.cmsj.pet;
 
+import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRecord;
 import com.cmsj.pet.roster.PetRoster;
@@ -118,7 +119,7 @@ public final class PetDowned {
 		}
 		level.playSound(null, pet.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 1.0F, 0.6F);
 		level.sendParticles(ParticleTypes.POOF, pet.getX(), pet.getY(0.3), pet.getZ(), 12, pet.getBbWidth() / 2.0, 0.2, pet.getBbWidth() / 2.0, 0.02);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner != null) {
 			owner.sendSystemMessage(Component.translatable("message.cmsj_pets.downed", PetRoster.nameOf(pet), downedTicks() / 20));
 		}
@@ -135,7 +136,7 @@ public final class PetDowned {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY(0.5), pet.getZ(), 20,
 				pet.getBbWidth() / 2.0, pet.getBbHeight() / 2.0, pet.getBbWidth() / 2.0, 0.1);
 		level.playSound(null, pet.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.5F, 1.0F);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner != null) {
 			owner.sendOverlayMessage(Component.translatable("message.cmsj_pets.revived", PetRoster.nameOf(pet)));
 		}
@@ -147,7 +148,7 @@ public final class PetDowned {
 	 * @return false if the owner is offline (the pet stays down until they come back)
 	 */
 	public static boolean knockOut(Mob pet) {
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner == null) {
 			return false;
 		}
@@ -173,11 +174,11 @@ public final class PetDowned {
 			return;
 		}
 		int left = pet.getAttachedOrElse(PetAttachments.DOWNED, downedTicks());
-		if (com.cmsj.pet.kind.PetPassives.tryPhoenix(pet, left)) {
+		if (PetPassives.tryPhoenix(pet, left)) {
 			return;
 		}
 		pet.setTarget(null);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		boolean reviving = owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == level
 				&& owner.isShiftKeyDown() && owner.distanceToSqr(pet) <= REVIVE_RANGE * REVIVE_RANGE;
 
@@ -218,10 +219,5 @@ public final class PetDowned {
 	private static String bar(int progress, int total) {
 		int filled = Math.round(10.0F * progress / total);
 		return "■".repeat(filled) + "□".repeat(10 - filled);
-	}
-
-	private static @Nullable ServerPlayer owner(Mob pet) {
-		PetData data = Pets.get(pet);
-		return data == null || pet.level().getServer() == null ? null : pet.level().getServer().getPlayerList().getPlayer(data.owner());
 	}
 }

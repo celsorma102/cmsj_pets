@@ -1,10 +1,12 @@
 package com.cmsj.pet.level;
 
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.roster.PetRoster;
+import com.cmsj.pet.skill.PetSkills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -121,7 +123,7 @@ public final class PetLevels {
 			}
 			Mob helper = petOf(PetRoster.findLoaded(level.getServer(), hit.getKey()));
 			if (helper != null && !Pets.sameTeam(helper, victim)) {
-				addXp(helper, killXp(helper, victim) * com.cmsj.pet.PetConfig.get().assistShare());
+				addXp(helper, killXp(helper, victim) * PetConfig.get().assistShare());
 			}
 		}
 	}
@@ -149,7 +151,7 @@ public final class PetLevels {
 		if (data == null || amount <= 0.0F) {
 			return;
 		}
-		amount *= com.cmsj.pet.kind.PetPassives.xpMultiplier(pet);
+		amount *= PetPassives.xpMultiplier(pet);
 		PetProfile profile = PetProfiles.get(pet.getType());
 		int level = Math.clamp(data.level(), 1, profile.maxLevel());
 		if (level >= profile.maxLevel()) {
@@ -189,7 +191,7 @@ public final class PetLevels {
 			PetData data = Pets.get(pet);
 			ServerPlayer owner = data == null ? null : serverLevel.getServer().getPlayerList().getPlayer(data.owner());
 			if (owner != null) {
-				owner.sendSystemMessage(Component.translatable(com.cmsj.pet.skill.PetSkills.isMilestone(level)
+				owner.sendSystemMessage(Component.translatable(PetSkills.isMilestone(level)
 						? "message.cmsj_pets.level_up.milestone" : "message.cmsj_pets.level_up", PetRoster.nameOf(pet), level));
 			}
 		}

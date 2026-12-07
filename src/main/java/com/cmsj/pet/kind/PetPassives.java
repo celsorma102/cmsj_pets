@@ -2,19 +2,19 @@ package com.cmsj.pet.kind;
 
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetCategory;
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.level.PetProfiles;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -24,19 +24,23 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.cow.MushroomCow;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.sheep.Sheep;
-import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -50,11 +54,14 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.effect;
+import static com.cmsj.pet.PetHelpers.has;
+import static com.cmsj.pet.PetHelpers.owner;
 
 /**
  * Sustenance (passive) pets: they never attack. They produce items while fed, support the owner and the owner's pets,
@@ -115,27 +122,19 @@ public final class PetPassives {
 		return entity instanceof Mob mob && Pets.isPet(mob) && PetCategory.isPassive(mob) && !PetDowned.isDowned(mob);
 	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	private static void cooldown(Mob pet, PetStat stat, int ticks) {
-		com.cmsj.pet.skill.PetCooldowns.start(pet, stat, ticks);
+		PetCooldowns.start(pet, stat, ticks);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
-	private static @Nullable ServerPlayer owner(Mob pet) {
-		PetData data = Pets.get(pet);
-		MinecraftServer server = pet.level().getServer();
-		return data == null || server == null ? null : server.getPlayerList().getPlayer(data.owner());
-	}
 
 	private static @Nullable ServerPlayer ownerNear(Mob pet, double range) {
 		ServerPlayer owner = owner(pet);
@@ -168,15 +167,12 @@ public final class PetPassives {
 		return found;
 	}
 
-	private static void effect(LivingEntity entity, Holder<MobEffect> effect, int ticks, int amplifier) {
-		entity.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true));
-	}
 
 	// ---------------------------------------------------------------- production
 
 	/** Ticks between productions for this pet. */
 	public static int produceTicks(Mob pet) {
-		return Math.round(PRODUCE_TICKS * com.cmsj.pet.PetConfig.get().productionMultiplier() * (1.0F - Math.min(0.6F, PetSkills.stat(pet, PetStat.PRODUCE_RATE))));
+		return Math.round(PRODUCE_TICKS * PetConfig.get().productionMultiplier() * (1.0F - Math.min(0.6F, PetSkills.stat(pet, PetStat.PRODUCE_RATE))));
 	}
 
 	private static void produceTick(ServerLevel level, Mob pet, UUID owner, int step) {
@@ -237,15 +233,15 @@ public final class PetPassives {
 					.get(pet.getRandom().nextInt(4)));
 			case Rabbit ignored -> new ItemStack(Items.RABBIT_HIDE);
 			case Goat ignored -> new ItemStack(Items.RAW_COPPER);
-			case net.minecraft.world.entity.animal.sniffer.Sniffer ignored ->
+			case Sniffer ignored ->
 					new ItemStack(pet.getRandom().nextBoolean() ? Items.TORCHFLOWER_SEEDS : Items.PITCHER_POD);
-			case net.minecraft.world.entity.animal.feline.Cat ignored -> new ItemStack(Items.STRING);
-			case net.minecraft.world.entity.animal.axolotl.Axolotl ignored -> new ItemStack(Items.CLAY_BALL, 2);
-			case net.minecraft.world.entity.animal.armadillo.Armadillo ignored -> new ItemStack(Items.ARMADILLO_SCUTE);
-			case net.minecraft.world.entity.animal.cow.MushroomCow mooshroom ->
-					new ItemStack(mooshroom.getVariant() == net.minecraft.world.entity.animal.cow.MushroomCow.Variant.BROWN
+			case Cat ignored -> new ItemStack(Items.STRING);
+			case Axolotl ignored -> new ItemStack(Items.CLAY_BALL, 2);
+			case Armadillo ignored -> new ItemStack(Items.ARMADILLO_SCUTE);
+			case MushroomCow mooshroom ->
+					new ItemStack(mooshroom.getVariant() == MushroomCow.Variant.BROWN
 							? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM, 2);
-			case net.minecraft.world.entity.animal.parrot.Parrot ignored -> new ItemStack(Items.FEATHER, 2);
+			case Parrot ignored -> new ItemStack(Items.FEATHER, 2);
 			default -> new ItemStack(Items.WHEAT_SEEDS);
 		};
 	}
@@ -258,12 +254,12 @@ public final class PetPassives {
 			case Pig ignored -> new ItemStack(Items.EMERALD);
 			case Rabbit ignored -> new ItemStack(Items.RABBIT_FOOT);
 			case Goat ignored -> new ItemStack(Items.RAW_IRON);
-			case net.minecraft.world.entity.animal.sniffer.Sniffer ignored -> new ItemStack(Items.SNIFFER_EGG);
-			case net.minecraft.world.entity.animal.feline.Cat ignored -> new ItemStack(Items.PHANTOM_MEMBRANE);
-			case net.minecraft.world.entity.animal.axolotl.Axolotl ignored -> new ItemStack(Items.GLOW_BERRIES, 3);
-			case net.minecraft.world.entity.animal.armadillo.Armadillo ignored -> new ItemStack(Items.ARMADILLO_SCUTE, 3);
-			case net.minecraft.world.entity.animal.cow.MushroomCow ignored -> new ItemStack(Items.MUSHROOM_STEW);
-			case net.minecraft.world.entity.animal.parrot.Parrot ignored -> new ItemStack(Items.MUSIC_DISC_CAT);
+			case Sniffer ignored -> new ItemStack(Items.SNIFFER_EGG);
+			case Cat ignored -> new ItemStack(Items.PHANTOM_MEMBRANE);
+			case Axolotl ignored -> new ItemStack(Items.GLOW_BERRIES, 3);
+			case Armadillo ignored -> new ItemStack(Items.ARMADILLO_SCUTE, 3);
+			case MushroomCow ignored -> new ItemStack(Items.MUSHROOM_STEW);
+			case Parrot ignored -> new ItemStack(Items.MUSIC_DISC_CAT);
 			default -> new ItemStack(Items.WHEAT);
 		};
 	}
@@ -634,7 +630,7 @@ public final class PetPassives {
 	/** Test helper: clears the production progress and cooldowns of a pet. */
 	public static void resetTimers(Mob pet) {
 		PROGRESS.remove(pet.getUUID());
-		com.cmsj.pet.skill.PetCooldowns.reset(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	public static void resetMantle(Player player) {

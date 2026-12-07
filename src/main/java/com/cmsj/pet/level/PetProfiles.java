@@ -1,6 +1,7 @@
 package com.cmsj.pet.level;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.PetConfig;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
@@ -30,7 +31,7 @@ public final class PetProfiles extends SimpleJsonResourceReloadListener<PetProfi
 
 	public static PetProfile get(EntityType<?> type) {
 		PetProfile profile = byType.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type), fallback);
-		int cap = com.cmsj.pet.PetConfig.get().maxLevel();
+		int cap = PetConfig.get().maxLevel();
 		return profile.maxLevel() <= cap ? profile : profile.withMaxLevel(cap);
 	}
 

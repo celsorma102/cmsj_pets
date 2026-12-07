@@ -5,6 +5,7 @@ import com.cmsj.item.ModItems;
 import com.cmsj.menu.PetMenu;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.menu.RenamePetPayload;
+import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.PetStance;
@@ -104,7 +105,7 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 		}));
 		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 38, new ItemStack(Items.ENCHANTED_BOOK),
 				Component.translatable("container.cmsj_pets.pet.skills"), false, this::openSkills));
-		if (pet != null && com.cmsj.pet.PetCategory.isMount(pet)) {
+		if (pet != null && PetCategory.isMount(pet)) {
 			addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 68, new ItemStack(Items.BUNDLE),
 					Component.translatable("container.cmsj_pets.pet.saddlebags"), false, () -> pressButton(PetMenu.BUTTON_BAGS)));
 		}

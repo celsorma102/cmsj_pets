@@ -1,6 +1,7 @@
 package com.cmsj.gametest;
 
 import com.cmsj.client.screen.PetsScreen;
+import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.roster.PetActionPayload;
@@ -11,6 +12,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +26,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.List;
 import java.util.UUID;
 
 /** The "My pets" screen: listing, storing, summoning, limits, releasing and recalling a far pet. */
@@ -83,9 +87,9 @@ public class PetsListGameTest implements FabricClientGameTest {
 			context.runOnClient(minecraft -> {
 				// Select the stored skeleton so the screenshot shows its details.
 				var screen = (PetsScreen) minecraft.gui.screen();
-				screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(
+				screen.mouseClicked(new MouseButtonEvent(
 						(screen.width - 320) / 2.0 + 30, (screen.height - 236) / 2.0 + 26 + 25 * 6 + 5,
-						new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+						new MouseButtonInfo(0, 0)), false);
 			});
 			context.waitTicks(10);
 			context.takeScreenshot("pets_list_full");
@@ -99,7 +103,7 @@ public class PetsListGameTest implements FabricClientGameTest {
 			singleplayer.getServer().runOnServer(server -> player(server).setHealth(player(server).getMaxHealth()));
 			context.waitTicks(100);
 			check(singleplayer, server -> player(server).getHealth() == player(server).getMaxHealth()
-					&& wildZombies(server).stream().allMatch(mob -> mob.getTarget() != player(server) && mob.hasAttached(com.cmsj.pet.PetAttachments.TRUCE)),
+					&& wildZombies(server).stream().allMatch(mob -> mob.getTarget() != player(server) && mob.hasAttached(PetAttachments.TRUCE)),
 					"the released zombie should not attack its former owner during the truce");
 			// After that it is a normal hostile zombie again: remove it before it kills the player.
 			singleplayer.getServer().runOnServer(server -> wildZombies(server).forEach(Mob::discard));
@@ -143,7 +147,7 @@ public class PetsListGameTest implements FabricClientGameTest {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
-	private static java.util.List<Mob> wildZombies(MinecraftServer server) {
+	private static List<Mob> wildZombies(MinecraftServer server) {
 		return player(server).level().getEntitiesOfClass(Mob.class, player(server).getBoundingBox().inflate(16),
 				mob -> mob.getType() == EntityTypes.ZOMBIE && !Pets.isPet(mob));
 	}

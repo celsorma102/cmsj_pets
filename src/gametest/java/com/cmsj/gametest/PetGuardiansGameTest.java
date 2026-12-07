@@ -1,6 +1,7 @@
 package com.cmsj.gametest;
 
 import com.cmsj.item.CollarTier;
+import com.cmsj.item.ModItems;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetCategory;
@@ -20,10 +21,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal;
 import net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
@@ -314,10 +318,10 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 
 	private static void useCollar(MinecraftServer server, Mob mob) {
 		ServerPlayer player = player(server);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.cmsj.item.ModItems.DIAMOND_COLLAR, 4));
-		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(player, level(server),
-				net.minecraft.world.InteractionHand.MAIN_HAND, mob, null);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DIAMOND_COLLAR, 4));
+		UseEntityCallback.EVENT.invoker().interact(player, level(server),
+				InteractionHand.MAIN_HAND, mob, null);
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 	}
 
 	// ---------------------------------------------------------------- helpers

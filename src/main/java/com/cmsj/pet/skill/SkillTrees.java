@@ -1,5 +1,6 @@
 package com.cmsj.pet.skill;
 
+import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.skill.SkillNode.Effect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -717,7 +718,7 @@ public final class SkillTrees {
 	private static final class Builder {
 		private final String id;
 		private final List<SkillNode> nodes = new ArrayList<>();
-		private com.cmsj.pet.PetCategory category = com.cmsj.pet.PetCategory.COMBAT;
+		private PetCategory category = PetCategory.COMBAT;
 
 		Builder(String id) {
 			this.id = id;
@@ -734,7 +735,7 @@ public final class SkillTrees {
 		Builder sustenance(String production, Item productionIcon, PetStat productionStat,
 						   String support, Item supportIcon, PetStat supportStat,
 						   String vitality, Item vitalityIcon, PetStat vitalityStat) {
-			category = com.cmsj.pet.PetCategory.SUSTENANCE;
+			category = PetCategory.SUSTENANCE;
 			return node("yield", DAMAGE, 0, 5, Items.BUNDLE, PetStat.YIELD, 0.1F)
 					.node("rhythm", DAMAGE, 0, 3, Items.CLOCK, PetStat.PRODUCE_RATE, 0.08F)
 					.node("quality", DAMAGE, 1, 3, Items.GOLD_NUGGET, PetStat.QUALITY, 0.03F)
@@ -765,7 +766,7 @@ public final class SkillTrees {
 					  String travel, Item travelIcon, PetStat travelStat,
 					  String cargo, Item cargoIcon, PetStat cargoStat,
 					  String resistance, Item resistanceIcon, PetStat resistanceStat) {
-			category = com.cmsj.pet.PetCategory.MOUNT;
+			category = PetCategory.MOUNT;
 			return node(moveA, DAMAGE, 0, 5, moveAIcon, moveAStat, moveAPerRank)
 					.node(moveB, DAMAGE, 0, 3, moveBIcon, moveBStat, moveBPerRank)
 					.node("swimmer", DAMAGE, 1, 3, Items.PRISMARINE_SHARD, PetStat.WATER_SPEED, 0.33F)

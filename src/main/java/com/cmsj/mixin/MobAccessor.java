@@ -1,7 +1,9 @@
 package com.cmsj.mixin;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -15,5 +17,5 @@ public interface MobAccessor {
 
 	/** The target chosen by the target goals, even for brain mobs whose getTarget() reads the brain. */
 	@Accessor("target")
-	net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity cmsj$rawTarget();
+	@Nullable LivingEntity cmsj$rawTarget();
 }

@@ -27,13 +27,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * "My pets": every pet of the player, active or stored, with what can be done to each.
@@ -136,9 +139,9 @@ public class PetsScreen extends Screen {
 				() -> tr("release.tooltip"), this::pressRelease);
 		recallAllButton = button(COL_1, 205, () -> tr("recall_all"), () -> tr("recall_all.tooltip"), () -> sendAll(Action.RECALL_ALL));
 		storeAllButton = button(COL_2, 205, () -> tr("store_all"), () -> tr("store_all.tooltip"), () -> sendAll(Action.STORE_ALL));
-		tab(PetCategory.COMBAT, 8, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-		tab(PetCategory.SUSTENANCE, 38, new ItemStack(net.minecraft.world.item.Items.WHEAT));
-		tab(PetCategory.MOUNT, 68, new ItemStack(net.minecraft.world.item.Items.SADDLE));
+		tab(PetCategory.COMBAT, 8, new ItemStack(Items.IRON_SWORD));
+		tab(PetCategory.SUSTENANCE, 38, new ItemStack(Items.WHEAT));
+		tab(PetCategory.MOUNT, 68, new ItemStack(Items.SADDLE));
 
 		onRosterChanged();
 	}
@@ -172,8 +175,8 @@ public class PetsScreen extends Screen {
 		return category;
 	}
 
-	private PetTextButton button(int x, int y, java.util.function.Supplier<Component> label,
-								 java.util.function.Supplier<@Nullable Component> tooltip, Runnable onPress) {
+	private PetTextButton button(int x, int y, Supplier<Component> label,
+								 Supplier<@Nullable Component> tooltip, Runnable onPress) {
 		return addRenderableWidget(new PetTextButton(leftPos + x, topPos + y, BUTTON_W, label, tooltip, onPress));
 	}
 
@@ -546,7 +549,7 @@ public class PetsScreen extends Screen {
 
 	private static String clock(int ticks) {
 		int seconds = seconds(ticks);
-		return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+		return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
 	}
 
 	private List<Component> placeLines(RosterEntry entry) {

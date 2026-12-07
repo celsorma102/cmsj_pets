@@ -3,16 +3,15 @@ package com.cmsj.gametest;
 import com.cmsj.client.screen.PetScreen;
 import com.cmsj.client.screen.PetSkillsScreen;
 import com.cmsj.client.screen.PetsScreen;
-import com.cmsj.pet.level.PetLevels;
-import com.cmsj.pet.skill.PetSkills;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
+import com.cmsj.pet.skill.PetSkills;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -21,10 +20,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.UUID;
 import java.util.function.Function;
@@ -166,7 +169,7 @@ public class PetLevelGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void hit(Mob victim, net.minecraft.world.entity.Entity attacker, Function<ServerLevel, DamageSource> source, float amount) {
+	private static void hit(Mob victim, Entity attacker, Function<ServerLevel, DamageSource> source, float amount) {
 		ServerLevel level = (ServerLevel) victim.level();
 		victim.hurtServer(level, source.apply(level), amount);
 	}
@@ -177,7 +180,7 @@ public class PetLevelGameTest implements FabricClientGameTest {
 		Mob mob = EntityTypes.SKELETON.create(player.level(), EntitySpawnReason.COMMAND);
 		mob.setNoAi(true);
 		// No sun damage: only the hits of the test may hurt it.
-		mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, -1));
+		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1));
 		mob.snapTo(player.getX(), player.getY(), player.getZ() + 6.0, 0.0F, 0.0F);
 		player.level().addFreshEntity(mob);
 		return mob;

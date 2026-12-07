@@ -1,5 +1,7 @@
 package com.cmsj.pet;
 
+import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetStat;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +40,7 @@ public final class PetHunger {
 		float hunger = Pets.getHunger(pet);
 		int age = pet.tickCount;
 
-		int drain = Math.round(DRAIN_INTERVAL * (1.0F + com.cmsj.pet.skill.PetSkills.stat(pet, com.cmsj.pet.skill.PetStat.TIRELESS)));
+		int drain = Math.round(DRAIN_INTERVAL * (1.0F + PetSkills.stat(pet, PetStat.TIRELESS)));
 		if (age % drain == 0 && hunger > 0.0F) {
 			hunger -= 1.0F;
 			Pets.setHunger(pet, Math.max(0.0F, hunger));

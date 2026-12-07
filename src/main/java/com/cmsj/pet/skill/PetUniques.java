@@ -29,7 +29,6 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +40,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -49,6 +47,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.effect;
+import static com.cmsj.pet.PetHelpers.has;
+import static com.cmsj.pet.PetHelpers.isEnemyOf;
+import static com.cmsj.pet.PetHelpers.owner;
+import static com.cmsj.pet.PetHelpers.standingPet;
+import static com.cmsj.pet.PetHelpers.teamPets;
 
 /**
  * The unique (last tier) abilities of the catalogue's skill trees, plus the allay's note attack and the horse's
@@ -113,13 +118,7 @@ public final class PetUniques {
 
 	// ---------------------------------------------------------------- helpers
 
-	private static @Nullable Mob pet(@Nullable Entity entity) {
-		return entity instanceof Mob mob && Pets.isPet(mob) && !PetDowned.isDowned(mob) ? mob : null;
-	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
 		return PetCooldowns.ready(pet, stat);
@@ -134,37 +133,20 @@ public final class PetUniques {
 		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
-	private static @Nullable ServerPlayer owner(Mob pet) {
-		PetData data = Pets.get(pet);
-		MinecraftServer server = pet.level().getServer();
-		return data == null || server == null ? null : server.getPlayerList().getPlayer(data.owner());
-	}
 
 	private static @Nullable ServerPlayer ownerNear(Mob pet, double range) {
 		ServerPlayer owner = owner(pet);
 		return owner != null && owner.isAlive() && owner.level() == pet.level() && owner.distanceToSqr(pet) <= range * range ? owner : null;
 	}
 
-	/** The owner's standing pets (minions included) within {@code range} of {@code center}. */
-	private static List<Mob> teamPets(ServerLevel level, UUID owner, Entity center, double range) {
-		return level.getEntitiesOfClass(Mob.class, center.getBoundingBox().inflate(range),
-				mob -> mob.isAlive() && Pets.isPet(mob) && owner.equals(Pets.teamOf(mob)) && !PetDowned.isDowned(mob));
-	}
 
-	private static boolean isEnemyOf(Entity pet, LivingEntity entity) {
-		return entity.isAlive() && !Pets.sameTeam(pet, entity) && !(entity instanceof Player)
-				&& (entity instanceof Enemy || entity instanceof Mob mob && mob.getTarget() != null && Pets.sameTeam(pet, mob.getTarget()));
-	}
 
-	private static void effect(LivingEntity entity, Holder<MobEffect> effect, int ticks, int amplifier) {
-		entity.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true));
-	}
 
 	// ---------------------------------------------------------------- damage
 
 	/** Damage changes of unique abilities, called from {@link PetAbilities#modifyDamage}. */
 	public static float modifyDamage(LivingEntity victim, ServerLevel level, DamageSource source, float damage) {
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = standingPet(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			float pack = PetSkills.stat(attacker, PetStat.PACK);
 			UUID team = Pets.teamOf(attacker);
@@ -184,7 +166,7 @@ public final class PetUniques {
 			}
 		}
 
-		Mob defender = pet(victim);
+		Mob defender = standingPet(victim);
 		if (defender != null) {
 			damage *= 1.0F - Math.min(MAX_DAMAGE_GUARD, PetSkills.stat(defender, PetStat.DAMAGE_GUARD));
 			if (has(defender, PetStat.LOYALTY) && ownerNear(defender, LOYALTY_RANGE) != null) {
@@ -216,14 +198,14 @@ public final class PetUniques {
 		if (!(victim.level() instanceof ServerLevel level) || damageTaken <= 0.0F) {
 			return;
 		}
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = standingPet(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			onPetHit(level, attacker, victim, source);
 		}
 		Entity hitterEntity = source.getEntity();
 		LivingEntity hitter = hitterEntity instanceof LivingEntity living && living != victim ? living : null;
 
-		Mob defender = pet(victim);
+		Mob defender = standingPet(victim);
 		if (defender != null && defender.isAlive()) {
 			onPetHurt(level, defender, hitter, source);
 		}
@@ -329,7 +311,7 @@ public final class PetUniques {
 				level.playSound(null, pet.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.NEUTRAL, 0.5F, 2.0F);
 			}
 		}
-		if (source.getDirectEntity() == hitter && owner.getVehicle() instanceof Mob mount && Pets.isOwnedBy(mount, owner) && pet(mount) != null) {
+		if (source.getDirectEntity() == hitter && owner.getVehicle() instanceof Mob mount && Pets.isOwnedBy(mount, owner) && standingPet(mount) != null) {
 			kick(level, mount, hitter);
 		}
 	}
@@ -339,7 +321,7 @@ public final class PetUniques {
 	private static void afterDeath(LivingEntity victim, DamageSource source) {
 		AMBUSHED.remove(victim.getUUID());
 		TRAMPLED.remove(victim.getUUID());
-		Mob killer = pet(source.getEntity());
+		Mob killer = standingPet(source.getEntity());
 		if (killer == null || Pets.sameTeam(killer, victim) || !(victim.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -363,7 +345,7 @@ public final class PetUniques {
 
 	/** Plunder: the victim of a pet with it drops its loot twice (called from the loot mixin). */
 	public static boolean plunders(DamageSource source) {
-		Mob killer = pet(source.getEntity());
+		Mob killer = standingPet(source.getEntity());
 		return killer != null && has(killer, PetStat.PLUNDER);
 	}
 
@@ -380,7 +362,7 @@ public final class PetUniques {
 
 	/** Corrosion: harmful effects from the witch also wither the target. */
 	public static void afterEffect(LivingEntity target, MobEffectInstance effect, @Nullable Entity source) {
-		Mob witch = pet(source);
+		Mob witch = standingPet(source);
 		if (witch != null && !effect.getEffect().value().isBeneficial() && !effect.getEffect().is(MobEffects.WITHER)
 				&& !Pets.sameTeam(witch, target) && has(witch, PetStat.CORROSION)) {
 			target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1), witch);

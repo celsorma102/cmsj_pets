@@ -3,13 +3,18 @@ package com.cmsj.gametest;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetData;
+import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetFighters;
 import com.cmsj.pet.kind.SlimeSplit;
+import com.cmsj.pet.level.PetLevels;
+import com.cmsj.pet.roster.PetKeeper;
+import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -86,7 +91,7 @@ public class PetFightersGameTest implements FabricClientGameTest {
 			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE), type + " should be capturable");
 			pets.put(type, server(server -> {
 				Mob pet = pet(server, type, -3.0 + index * 2.0, 5.0);
-				com.cmsj.pet.level.PetLevels.setLevel(pet, 5 + index * 8);
+				PetLevels.setLevel(pet, 5 + index * 8);
 				return pet.getUUID();
 			}));
 		}
@@ -217,7 +222,7 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		UUID[] ids = server(server -> {
 			Mob slime = pet(server, EntityTypes.SLIME, 0.0, 4.0);
 			((AbstractCubeMob) slime).setSize(4, true);
-			com.cmsj.pet.level.PetLevels.refresh(slime);
+			PetLevels.refresh(slime);
 			slime.setHealth(slime.getMaxHealth());
 			return new UUID[]{slime.getUUID(), victim(server, EntityTypes.ZOMBIE, 0.0, 4.0).getUUID()};
 		});
@@ -255,13 +260,13 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob zombie = mob(server, ids[1]);
 			Mob slime = mob(server, ids[0]);
-			boolean readyBefore = PetFighters.ready(slime, com.cmsj.pet.skill.PetStat.STICKY_BODY);
+			boolean readyBefore = PetFighters.ready(slime, PetStat.STICKY_BODY);
 			boolean hurt = slime.hurtServer(level(server), level(server).damageSources().mobAttack(zombie), 1.0F);
 			MobEffectInstance slow = zombie.getEffect(MobEffects.SLOWNESS);
 			boolean ok = slow != null && slow.getAmplifier() == 3 && zombie.hasEffect(MobEffects.WEAKNESS);
 			if (!ok) {
 				throw new AssertionError("sticky body: hurt=" + hurt + " slow=" + slow + " weak=" + zombie.hasEffect(MobEffects.WEAKNESS)
-						+ " stat=" + PetSkills.stat(slime, com.cmsj.pet.skill.PetStat.STICKY_BODY) + " health=" + slime.getHealth() + " readyBefore=" + readyBefore + " readyAfter=" + PetFighters.ready(slime, com.cmsj.pet.skill.PetStat.STICKY_BODY) + " downed=" + com.cmsj.pet.PetDowned.isDowned(slime));
+						+ " stat=" + PetSkills.stat(slime, PetStat.STICKY_BODY) + " health=" + slime.getHealth() + " readyBefore=" + readyBefore + " readyAfter=" + PetFighters.ready(slime, PetStat.STICKY_BODY) + " downed=" + PetDowned.isDowned(slime));
 			}
 			return true;
 		}, "sticky body should trap melee attackers");
@@ -303,14 +308,14 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		UUID[] ids = server(server -> {
 			Mob slime = pet(server, EntityTypes.SLIME, 0.0, 4.0);
 			((AbstractCubeMob) slime).setSize(4, true);
-			com.cmsj.pet.level.PetLevels.refresh(slime);
+			PetLevels.refresh(slime);
 			slime.setHealth(slime.getMaxHealth());
 			return new UUID[]{slime.getUUID(), victim(server, EntityTypes.ZOMBIE, 3.0, 6.0).getUUID()};
 		});
 		check(server -> {
 			Mob slime = mob(server, ids[0]);
 			slime.hurtServer(level(server), level(server).damageSources().mobAttack(mob(server, ids[1])), 1000.0F);
-			return SlimeSplit.isSplit(slime) && slime.isAlive() && slime.isInvisible() && !com.cmsj.pet.PetDowned.isDowned(slime);
+			return SlimeSplit.isSplit(slime) && slime.isAlive() && slime.isInvisible() && !PetDowned.isDowned(slime);
 		}, "a pet slime that would die should split instead");
 		check(server -> {
 			List<Mob> pieces = minions(server, EntityTypes.SLIME);
@@ -318,9 +323,9 @@ public class PetFightersGameTest implements FabricClientGameTest {
 					&& player(server).getUUID().equals(Pets.teamOf(piece)));
 		}, "the slime should split into 2 to 4 smaller allied slimes");
 		check(server -> {
-			com.cmsj.pet.roster.PetKeeper.store(player(server), ids[0]);
+			PetKeeper.store(player(server), ids[0]);
 			return server.overworld().getEntity(ids[0]) != null
-					&& !com.cmsj.pet.roster.PetRoster.find(player(server), ids[0]).orElseThrow().stored();
+					&& !PetRoster.find(player(server), ids[0]).orElseThrow().stored();
 		}, "a split slime should not be stored");
 		context.takeScreenshot("fighters_slime_pieces");
 		// Every piece keeps half its health: the slime comes back with half its health.
@@ -354,8 +359,8 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		check(server -> {
 			Mob slime = mob(server, ids[0]);
-			if (!com.cmsj.pet.PetDowned.isDowned(slime) || slime.isInvisible()) {
-				throw new AssertionError("a slime whose pieces all fell should go down: downed=" + com.cmsj.pet.PetDowned.isDowned(slime)
+			if (!PetDowned.isDowned(slime) || slime.isInvisible()) {
+				throw new AssertionError("a slime whose pieces all fell should go down: downed=" + PetDowned.isDowned(slime)
 						+ " split=" + SlimeSplit.isSplit(slime) + " invisible=" + slime.isInvisible() + " health=" + slime.getHealth()
 						+ " pos=" + slime.position() + " player=" + player(server).position() + " allSlimes=" + level(server).getEntities(EntityTypes.SLIME, e -> true).stream().map(e -> e.position() + "/" + PetMinions.isMinion(e) + "/" + e.isAlive()).toList()
 						+ " pieces=" + minions(server, EntityTypes.SLIME).size() + " slimes=" + level(server).getEntitiesOfClass(AbstractCubeMob.class,

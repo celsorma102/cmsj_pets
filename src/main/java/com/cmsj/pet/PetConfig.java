@@ -1,6 +1,8 @@
 package com.cmsj.pet;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.level.PetLevels;
+import com.cmsj.pet.roster.PetRoster;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.Command;
 import com.mojang.serialization.Codec;
@@ -8,6 +10,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The server's settings: {@code config/cmsj_pets.json}, written with the defaults the first time the game starts.
@@ -136,7 +140,7 @@ public final class PetConfig {
 
 	public static void init() {
 		load();
-		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) ->
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) ->
 				source.getEntity() == null || !pvpBlocked(source.getEntity(), victim));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("pets").then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -190,9 +194,9 @@ public final class PetConfig {
 					pets.add(mob);
 				}
 			}
-			pets.forEach(com.cmsj.pet.level.PetLevels::refresh);
+			pets.forEach(PetLevels::refresh);
 		}
-		server.getPlayerList().getPlayers().forEach(player -> com.cmsj.pet.roster.PetRoster.sync(player, false));
+		server.getPlayerList().getPlayers().forEach(player -> PetRoster.sync(player, false));
 	}
 
 	// ---------------------------------------------------------------- shortcuts
@@ -205,8 +209,8 @@ public final class PetConfig {
 		if (values.pvp() || !Pets.isPet(a) && !Pets.isPet(b)) {
 			return false;
 		}
-		java.util.UUID teamA = Pets.teamOf(a);
-		java.util.UUID teamB = Pets.teamOf(b);
+		UUID teamA = Pets.teamOf(a);
+		UUID teamB = Pets.teamOf(b);
 		return teamA != null && teamB != null && !teamA.equals(teamB);
 	}
 

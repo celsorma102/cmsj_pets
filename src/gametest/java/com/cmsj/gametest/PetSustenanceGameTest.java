@@ -38,8 +38,10 @@ import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -419,7 +421,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			goat.hurtServer(level(server), level(server).damageSources().fall(), 10.0F);
 			boolean noFall = goat.getHealth() == health;
 			husk.teleportTo(goat.getX() + 1.0, goat.getY(), goat.getZ());
-			husk.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			husk.setDeltaMovement(Vec3.ZERO);
 			goat.hurtServer(level(server), level(server).damageSources().mobAttack(husk), 1.0F);
 			return noFall && goat.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1.0
 					&& husk.getDeltaMovement().horizontalDistance() > 0.3;
@@ -493,7 +495,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		player(server).getInventory().clearContent();
 	}
 
-	private static int count(MinecraftServer server, net.minecraft.world.item.Item item) {
+	private static int count(MinecraftServer server, Item item) {
 		return player(server).getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
 	}
 

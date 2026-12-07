@@ -3,18 +3,23 @@ package com.cmsj;
 import com.cmsj.item.ModItems;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetEvents;
 import com.cmsj.pet.PetInteractions;
+import com.cmsj.pet.kind.PetCompanions;
+import com.cmsj.pet.kind.PetFighters;
+import com.cmsj.pet.kind.PetGuardians;
+import com.cmsj.pet.kind.PetMounts;
+import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.level.PetProfiles;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkillNetworking;
+import com.cmsj.pet.skill.PetUniques;
 import net.fabricmc.api.ModInitializer;
-
 import net.minecraft.resources.Identifier;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +33,7 @@ public class Cmsj_pets implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		com.cmsj.pet.PetConfig.init();
+		PetConfig.init();
 		PetAttachments.init();
 		ModItems.init();
 		PetMenus.init();
@@ -38,12 +43,12 @@ public class Cmsj_pets implements ModInitializer {
 		PetProfiles.init();
 		PetLevels.init();
 		PetAbilities.init();
-		com.cmsj.pet.skill.PetUniques.init();
-		com.cmsj.pet.kind.PetPassives.init();
-		com.cmsj.pet.kind.PetMounts.init();
-		com.cmsj.pet.kind.PetFighters.init();
-		com.cmsj.pet.kind.PetCompanions.init();
-		com.cmsj.pet.kind.PetGuardians.init();
+		PetUniques.init();
+		PetPassives.init();
+		PetMounts.init();
+		PetFighters.init();
+		PetCompanions.init();
+		PetGuardians.init();
 		// After the abilities: undying skills keep a pet standing before it can go down.
 		PetDowned.init();
 		PetSkillNetworking.init();

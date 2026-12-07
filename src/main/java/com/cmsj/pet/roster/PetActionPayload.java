@@ -1,11 +1,13 @@
 package com.cmsj.pet.roster;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.PetCategory;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -24,13 +26,13 @@ public record PetActionPayload(Action action, UUID pet) implements CustomPacketP
 	}
 
 	/** An action for every pet of one category (store all, recall all): the category rides in the pet id. */
-	public static PetActionPayload of(Action action, com.cmsj.pet.PetCategory category) {
+	public static PetActionPayload of(Action action, PetCategory category) {
 		return new PetActionPayload(action, new UUID(0L, category.ordinal() + 1L));
 	}
 
 	/** The category {@link #of(Action, com.cmsj.pet.PetCategory)} put in the id, or null for every pet. */
-	public static com.cmsj.pet.@org.jspecify.annotations.Nullable PetCategory categoryOf(UUID id) {
-		com.cmsj.pet.PetCategory[] values = com.cmsj.pet.PetCategory.values();
+	public static @Nullable PetCategory categoryOf(UUID id) {
+		PetCategory[] values = PetCategory.values();
 		return id.getMostSignificantBits() == 0L && id.getLeastSignificantBits() >= 1 && id.getLeastSignificantBits() <= values.length
 				? values[(int) id.getLeastSignificantBits() - 1] : null;
 	}

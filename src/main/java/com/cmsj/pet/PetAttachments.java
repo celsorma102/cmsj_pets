@@ -2,12 +2,16 @@ package com.cmsj.pet;
 
 import com.cmsj.Cmsj_pets;
 import com.cmsj.pet.roster.PetRecord;
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public final class PetAttachments {
@@ -28,12 +32,12 @@ public final class PetAttachments {
 			.initializer(List::of));
 
 	/** On a pet rabbit with the Burrow skill: the items in its chest. See {@link com.cmsj.pet.kind.PetPassives}. */
-	public static final AttachmentType<List<net.minecraft.world.item.ItemStack>> BURROW = AttachmentRegistry.create(Cmsj_pets.id("burrow"),
-			builder -> builder.persistent(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf()));
+	public static final AttachmentType<List<ItemStack>> BURROW = AttachmentRegistry.create(Cmsj_pets.id("burrow"),
+			builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()));
 
 	/** On a pet mount with the Saddlebags skill: the items in its bags. See {@link com.cmsj.pet.kind.PetMounts}. */
-	public static final AttachmentType<List<net.minecraft.world.item.ItemStack>> SADDLEBAGS = AttachmentRegistry.create(Cmsj_pets.id("saddlebags"),
-			builder -> builder.persistent(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf()));
+	public static final AttachmentType<List<ItemStack>> SADDLEBAGS = AttachmentRegistry.create(Cmsj_pets.id("saddlebags"),
+			builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()));
 
 	/** On a mob released by its owner: a short truce with that owner. See {@link Truce}. */
 	public static final AttachmentType<Truce> TRUCE = AttachmentRegistry.create(Cmsj_pets.id("truce"), builder -> builder
@@ -44,20 +48,20 @@ public final class PetAttachments {
 	 * See {@link PetDowned}.
 	 */
 	public static final AttachmentType<Integer> DOWNED = AttachmentRegistry.create(Cmsj_pets.id("downed"), builder -> builder
-			.persistent(com.mojang.serialization.Codec.INT)
-			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+			.persistent(Codec.INT)
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** On a temporary helper summoned by a skill (Horde, Swarm): game time when it goes away. See {@link PetMinions}. */
 	public static final AttachmentType<Long> MINION = AttachmentRegistry.create(Cmsj_pets.id("minion"), builder -> builder
-			.persistent(com.mojang.serialization.Codec.LONG));
+			.persistent(Codec.LONG));
 
 	/** On a pet slime split into small slimes: game time when they join again. See {@link com.cmsj.pet.kind.SlimeSplit}. */
 	public static final AttachmentType<Long> SPLIT = AttachmentRegistry.create(Cmsj_pets.id("split"), builder -> builder
-			.persistent(com.mojang.serialization.Codec.LONG));
+			.persistent(Codec.LONG));
 
 	/** On a pet: ability -> game time when it is ready again. Saved with the pet. See {@link com.cmsj.pet.skill.PetCooldowns}. */
-	public static final AttachmentType<java.util.Map<String, Long>> COOLDOWNS = AttachmentRegistry.create(Cmsj_pets.id("cooldowns"), builder -> builder
-			.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.LONG)));
+	public static final AttachmentType<Map<String, Long>> COOLDOWNS = AttachmentRegistry.create(Cmsj_pets.id("cooldowns"), builder -> builder
+			.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
 	private PetAttachments() {
 	}
