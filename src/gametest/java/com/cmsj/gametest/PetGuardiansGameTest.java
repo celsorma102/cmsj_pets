@@ -9,7 +9,7 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetGuardians;
+import com.cmsj.pet.kind.combat.IronGolemKind;
 import com.cmsj.pet.level.PetProfiles;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.skill.PetCooldowns;
@@ -125,7 +125,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob attacker = mob(server, ids[2]);
 			attacker.setTarget(player(server));
-			return PetGuardians.taunt(level(server), mob(server, ids[0])) > 0 && attacker.getTarget() == mob(server, ids[0]);
+			return IronGolemKind.taunt(level(server), mob(server, ids[0])) > 0 && attacker.getTarget() == mob(server, ids[0]);
 		}, "taunt should turn monsters from the owner to the golem");
 		check(server -> {
 			Mob golem = mob(server, ids[0]);
@@ -151,7 +151,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(4);
 		// Snowballs fly 1.6 blocks a tick and hit the target within a few ticks, so look at the cooldown, not the sky.
-		check(server -> !PetGuardians.ready(mob(server, ids[0]), PetStat.BLIZZARD), "blizzard should have been thrown");
+		check(server -> !PetCooldowns.ready(mob(server, ids[0]), PetStat.BLIZZARD), "blizzard should have been thrown");
 		context.takeScreenshot("guardians_blizzard");
 		context.waitTicks(40);
 		check(server -> {
@@ -297,7 +297,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			mob.hurtServer(level(server), level(server).damageSources().generic(), 1.0F);
 			return null;
 		});
-		check(server -> !PetGuardians.ready(mob(server, golem), PetStat.IRON_SKIN), "iron skin should be cooling down");
+		check(server -> !PetCooldowns.ready(mob(server, golem), PetStat.IRON_SKIN), "iron skin should be cooling down");
 		server(server -> {
 			PetKeeper.store(player(server), golem);
 			return null;
@@ -311,7 +311,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(server -> {
 			Mob mob = mob(server, golem);
-			return !PetGuardians.ready(mob, PetStat.IRON_SKIN) && PetCooldowns.ticksLeft(mob, PetStat.IRON_SKIN) > 0L;
+			return !PetCooldowns.ready(mob, PetStat.IRON_SKIN) && PetCooldowns.ticksLeft(mob, PetStat.IRON_SKIN) > 0L;
 		}, "the cooldown should survive storing and summoning the pet");
 		cleanup(new UUID[]{golem});
 	}
@@ -406,6 +406,6 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		}
 		pet.setAttached(PetAttachments.PET, data.withSkills(skills));
 		PetSkills.apply(pet, false);
-		PetGuardians.resetCooldowns(pet);
+		PetCooldowns.reset(pet);
 	}
 }

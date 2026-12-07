@@ -8,8 +8,11 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.kind.combat.SpiderKind;
+import com.cmsj.pet.kind.combat.WitchKind;
+import com.cmsj.pet.kind.mount.HorseKind;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.PetUniques;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -260,7 +263,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		check(server -> level(server).getBlockState(web).is(Blocks.COBWEB), "web should trap the victim in a cobweb");
 		context.waitTicks(10);
 		context.takeScreenshot("catalog_spider_web");
-		context.waitTicks(PetUniques.WEB_TICKS);
+		context.waitTicks(SpiderKind.WEB_TICKS);
 		check(server -> !level(server).getBlockState(web).is(Blocks.COBWEB), "the cobweb should go away after 4 s");
 
 		check(server -> {
@@ -340,7 +343,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			LivingEntity attacker = (LivingEntity) server.overworld().getEntity(ids[1]);
 			attacker.setDeltaMovement(Vec3.ZERO);
 			breeze.hurtServer(level(server), level(server).damageSources().mobAttack(attacker), 1.0F);
-			return attacker.getDeltaMovement().horizontalDistance() > 0.5 && !PetUniques.ready(breeze, PetStat.GUST_GUARD);
+			return attacker.getDeltaMovement().horizontalDistance() > 0.5 && !PetCooldowns.ready(breeze, PetStat.GUST_GUARD);
 		}, "gust guard should blow melee attackers away");
 		cleanup(ids);
 	}
@@ -365,7 +368,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		}, "potency should raise magic damage and corrosion should add Wither II");
 		float before = server(server -> mob(server, ids[2]).getHealth());
 		context.waitTicks(25);
-		check(server -> mob(server, ids[2]).getHealth() >= before + PetUniques.HEALER_AMOUNT - 0.01F, "healer should heal the hurt pet");
+		check(server -> mob(server, ids[2]).getHealth() >= before + WitchKind.HEALER_AMOUNT - 0.01F, "healer should heal the hurt pet");
 		check(server -> {
 			Mob witch = mob(server, ids[0]);
 			witch.setHealth(witch.getMaxHealth() * 0.4F);
@@ -441,7 +444,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			return wool == 2;
 		}, "plunder should double the loot of what the fox kills");
 		context.waitTicks(40);
-		check(server -> !PetUniques.ready(mob(server, fox), PetStat.LUCKY_FIND) && (player(server).getInventory().getNonEquipmentItems().stream()
+		check(server -> !PetCooldowns.ready(mob(server, fox), PetStat.LUCKY_FIND) && (player(server).getInventory().getNonEquipmentItems().stream()
 				.anyMatch(stack -> !stack.isEmpty()) || !mob(server, fox).getMainHandItem().isEmpty()), "lucky find should dig up a treasure that the fox brings to the owner");
 		check(server -> {
 			Mob pet = mob(server, fox);
@@ -531,8 +534,8 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			victim.teleportTo(horse.getX(), horse.getY(), horse.getZ());
 			float before = victim.getHealth();
 			horse.setDeltaMovement(0.5, 0.0, 0.0);
-			PetUniques.tryTrample(horse);
-			return near(victim.getHealth(), before - PetUniques.TRAMPLE_DAMAGE);
+			HorseKind.tryTrample(horse);
+			return near(victim.getHealth(), before - HorseKind.TRAMPLE_DAMAGE);
 		}, "trample should hurt enemies run into at a gallop");
 		server(server -> {
 			player(server).stopRiding();

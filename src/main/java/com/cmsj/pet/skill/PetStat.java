@@ -157,7 +157,7 @@ public enum PetStat {
 	/** Rider guard: the rider takes less damage. */
 	RIDER_GUARD(Unit.FLAG),
 
-	// ---- second combat batch, see PetFighters
+	// ---- second combat batch, see kind.combat
 	// polar bear
 	/** Maul: a heavy blow that hits every enemy around the target. */
 	MAUL(Unit.FLAG),
@@ -187,7 +187,7 @@ public enum PetStat {
 	/** Undying pact: saves the owner from death like a totem. */
 	UNDYING_PACT(Unit.FLAG),
 
-	// ---- third combat batch, see PetGuardians
+	// ---- third combat batch, see kind.combat
 	// iron golem
 	/** Seismic slam: a hit shakes the ground, hurting and launching the enemies around the target. */
 	SEISMIC_SLAM(Unit.FLAG),
@@ -217,7 +217,7 @@ public enum PetStat {
 	/** Soul shield: the owner can't get Wither and resists fire while burning. */
 	SOUL_SHIELD(Unit.FLAG),
 
-	// ---- sustenance (passive) pets, see PetPassives
+	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),
 	/** Shorter time between productions. */
@@ -262,7 +262,7 @@ public enum PetStat {
 	/** Mountain feet: no fall damage and no knockback. */
 	MOUNTAIN_FEET(Unit.FLAG, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE),
 
-	// ---- second sustenance batch, see PetCompanions
+	// ---- second sustenance batch, see kind.sustenance
 	// sniffer
 	ANCIENT_DIG(Unit.FLAG),
 	DIG_BUDDY(Unit.FLAG),

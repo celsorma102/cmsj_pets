@@ -5,15 +5,12 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetHunger;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetCompanions;
-import com.cmsj.pet.kind.PetFighters;
-import com.cmsj.pet.kind.PetGuardians;
+import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.kind.PetKinds;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.kind.PetPassives;
-import com.cmsj.pet.kind.SlimeSplit;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.skill.PetAbilities;
-import com.cmsj.pet.skill.PetUniques;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,12 +38,9 @@ public abstract class MobAiStepMixin {
 			PetHunger.tick(mob);
 			PetAbilities.tick(mob);
 			PetKinds.tick(mob);
-			PetUniques.tick(mob);
-			PetFighters.tick(mob);
-			PetGuardians.tick(mob);
+			PetKindEvents.tick(mob);
 			if (PetCategory.isPassive(mob)) {
 				PetPassives.tick(mob);
-				PetCompanions.tick(mob);
 			} else if (PetCategory.isMount(mob)) {
 				PetMounts.tick(mob);
 			}

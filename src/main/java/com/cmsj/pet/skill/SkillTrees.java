@@ -2,8 +2,6 @@ package com.cmsj.pet.skill;
 
 import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.skill.SkillNode.Effect;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -601,118 +599,6 @@ public final class SkillTrees {
 			"evasive_flight", Items.FEATHER, PetStat.EVASIVE_FLIGHT).build();
 
 	private SkillTrees() {
-	}
-
-	public static SkillTree forType(EntityType<?> type) {
-		if (type == EntityTypes.COW) {
-			return COW;
-		}
-		if (type == EntityTypes.CHICKEN) {
-			return CHICKEN;
-		}
-		if (type == EntityTypes.SHEEP) {
-			return SHEEP;
-		}
-		if (type == EntityTypes.PIG) {
-			return PIG;
-		}
-		if (type == EntityTypes.RABBIT) {
-			return RABBIT;
-		}
-		if (type == EntityTypes.GOAT) {
-			return GOAT;
-		}
-		if (type == EntityTypes.SNIFFER) {
-			return SNIFFER;
-		}
-		if (type == EntityTypes.CAT) {
-			return CAT;
-		}
-		if (type == EntityTypes.AXOLOTL) {
-			return AXOLOTL;
-		}
-		if (type == EntityTypes.ARMADILLO) {
-			return ARMADILLO;
-		}
-		if (type == EntityTypes.MOOSHROOM) {
-			return MOOSHROOM;
-		}
-		if (type == EntityTypes.PARROT) {
-			return PARROT;
-		}
-		if (type == EntityTypes.SKELETON) {
-			return SKELETON;
-		}
-		if (type == EntityTypes.CREEPER) {
-			return CREEPER;
-		}
-		if (type == EntityTypes.WOLF) {
-			return WOLF;
-		}
-		if (type == EntityTypes.ZOMBIE) {
-			return ZOMBIE;
-		}
-		if (type == EntityTypes.SPIDER) {
-			return SPIDER;
-		}
-		if (type == EntityTypes.BLAZE) {
-			return BLAZE;
-		}
-		if (type == EntityTypes.BREEZE) {
-			return BREEZE;
-		}
-		if (type == EntityTypes.WITCH) {
-			return WITCH;
-		}
-		if (type == EntityTypes.BEE) {
-			return BEE;
-		}
-		if (type == EntityTypes.FOX) {
-			return FOX;
-		}
-		if (type == EntityTypes.ALLAY) {
-			return ALLAY;
-		}
-		if (type == EntityTypes.POLAR_BEAR) {
-			return POLAR_BEAR;
-		}
-		if (type == EntityTypes.ENDERMAN) {
-			return ENDERMAN;
-		}
-		if (type == EntityTypes.SLIME) {
-			return SLIME;
-		}
-		if (type == EntityTypes.EVOKER) {
-			return EVOKER;
-		}
-		if (type == EntityTypes.IRON_GOLEM) {
-			return IRON_GOLEM;
-		}
-		if (type == EntityTypes.SNOW_GOLEM) {
-			return SNOW_GOLEM;
-		}
-		if (type == EntityTypes.CAVE_SPIDER) {
-			return CAVE_SPIDER;
-		}
-		if (type == EntityTypes.WITHER_SKELETON) {
-			return WITHER_SKELETON;
-		}
-		if (type == EntityTypes.HORSE) {
-			return HORSE;
-		}
-		if (type == EntityTypes.DONKEY || type == EntityTypes.MULE) {
-			return DONKEY;
-		}
-		if (type == EntityTypes.LLAMA) {
-			return LLAMA;
-		}
-		if (type == EntityTypes.CAMEL) {
-			return CAMEL;
-		}
-		if (type == EntityTypes.HAPPY_GHAST) {
-			return HAPPY_GHAST;
-		}
-		return FIGHTER;
 	}
 
 	private static final class Builder {

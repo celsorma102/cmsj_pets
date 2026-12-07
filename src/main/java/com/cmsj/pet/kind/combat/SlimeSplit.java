@@ -1,4 +1,4 @@
-package com.cmsj.pet.kind;
+package com.cmsj.pet.kind.combat;
 
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetData;
@@ -52,15 +52,14 @@ public final class SlimeSplit {
 	}
 
 	/** A split slime can't be hurt (only {@code /kill} and the void reach it). */
-	public static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
-		return !isSplit(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+	static boolean allowDamage(Mob slime, DamageSource source) {
+		return !isSplit(slime) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 	}
 
-	/** Registered before {@code PetDowned}: a slime that splits doesn't go down. */
-	public static boolean allowDeath(LivingEntity entity, DamageSource source, float amount) {
-		if (!(entity instanceof AbstractCubeMob slime) || !Pets.isPet(slime) || PetMinions.isMinion(slime) || isSplit(slime)
-				|| PetDowned.isDowned(slime) || slime.getSize() < 2 || source.is(DamageTypes.GENERIC_KILL)
-				|| source.is(DamageTypes.FELL_OUT_OF_WORLD) || !(slime.level() instanceof ServerLevel level)) {
+	/** Runs before the pet goes down: a slime that splits doesn't. */
+	static boolean allowDeath(ServerLevel level, Mob pet, DamageSource source) {
+		if (!(pet instanceof AbstractCubeMob slime) || PetMinions.isMinion(slime) || isSplit(slime) || slime.getSize() < 2
+				|| source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
 			return true;
 		}
 		split(level, slime, source.getEntity() instanceof LivingEntity attacker ? attacker : null);

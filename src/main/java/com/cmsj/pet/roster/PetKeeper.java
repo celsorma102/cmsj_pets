@@ -6,7 +6,7 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.Truce;
-import com.cmsj.pet.kind.SlimeSplit;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.roster.PetActionPayload.Action;
 import com.cmsj.pet.skill.PetSkills;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;

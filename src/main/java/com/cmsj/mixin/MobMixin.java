@@ -4,7 +4,7 @@ import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.Truce;
-import com.cmsj.pet.kind.SlimeSplit;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;

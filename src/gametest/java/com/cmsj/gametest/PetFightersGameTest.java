@@ -7,13 +7,15 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetFighters;
-import com.cmsj.pet.kind.SlimeSplit;
+import com.cmsj.pet.kind.PetKindEvents;
+import com.cmsj.pet.kind.combat.EvokerKind;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
@@ -204,7 +206,7 @@ public class PetFightersGameTest implements FabricClientGameTest {
 
 		check(server -> {
 			ServerPlayer player = player(server);
-			return PetFighters.openVoidPocket(player, mob(server, ids[0])) && player.containerMenu instanceof ChestMenu chest
+			return PetKindEvents.interact(player, mob(server, ids[0])) && player.containerMenu instanceof ChestMenu chest
 					&& chest.getContainer() == player.getEnderChestInventory();
 		}, "void pocket should open the owner's ender chest");
 		context.waitTicks(10);
@@ -260,13 +262,13 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob zombie = mob(server, ids[1]);
 			Mob slime = mob(server, ids[0]);
-			boolean readyBefore = PetFighters.ready(slime, PetStat.STICKY_BODY);
+			boolean readyBefore = PetCooldowns.ready(slime, PetStat.STICKY_BODY);
 			boolean hurt = slime.hurtServer(level(server), level(server).damageSources().mobAttack(zombie), 1.0F);
 			MobEffectInstance slow = zombie.getEffect(MobEffects.SLOWNESS);
 			boolean ok = slow != null && slow.getAmplifier() == 3 && zombie.hasEffect(MobEffects.WEAKNESS);
 			if (!ok) {
 				throw new AssertionError("sticky body: hurt=" + hurt + " slow=" + slow + " weak=" + zombie.hasEffect(MobEffects.WEAKNESS)
-						+ " stat=" + PetSkills.stat(slime, PetStat.STICKY_BODY) + " health=" + slime.getHealth() + " readyBefore=" + readyBefore + " readyAfter=" + PetFighters.ready(slime, PetStat.STICKY_BODY) + " downed=" + PetDowned.isDowned(slime));
+						+ " stat=" + PetSkills.stat(slime, PetStat.STICKY_BODY) + " health=" + slime.getHealth() + " readyBefore=" + readyBefore + " readyAfter=" + PetCooldowns.ready(slime, PetStat.STICKY_BODY) + " downed=" + PetDowned.isDowned(slime));
 			}
 			return true;
 		}, "sticky body should trap melee attackers");
@@ -420,7 +422,7 @@ public class PetFightersGameTest implements FabricClientGameTest {
 			LivingEntity victim = (LivingEntity) mob(server, ids[1]);
 			EvokerFangs fangs = new EvokerFangs(level(server), victim.getX(), victim.getY(), victim.getZ(), 0.0F, 1000, evoker);
 			victim.hurtServer(level(server), level(server).damageSources().indirectMagic(fangs, evoker), 2.0F);
-			return level(server).getEntitiesOfClass(EvokerFangs.class, victim.getBoundingBox().inflate(3.0)).size() == PetFighters.FANG_STORM_COUNT;
+			return level(server).getEntitiesOfClass(EvokerFangs.class, victim.getBoundingBox().inflate(3.0)).size() == EvokerKind.FANG_STORM_COUNT;
 		}, "fang storm should raise a ring of fangs");
 		context.waitTicks(8);
 		context.takeScreenshot("fighters_fang_storm");

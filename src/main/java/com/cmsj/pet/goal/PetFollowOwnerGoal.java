@@ -2,7 +2,7 @@ package com.cmsj.pet.goal;
 
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetFighters;
+import com.cmsj.pet.kind.combat.SlimeKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -94,7 +94,7 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 			return;
 		}
 		mob.getLookControl().setLookAt(owner, 10.0F, mob.getMaxHeadXRot());
-		if (mob.distanceToSqr(owner) <= TELEPORT_DISTANCE * TELEPORT_DISTANCE && PetFighters.steer(mob, owner, 1.0)) {
+		if (mob.distanceToSqr(owner) <= TELEPORT_DISTANCE * TELEPORT_DISTANCE && SlimeKind.steer(mob, owner, 1.0)) {
 			return;
 		}
 		if (--timeToRecalcPath > 0) {
