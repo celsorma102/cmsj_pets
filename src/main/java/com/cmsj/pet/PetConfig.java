@@ -69,11 +69,12 @@ public final class PetConfig {
 	 * @param cooldownMultiplier   multiplies the cooldown of every unique ability
 	 * @param pvp                  pets attack other players and their pets
 	 * @param disabledMobs         mob ids that no collar captures
+	 * @param minHealth            least max health of a pet (before skills), so tiny mobs don't die at a touch
 	 */
 	public record Values(AllLimits limits, float hostileCaptureHealth, float assistShare, int maxLevel, float levelOneStrength,
 						 int reviveSeconds, int downedSeconds, int knockoutMinutes, float productionMultiplier, float cooldownMultiplier,
-						 boolean pvp, List<String> disabledMobs) {
-		public static final Values DEFAULT = new Values(AllLimits.DEFAULT, 0.5F, 0.5F, 30, 0.5F, 10, 60, 5, 1.0F, 1.0F, false, List.of());
+						 boolean pvp, List<String> disabledMobs, float minHealth) {
+		public static final Values DEFAULT = new Values(AllLimits.DEFAULT, 0.5F, 0.5F, 30, 0.5F, 10, 60, 5, 1.0F, 1.0F, false, List.of(), 6.0F);
 
 		public static final Codec<Values> CODEC = RecordCodecBuilder.create(i -> i.group(
 				AllLimits.CODEC.optionalFieldOf("limits", DEFAULT.limits()).forGetter(Values::limits),
@@ -87,7 +88,8 @@ public final class PetConfig {
 				Codec.floatRange(0.05F, 20.0F).optionalFieldOf("production_multiplier", DEFAULT.productionMultiplier()).forGetter(Values::productionMultiplier),
 				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("cooldown_multiplier", DEFAULT.cooldownMultiplier()).forGetter(Values::cooldownMultiplier),
 				Codec.BOOL.optionalFieldOf("pvp", DEFAULT.pvp()).forGetter(Values::pvp),
-				Codec.STRING.listOf().optionalFieldOf("disabled_mobs", DEFAULT.disabledMobs()).forGetter(Values::disabledMobs)
+				Codec.STRING.listOf().optionalFieldOf("disabled_mobs", DEFAULT.disabledMobs()).forGetter(Values::disabledMobs),
+				Codec.floatRange(1.0F, 100.0F).optionalFieldOf("min_health", DEFAULT.minHealth()).forGetter(Values::minHealth)
 		).apply(i, Values::new));
 	}
 
@@ -109,7 +111,8 @@ public final class PetConfig {
 			  "production_multiplier": 1.0,
 			  "cooldown_multiplier": 1.0,
 			  "pvp": false,
-			  "disabled_mobs": []
+			  "disabled_mobs": [],
+			  "min_health": 6.0
 			}
 			""";
 

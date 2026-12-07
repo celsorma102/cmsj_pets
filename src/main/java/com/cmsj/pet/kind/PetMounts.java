@@ -73,7 +73,6 @@ public final class PetMounts {
 	public static final int GHAST_GUARD_COOLDOWN = 60;
 
 	private static final Identifier TAILWIND_ID = Cmsj_pets.id("tailwind");
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 	/** Mount -> players riding it last tick (Cloud Dock). */
 	private static final Map<UUID, List<Player>> RIDERS = new HashMap<>();
 
@@ -95,20 +94,15 @@ public final class PetMounts {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(cooldown));
-			return true;
-		}
-		return false;
+		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	public static void resetCooldowns(Mob pet) {
-		COOLDOWNS.remove(pet.getUUID());
+		com.cmsj.pet.skill.PetCooldowns.reset(pet);
 	}
 
 	/** The owner, if riding the mount. */

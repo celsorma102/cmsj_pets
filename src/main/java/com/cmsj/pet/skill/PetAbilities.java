@@ -37,8 +37,6 @@ public final class PetAbilities {
 
 	/** Marked target -> who marked it and how much extra damage the owner's side deals to it. */
 	private static final Map<UUID, Mark> MARKS = new HashMap<>();
-	/** Pet -> game time from which its Undying / Last spark works again. Not saved: a restart refreshes it. */
-	private static final Map<UUID, Long> SAVE_READY = new HashMap<>();
 
 	private record Mark(UUID owner, long until, float bonus) {
 	}
@@ -210,17 +208,17 @@ public final class PetAbilities {
 			return true;
 		}
 		long now = level.getGameTime();
-		if (now < SAVE_READY.getOrDefault(pet.getUUID(), 0L)) {
+		if (!PetCooldowns.ready(pet, PetCooldowns.SAVE)) {
 			return true;
 		}
 		if (pet instanceof Creeper creeper && PetSkills.stat(pet, PetStat.LAST_SPARK) > 0.0F) {
-			SAVE_READY.put(pet.getUUID(), now + SAVE_COOLDOWN);
+			PetCooldowns.start(pet, PetCooldowns.SAVE, SAVE_COOLDOWN);
 			pet.setHealth(1.0F);
 			((CreeperAccessor) creeper).cmsj$explode();
 			return false;
 		}
 		if (PetSkills.stat(pet, PetStat.UNDYING) > 0.0F) {
-			SAVE_READY.put(pet.getUUID(), now + SAVE_COOLDOWN);
+			PetCooldowns.start(pet, PetCooldowns.SAVE, SAVE_COOLDOWN);
 			pet.setHealth(Math.max(1.0F, pet.getMaxHealth() * 0.2F));
 			pet.removeAllEffects();
 			pet.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 1));

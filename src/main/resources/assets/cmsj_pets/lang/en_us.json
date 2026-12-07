@@ -586,5 +586,6 @@
   "skill.cmsj_pets.skull_collector": "Skull Collector",
   "skill.cmsj_pets.skull_collector.desc": "Mobs it kills have a 15%% chance to drop their head",
   "skill.cmsj_pets.soul_shield": "Soul Shield",
-  "skill.cmsj_pets.soul_shield.desc": "The owner can't get Wither and gains Fire Resistance while burning"
+  "skill.cmsj_pets.soul_shield.desc": "The owner can't get Wither and gains Fire Resistance while burning",
+  "message.cmsj_pets.capture.village_golem": "This golem guards a village: only golems built by players accept a collar"
 }

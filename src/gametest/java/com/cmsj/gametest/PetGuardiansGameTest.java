@@ -10,7 +10,10 @@ import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetGuardians;
 import com.cmsj.pet.level.PetProfiles;
+import com.cmsj.pet.roster.PetKeeper;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal;
 import net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 
@@ -67,6 +71,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			snowGolem();
 			caveSpider();
 			witherSkeleton();
+			fixes();
 		}
 	}
 
@@ -141,8 +146,8 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			return new UUID[]{golem.getUUID(), target.getUUID(), plain.getUUID()};
 		});
 		context.waitTicks(4);
-		check(server -> level(server).getEntitiesOfClass(net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class,
-				mob(server, ids[0]).getBoundingBox().inflate(4.0)).size() >= 3, "blizzard should throw a fan of snowballs");
+		// Snowballs fly 1.6 blocks a tick and hit the target within a few ticks, so look at the cooldown, not the sky.
+		check(server -> !PetGuardians.ready(mob(server, ids[0]), PetStat.BLIZZARD), "blizzard should have been thrown");
 		context.takeScreenshot("guardians_blizzard");
 		context.waitTicks(40);
 		check(server -> {
@@ -249,6 +254,70 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			return shielded;
 		}, "soul shield should clear Wither and give Fire Resistance while burning");
 		cleanup(ids);
+	}
+
+	// ---------------------------------------------------------------- game fixes
+
+	private void fixes() {
+		// The pets of the tests above are gone but still on the roster; with 6 of them a new capture would go to storage.
+		server(server -> {
+			player(server).removeAttached(PetAttachments.ROSTER);
+			return null;
+		});
+		// A village's golem refuses the collar; one built by a player accepts it.
+		UUID golem = server(server -> {
+			Mob mob = victim(server, EntityTypes.IRON_GOLEM, 0.0, 5.0);
+			useCollar(server, mob);
+			return mob.getUUID();
+		});
+		check(server -> !Pets.isPet(mob(server, golem)), "a village iron golem should refuse the collar");
+		check(server -> {
+			IronGolem mob = (IronGolem) mob(server, golem);
+			mob.setPlayerCreated(true);
+			useCollar(server, mob);
+			return Pets.isPet(mob);
+		}, "a player-built iron golem should accept the collar");
+
+		// Tiny mobs get the health floor; bigger ones keep half their vanilla health.
+		UUID[] small = server(server -> new UUID[]{pet(server, EntityTypes.SNOW_GOLEM, 3.0, 3.0).getUUID(),
+				pet(server, EntityTypes.CHICKEN, -3.0, 3.0).getUUID(), pet(server, EntityTypes.ZOMBIE, -1.5, 3.0).getUUID()});
+		check(server -> mob(server, small[0]).getMaxHealth() == 6.0F && mob(server, small[1]).getMaxHealth() == 6.0F
+				&& mob(server, small[2]).getMaxHealth() == 10.0F, "small pets should have at least 6 health (3 hearts)");
+		cleanup(small);
+
+		// A cooldown is saved with the pet: storing and summoning it doesn't bring the ability back early.
+		server(server -> {
+			Mob mob = mob(server, golem);
+			grant(mob, "iron_skin", 1);
+			mob.setHealth(mob.getMaxHealth() * 0.2F);
+			mob.hurtServer(level(server), level(server).damageSources().generic(), 1.0F);
+			return null;
+		});
+		check(server -> !PetGuardians.ready(mob(server, golem), PetStat.IRON_SKIN), "iron skin should be cooling down");
+		server(server -> {
+			PetKeeper.store(player(server), golem);
+			return null;
+		});
+		context.waitTicks(10);
+		check(server -> server.overworld().getEntity(golem) == null, "the golem should be stored");
+		server(server -> {
+			PetKeeper.summon(player(server), golem);
+			return null;
+		});
+		context.waitTicks(10);
+		check(server -> {
+			Mob mob = mob(server, golem);
+			return !PetGuardians.ready(mob, PetStat.IRON_SKIN) && PetCooldowns.ticksLeft(mob, PetStat.IRON_SKIN) > 0L;
+		}, "the cooldown should survive storing and summoning the pet");
+		cleanup(new UUID[]{golem});
+	}
+
+	private static void useCollar(MinecraftServer server, Mob mob) {
+		ServerPlayer player = player(server);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.cmsj.item.ModItems.DIAMOND_COLLAR, 4));
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(player, level(server),
+				net.minecraft.world.InteractionHand.MAIN_HAND, mob, null);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
 	}
 
 	// ---------------------------------------------------------------- helpers
