@@ -1,0 +1,177 @@
+{
+  "comment": "Snow gunner: its snowballs hurt as a pet, come in volleys and freeze.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "packed_snow",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:snowball",
+      "stat": "arrow_damage",
+      "per_rank": 0.5
+    },
+    {
+      "id": "critical_hit",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:flint",
+      "stat": "crit_chance",
+      "per_rank": 0.08
+    },
+    {
+      "id": "executioner",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:diamond_axe",
+      "stat": "execute",
+      "per_rank": 0.15
+    },
+    {
+      "id": "fury",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:blaze_powder",
+      "stat": "fury",
+      "per_rank": 0.1
+    },
+    {
+      "id": "knockback_shot",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:piston",
+      "stat": "shockwave",
+      "per_rank": 0.4
+    },
+    {
+      "id": "blizzard",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:powder_snow_bucket",
+      "stat": "blizzard",
+      "per_rank": 1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "keen_eye",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:spyglass",
+      "stat": "follow_range",
+      "per_rank": 4
+    },
+    {
+      "id": "chilling_shot",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:ice",
+      "stat": "slow",
+      "per_rank": 1.5
+    },
+    {
+      "id": "weakening_shot",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:fermented_spider_eye",
+      "stat": "weaken",
+      "per_rank": 2
+    },
+    {
+      "id": "mark_prey",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:spectral_arrow",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
+      "id": "deep_freeze",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:blue_ice",
+      "stat": "deep_freeze",
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "fireproof",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:magma_cream",
+      "stat": "fire_guard",
+      "per_rank": 0.2
+    },
+    {
+      "id": "projectile_ward",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:turtle_scute",
+      "stat": "projectile_guard",
+      "per_rank": 0.1
+    },
+    {
+      "id": "cold_heart",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:carved_pumpkin",
+      "stat": "cold_heart",
+      "per_rank": 1
+    }
+  ]
+}

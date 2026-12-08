@@ -1,6 +1,7 @@
 package com.cmsj.pet;
 
 import com.cmsj.Cmsj_pets;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -18,6 +19,7 @@ public enum PetCategory implements StringRepresentable {
 	/** Only one mount out at a time: summoning another stores the one in the world. */
 	MOUNT("mount", 1, 10);
 
+	public static final Codec<PetCategory> CODEC = StringRepresentable.fromEnum(PetCategory::values);
 	/** Sustenance (passive) mobs: {@code data/cmsj_pets/tags/entity_type/passive.json}. */
 	public static final TagKey<EntityType<?>> PASSIVE = TagKey.create(Registries.ENTITY_TYPE, Cmsj_pets.id("passive"));
 	/** Mounts and pack animals: {@code data/cmsj_pets/tags/entity_type/mount.json}. */

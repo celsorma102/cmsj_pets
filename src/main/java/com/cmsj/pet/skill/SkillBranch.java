@@ -1,6 +1,7 @@
 package com.cmsj.pet.skill;
 
 import com.cmsj.pet.PetCategory;
+import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
 /** The three branches of every skill tree. */
@@ -8,6 +9,8 @@ public enum SkillBranch implements StringRepresentable {
 	DAMAGE("damage", 0xFFA8321E),
 	UTILITY("utility", 0xFF2F7A3A),
 	RESISTANCE("resistance", 0xFF2F5A9A);
+
+	public static final Codec<SkillBranch> CODEC = StringRepresentable.fromEnum(SkillBranch::values);
 
 	/** Points that must be spent in a branch before each tier opens. */
 	private static final int[] TIER_POINTS = {0, 3, 6, 10};

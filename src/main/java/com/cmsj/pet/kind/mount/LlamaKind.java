@@ -4,7 +4,6 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -27,7 +26,7 @@ public final class LlamaKind extends MountKind {
 	public static final float THICK_WOOL_GUARD = 0.5F;
 
 	public LlamaKind() {
-		super(SkillTrees.LLAMA);
+		super("llama");
 	}
 
 	@Override

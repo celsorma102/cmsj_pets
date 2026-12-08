@@ -4,6 +4,7 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.SkillTree;
+import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,15 +17,16 @@ import org.jspecify.annotations.Nullable;
  * for both. What all mounts share (saddlebags, rider guards…) is in {@link PetMounts}.
  */
 public abstract class MountKind implements PetKind {
-	private final SkillTree tree;
+	/** Id of the tree in the data packs, see {@link SkillTrees}. */
+	private final String treeId;
 
-	protected MountKind(SkillTree tree) {
-		this.tree = tree;
+	protected MountKind(String treeId) {
+		this.treeId = treeId;
 	}
 
 	@Override
 	public final SkillTree tree() {
-		return tree;
+		return SkillTrees.get(treeId);
 	}
 
 	/** Damage to the mount or to the owner riding it ({@code mountHit} tells which), before it is applied. */

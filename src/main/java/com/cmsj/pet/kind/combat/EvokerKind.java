@@ -57,7 +57,7 @@ public final class EvokerKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.EVOKER;
+		return SkillTrees.get("evoker");
 	}
 
 	@Override

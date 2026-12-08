@@ -42,7 +42,7 @@ public final class AllayKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.ALLAY;
+		return SkillTrees.get("allay");
 	}
 
 	@Override

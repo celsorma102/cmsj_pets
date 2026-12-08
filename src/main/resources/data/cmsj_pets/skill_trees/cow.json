@@ -1,0 +1,22 @@
+{
+  "comment": "Healer of the group.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "enchanted_milk",
+      "icon": "minecraft:milk_bucket",
+      "stat": "enchanted_milk"
+    },
+    "support": {
+      "id": "sanctuary",
+      "icon": "minecraft:golden_carrot",
+      "stat": "sanctuary"
+    },
+    "vitality": {
+      "id": "herd_bond",
+      "icon": "minecraft:lead",
+      "stat": "herd_bond"
+    }
+  }
+}

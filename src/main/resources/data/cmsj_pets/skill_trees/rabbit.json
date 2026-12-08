@@ -1,0 +1,22 @@
+{
+  "comment": "Helper.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "burrow",
+      "icon": "minecraft:chest",
+      "stat": "burrow"
+    },
+    "support": {
+      "id": "lucky_foot",
+      "icon": "minecraft:rabbit_foot",
+      "stat": "lucky_foot"
+    },
+    "vitality": {
+      "id": "blink",
+      "icon": "minecraft:ender_pearl",
+      "stat": "blink"
+    }
+  }
+}

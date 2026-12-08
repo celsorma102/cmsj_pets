@@ -89,14 +89,15 @@ public class PetMountGameTest implements FabricClientGameTest {
 
 	private void captureAndSwap() {
 		check(server -> PetCategory.MOUNT.maxActive() == 1 && PetCategory.MOUNT.maxTotal() == 10, "mount limits 1/10");
-		Map<EntityType<?>, SkillTree> trees = Map.of(EntityTypes.HORSE, SkillTrees.HORSE, EntityTypes.DONKEY, SkillTrees.DONKEY,
-				EntityTypes.MULE, SkillTrees.DONKEY, EntityTypes.LLAMA, SkillTrees.LLAMA, EntityTypes.CAMEL, SkillTrees.CAMEL,
-				EntityTypes.HAPPY_GHAST, SkillTrees.HAPPY_GHAST);
+		Map<EntityType<?>, String> trees = Map.of(EntityTypes.HORSE, "horse", EntityTypes.DONKEY, "donkey",
+				EntityTypes.MULE, "donkey", EntityTypes.LLAMA, "llama", EntityTypes.CAMEL, "camel",
+				EntityTypes.HAPPY_GHAST, "happy_ghast");
 		for (var entry : trees.entrySet()) {
-			check(server -> PetCategory.of(entry.getKey()) == PetCategory.MOUNT && PetKindRegistry.tree(entry.getKey()) == entry.getValue()
-					&& entry.getValue().category() == PetCategory.MOUNT, entry.getKey() + " should be a mount with its tree");
+			check(server -> PetCategory.of(entry.getKey()) == PetCategory.MOUNT && PetKindRegistry.tree(entry.getKey()).id().equals(entry.getValue())
+					&& SkillTrees.get(entry.getValue()).category() == PetCategory.MOUNT, entry.getKey() + " should be a mount with its tree");
 		}
-		for (SkillTree tree : List.of(SkillTrees.HORSE, SkillTrees.DONKEY, SkillTrees.LLAMA, SkillTrees.CAMEL, SkillTrees.HAPPY_GHAST)) {
+		for (String treeId : List.of("horse", "donkey", "llama", "camel", "happy_ghast")) {
+			SkillTree tree = SkillTrees.get(treeId);
 			check(server -> tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3 && tree.totalRanks() > 33,
 					tree.id() + " should have 3 uniques and more ranks than points");
 		}
@@ -114,7 +115,7 @@ public class PetMountGameTest implements FabricClientGameTest {
 		});
 		check(server -> {
 			Mob pet = mob(server, horse);
-			return Pets.isPet(pet) && PetCategory.isMount(pet) && !Pets.mayFight(pet) && PetSkills.tree(pet) == SkillTrees.HORSE
+			return Pets.isPet(pet) && PetCategory.isMount(pet) && !Pets.mayFight(pet) && PetSkills.tree(pet).id().equals("horse")
 					&& PetRoster.activeCount(player(server), PetCategory.MOUNT) == 1;
 		}, "a tamed horse should become the mount out");
 

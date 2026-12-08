@@ -1,0 +1,177 @@
+{
+  "comment": "Wind caster: pushes, lifts and keeps its owner off the ground damage.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "gale",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:wind_charge",
+      "stat": "arrow_damage",
+      "per_rank": 0.75
+    },
+    {
+      "id": "critical_hit",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:flint",
+      "stat": "crit_chance",
+      "per_rank": 0.08
+    },
+    {
+      "id": "strong_gust",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:piston",
+      "stat": "shockwave",
+      "per_rank": 0.6
+    },
+    {
+      "id": "executioner",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:diamond_axe",
+      "stat": "execute",
+      "per_rank": 0.15
+    },
+    {
+      "id": "hunter_mark",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:spectral_arrow",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
+      "id": "cyclone",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:breeze_rod",
+      "stat": "cyclone",
+      "per_rank": 1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "eagle_eyes",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:spyglass",
+      "stat": "follow_range",
+      "per_rank": 4
+    },
+    {
+      "id": "downdraft",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:cobweb",
+      "stat": "slow",
+      "per_rank": 1.5
+    },
+    {
+      "id": "vertigo",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:slime_ball",
+      "stat": "stun",
+      "per_rank": 1
+    },
+    {
+      "id": "thin_air",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:fermented_spider_eye",
+      "stat": "weaken",
+      "per_rank": 2
+    },
+    {
+      "id": "updraft",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:phantom_membrane",
+      "stat": "updraft",
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "steadfast",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:anvil",
+      "stat": "knockback_resistance",
+      "per_rank": 0.1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "fireproof",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:magma_cream",
+      "stat": "fire_guard",
+      "per_rank": 0.2
+    },
+    {
+      "id": "gust_guard",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:heavy_core",
+      "stat": "gust_guard",
+      "per_rank": 1
+    }
+  ]
+}

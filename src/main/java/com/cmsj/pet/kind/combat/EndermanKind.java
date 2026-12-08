@@ -41,7 +41,7 @@ public final class EndermanKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.ENDERMAN;
+		return SkillTrees.get("enderman");
 	}
 
 	@Override

@@ -4,7 +4,6 @@ import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +33,7 @@ public final class CatKind extends SustenanceKind {
 			Items.STRING, Items.PHANTOM_MEMBRANE);
 
 	public CatKind() {
-		super(SkillTrees.CAT);
+		super("cat");
 	}
 
 	@Override

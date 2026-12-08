@@ -5,6 +5,7 @@ import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
+import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
@@ -25,15 +26,16 @@ public abstract class SustenanceKind implements PetKind {
 	/** Chance of the extra items that come only now and then (sherds, sea treasures, stews). */
 	public static final float EXTRA_CHANCE = 0.35F;
 
-	private final SkillTree tree;
+	/** Id of the tree in the data packs, see {@link SkillTrees}. */
+	private final String treeId;
 
-	protected SustenanceKind(SkillTree tree) {
-		this.tree = tree;
+	protected SustenanceKind(String treeId) {
+		this.treeId = treeId;
 	}
 
 	@Override
 	public final SkillTree tree() {
-		return tree;
+		return SkillTrees.get(treeId);
 	}
 
 	/** The item it usually produces. */

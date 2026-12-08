@@ -5,7 +5,6 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -48,7 +47,7 @@ public final class CowKind extends SustenanceKind {
 	private static final Map<UUID, Long> OWNER_HURT = new HashMap<>();
 
 	public CowKind() {
-		super(SkillTrees.COW);
+		super("cow");
 	}
 
 	@Override

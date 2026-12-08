@@ -1,0 +1,34 @@
+{
+  "comment": "Flying base for the whole group.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "wingbeat",
+      "icon": "minecraft:elytra",
+      "stat": "fly_speed",
+      "per_rank": 0.06
+    },
+    "move_b": {
+      "id": "lift",
+      "icon": "minecraft:phantom_membrane",
+      "stat": "fly_speed",
+      "per_rank": 0.05
+    },
+    "travel": {
+      "id": "tailwind",
+      "icon": "minecraft:wind_charge",
+      "stat": "tailwind"
+    },
+    "cargo": {
+      "id": "cloud_dock",
+      "icon": "minecraft:white_harness",
+      "stat": "cloud_dock"
+    },
+    "resistance": {
+      "id": "ghast_guard",
+      "icon": "minecraft:fire_charge",
+      "stat": "ghast_guard"
+    }
+  }
+}

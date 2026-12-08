@@ -38,7 +38,7 @@ public final class IronGolemKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.IRON_GOLEM;
+		return SkillTrees.get("iron_golem");
 	}
 
 	@Override

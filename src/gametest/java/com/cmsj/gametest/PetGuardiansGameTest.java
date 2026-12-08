@@ -51,7 +51,8 @@ import java.util.UUID;
 public class PetGuardiansGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.IRON_GOLEM, EntityTypes.SNOW_GOLEM, EntityTypes.CAVE_SPIDER,
 			EntityTypes.WITHER_SKELETON);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.IRON_GOLEM, SkillTrees.SNOW_GOLEM, SkillTrees.CAVE_SPIDER, SkillTrees.WITHER_SKELETON);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("iron_golem", "snow_golem", "cave_spider", "wither_skeleton");
 	private static final List<CollarTier> COLLARS = List.of(CollarTier.DIAMOND, CollarTier.IRON, CollarTier.IRON, CollarTier.NETHERITE);
 
 	private TestSingleplayerContext sp;
@@ -85,7 +86,8 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		List<UUID> ids = new ArrayList<>();
 		for (int i = 0; i < BATCH.size(); i++) {
 			EntityType<? extends Mob> type = BATCH.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			CollarTier collar = COLLARS.get(i);
 			int index = i;
 			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE) && PetProfiles.get(type).collar() == collar,
@@ -94,7 +96,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			ids.add(id);
 			check(server -> {
 				Mob pet = mob(server, id);
-				return pet.isAlive() && PetCategory.of(pet) == PetCategory.COMBAT && PetSkills.tree(pet) == tree
+				return pet.isAlive() && PetCategory.of(pet) == PetCategory.COMBAT && PetSkills.tree(pet).id().equals(treeId)
 						&& tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3;
 			}, type + " should be a combat pet with its own tree");
 		}

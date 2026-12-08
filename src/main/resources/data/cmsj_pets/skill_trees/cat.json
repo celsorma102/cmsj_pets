@@ -1,0 +1,22 @@
+{
+  "comment": "Guardian against creepers.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "hunter_gift",
+      "icon": "minecraft:rabbit_hide",
+      "stat": "hunter_gift"
+    },
+    "support": {
+      "id": "creeper_ward",
+      "icon": "minecraft:creeper_head",
+      "stat": "creeper_ward"
+    },
+    "vitality": {
+      "id": "nine_lives",
+      "icon": "minecraft:string",
+      "stat": "nine_lives"
+    }
+  }
+}

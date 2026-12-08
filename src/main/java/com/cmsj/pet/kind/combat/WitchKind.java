@@ -35,7 +35,7 @@ public final class WitchKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.WITCH;
+		return SkillTrees.get("witch");
 	}
 
 	@Override

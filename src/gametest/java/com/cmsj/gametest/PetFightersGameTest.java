@@ -54,7 +54,8 @@ import java.util.UUID;
 public class PetFightersGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.POLAR_BEAR, EntityTypes.ENDERMAN, EntityTypes.SLIME,
 			EntityTypes.EVOKER);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.POLAR_BEAR, SkillTrees.ENDERMAN, SkillTrees.SLIME, SkillTrees.EVOKER);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("polar_bear", "enderman", "slime", "evoker");
 
 	private TestSingleplayerContext sp;
 	private ClientGameTestContext context;
@@ -101,11 +102,12 @@ public class PetFightersGameTest implements FabricClientGameTest {
 		context.takeScreenshot("fighters_pets");
 		for (int i = 0; i < BATCH.size(); i++) {
 			EntityType<? extends Mob> type = BATCH.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			UUID id = pets.get(type);
 			check(server -> {
 				Mob pet = mob(server, id);
-				return pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet) == tree && pet.getTarget() != player(server);
+				return pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet).id().equals(treeId) && pet.getTarget() != player(server);
 			}, type + " should be a living pet with its own tree that leaves the owner alone");
 			check(server -> tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3, tree.id() + " should have 3 unique nodes");
 		}

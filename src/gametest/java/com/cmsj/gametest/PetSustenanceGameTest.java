@@ -18,7 +18,6 @@ import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
-import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -105,8 +104,8 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> !Pets.isPet(mob(server, cows[0])), "an adult cow should refuse the collar");
 		check(server -> {
 			Mob baby = mob(server, cows[1]);
-			return Pets.isPet(baby) && PetCategory.of(baby) == PetCategory.SUSTENANCE && PetSkills.tree(baby) == SkillTrees.COW
-					&& SkillTrees.COW.sustenance();
+			return Pets.isPet(baby) && PetCategory.of(baby) == PetCategory.SUSTENANCE && PetSkills.tree(baby).id().equals("cow")
+					&& PetSkills.tree(baby).sustenance();
 		}, "a baby cow should become a sustenance pet with the cow tree");
 
 		// Ten sustenance pets in the world; the 11th captured goes to storage. Combat pets keep their own count.

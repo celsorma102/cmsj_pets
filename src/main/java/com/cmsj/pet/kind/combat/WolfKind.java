@@ -39,7 +39,7 @@ public final class WolfKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.WOLF;
+		return SkillTrees.get("wolf");
 	}
 
 	/** Howl: going into a fight, the wolf rallies the owner's pets around. */

@@ -1,0 +1,22 @@
+{
+  "comment": "Archaeologist.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "ancient_dig",
+      "icon": "minecraft:brush",
+      "stat": "ancient_dig"
+    },
+    "support": {
+      "id": "dig_buddy",
+      "icon": "minecraft:iron_pickaxe",
+      "stat": "dig_buddy"
+    },
+    "vitality": {
+      "id": "ancient_bulk",
+      "icon": "minecraft:moss_block",
+      "stat": "ancient_bulk"
+    }
+  }
+}

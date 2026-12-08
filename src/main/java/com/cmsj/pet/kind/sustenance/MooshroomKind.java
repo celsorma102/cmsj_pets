@@ -5,7 +5,6 @@ import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +36,7 @@ public final class MooshroomKind extends SustenanceKind {
 			MobEffects.JUMP_BOOST, MobEffects.FIRE_RESISTANCE);
 
 	public MooshroomKind() {
-		super(SkillTrees.MOOSHROOM);
+		super("mooshroom");
 	}
 
 	@Override

@@ -3,7 +3,6 @@ package com.cmsj.pet.kind.mount;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +32,7 @@ public final class HorseKind extends MountKind {
 	private static final Map<UUID, Long> TRAMPLED = new HashMap<>();
 
 	public HorseKind() {
-		super(SkillTrees.HORSE);
+		super("horse");
 	}
 
 	@Override
