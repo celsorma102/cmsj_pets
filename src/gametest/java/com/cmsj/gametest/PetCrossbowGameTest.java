@@ -2,6 +2,8 @@ package com.cmsj.gametest;
 
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.level.PetLevels;
+import com.cmsj.pet.skill.PetSkills;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -20,21 +22,33 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
+import java.lang.reflect.Method;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * A pet skeleton with a crossbow loads and shoots it like a pillager, Multishot included; with a bow it goes back to
- * its bow attack.
+ * its bow attack. The weapon nodes: Piercing bolts only for the crossbow, Taut string only for the bow.
  */
 public class PetCrossbowGameTest implements FabricClientGameTest {
 	private static final float VICTIM_HEALTH = 200.0F;
 	private static final int MULTISHOT_ARROWS = 3;
 	private static final int MAX_WAIT_TICKS = 300;
+	private static final List<String> SKILLS = List.of("sharp_arrows", "sharp_arrows", "sharp_arrows", "sharp_arrows", "sharp_arrows",
+			"quick_draw", "taut_string", "taut_string", "taut_string", "piercing_bolts", "piercing_bolts");
+	/** Piercing bolts at rank 2. */
+	private static final int PIERCE = 2;
+	/** Taut string at rank 3, times vanilla's 0.6 push per knockback level. */
+	private static final double TAUT_PUSH = 3 * 0.6;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -49,6 +63,13 @@ public class PetCrossbowGameTest implements FabricClientGameTest {
 				ServerLevel level = player.level();
 				Mob skeleton = spawn(level, player, EntityTypes.SKELETON, 0.0, 3.0);
 				Pets.makePet(skeleton, player);
+				// Opens tiers 1 and 2 of Damage, then the two weapon nodes.
+				PetLevels.setLevel(skeleton, 30);
+				for (String node : SKILLS) {
+					if (PetSkills.learn(skeleton, node) != PetSkills.LearnResult.LEARNED) {
+						throw new AssertionError("could not learn " + node);
+					}
+				}
 				ItemStack crossbow = new ItemStack(Items.CROSSBOW);
 				crossbow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MULTISHOT), 1);
 				skeleton.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
@@ -74,6 +95,8 @@ public class PetCrossbowGameTest implements FabricClientGameTest {
 			if (fired < MULTISHOT_ARROWS) {
 				throw new AssertionError("a Multishot crossbow should fire " + MULTISHOT_ARROWS + " arrows at once, fired " + fired);
 			}
+			check(singleplayer, server -> arrowsOf(server, ids[0]).stream().allMatch(arrow -> arrow.getPierceLevel() == PIERCE),
+					"piercing bolts should give the crossbow arrows pierce " + PIERCE);
 			// Arrows can miss at this range: give it a few more shots to land one.
 			boolean hit = false;
 			for (int tick = 0; tick < MAX_WAIT_TICKS && !hit; tick += 10) {
@@ -97,8 +120,37 @@ public class PetCrossbowGameTest implements FabricClientGameTest {
 	}
 
 	private static int arrows(MinecraftServer server, UUID shooterId) {
+		return arrowsOf(server, shooterId).size();
+	}
+
+	private static List<AbstractArrow> arrowsOf(MinecraftServer server, UUID shooterId) {
 		Mob shooter = mob(server, shooterId);
-		return shooter.level().getEntitiesOfClass(AbstractArrow.class, shooter.getBoundingBox().inflate(40.0), arrow -> arrow.getOwner() == shooter).size();
+		return shooter.level().getEntitiesOfClass(AbstractArrow.class, shooter.getBoundingBox().inflate(40.0), arrow -> arrow.getOwner() == shooter);
+	}
+
+	/** Sideways push a still target gets from the knockback of the pet's arrow shot from {@code weapon}. */
+	private static double push(MinecraftServer server, UUID[] ids, Item weapon) {
+		Mob shooter = mob(server, ids[0]);
+		Mob victim = mob(server, ids[1]);
+		AbstractArrow arrow = ProjectileUtil.getMobArrow(shooter, new ItemStack(Items.ARROW), 1.0F, new ItemStack(weapon));
+		arrow.setDeltaMovement(1.0, 0.0, 0.0);
+		victim.setDeltaMovement(Vec3.ZERO);
+		try {
+			Method knockback = AbstractArrow.class.getDeclaredMethod("doKnockback", LivingEntity.class, DamageSource.class);
+			knockback.setAccessible(true);
+			knockback.invoke(arrow, victim, shooter.damageSources().arrow(arrow, shooter));
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		} finally {
+			arrow.discard();
+		}
+		double pushed = victim.getDeltaMovement().x;
+		victim.setDeltaMovement(Vec3.ZERO);
+		return pushed;
+	}
+
+	private static boolean near(double value, double expected) {
+		return Math.abs(value - expected) < 0.01;
 	}
 
 	private static Mob spawn(ServerLevel level, ServerPlayer player, EntityType<? extends Mob> type, double xOffset, double zOffset) {
