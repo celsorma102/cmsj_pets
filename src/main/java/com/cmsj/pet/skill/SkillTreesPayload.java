@@ -1,6 +1,7 @@
 package com.cmsj.pet.skill;
 
 import com.cmsj.Cmsj_pets;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,7 +13,7 @@ import java.util.List;
 public record SkillTreesPayload(List<SkillTree> trees) implements CustomPacketPayload {
 	public static final Type<SkillTreesPayload> TYPE = new Type<>(Cmsj_pets.id("skill_trees"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, SkillTreesPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.fromCodec(SkillTree.CODEC).apply(ByteBufCodecs.list()), SkillTreesPayload::trees,
+			ByteBufCodecs.fromCodec(SkillTree.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()), SkillTreesPayload::trees,
 			SkillTreesPayload::new);
 
 	@Override

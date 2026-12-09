@@ -81,7 +81,7 @@ public final class SheepKind extends SustenanceKind {
 		}
 		MANTLE.put(owner.getUUID(), now + WOOL_MANTLE_COOLDOWN);
 		level.sendParticles(ParticleTypes.CLOUD, owner.getX(), owner.getY(0.5), owner.getZ(), 15, 0.4, 0.5, 0.4, 0.02);
-		level.playSound(null, owner.blockPosition(), SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+		level.playSound(null, owner.blockPosition(), SoundEvents.WOOL.breakSound().orElseThrow(), SoundSource.PLAYERS, 1.0F, 1.0F);
 		return false;
 	}
 
@@ -107,6 +107,6 @@ public final class SheepKind extends SustenanceKind {
 		}
 		effect(sheep, MobEffects.INVISIBILITY, duration(sheep, 80), 0);
 		level.sendParticles(ParticleTypes.CLOUD, sheep.getX(), sheep.getY(0.5), sheep.getZ(), 40, 1.5, 0.8, 1.5, 0.02);
-		level.playSound(null, sheep.blockPosition(), SoundEvents.WOOL_BREAK, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		level.playSound(null, sheep.blockPosition(), SoundEvents.WOOL.breakSound().orElseThrow(), SoundSource.NEUTRAL, 1.0F, 0.8F);
 	}
 }

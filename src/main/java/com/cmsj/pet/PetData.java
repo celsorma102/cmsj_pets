@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -38,8 +39,8 @@ public record PetData(UUID owner, PetOrder order, PetStance stance, float hunger
 
 	public static final StreamCodec<ByteBuf, PetData> STREAM_CODEC = StreamCodec.composite(
 			UUIDUtil.STREAM_CODEC, PetData::owner,
-			ByteBufCodecs.fromCodec(PetOrder.CODEC), PetData::order,
-			ByteBufCodecs.fromCodec(PetStance.CODEC), PetData::stance,
+			ByteBufCodecs.fromCodec(PetOrder.CODEC, NbtAccounter::defaultQuota), PetData::order,
+			ByteBufCodecs.fromCodec(PetStance.CODEC, NbtAccounter::defaultQuota), PetData::stance,
 			ByteBufCodecs.FLOAT, PetData::hunger,
 			ByteBufCodecs.VAR_INT, PetData::level,
 			ByteBufCodecs.FLOAT, PetData::xp,

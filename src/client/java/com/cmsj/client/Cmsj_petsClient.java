@@ -3,6 +3,7 @@ package com.cmsj.client;
 import com.cmsj.Cmsj_pets;
 import com.cmsj.client.screen.PetScreen;
 import com.cmsj.client.screen.PetsScreen;
+import com.cmsj.menu.PetMenu;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.RosterPayload;
@@ -15,7 +16,10 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Cmsj_petsClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Cmsj_pets.id("pets"));
@@ -24,7 +28,9 @@ public class Cmsj_petsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		MenuScreens.register(PetMenus.PET, PetScreen::new);
+		// Fabric keeps the client registries open while mods initialize.
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(PetMenus.PET),
+				(MenuScreens.ScreenConstructor<PetMenu, PetScreen>) PetScreen::new);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (OPEN_PETS.consumeClick()) {

@@ -90,7 +90,7 @@ public final class CatKind extends SustenanceKind {
 		ambient(cat, MobEffects.RESISTANCE, 60, 1);
 		ambient(cat, MobEffects.SPEED, 100, 1);
 		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, cat.getX(), cat.getY(0.5), cat.getZ(), 20, 0.3, 0.3, 0.3, 0.2);
-		level.playSound(null, cat.blockPosition(), SoundEvents.CAT_PURREOW_BABY.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+		level.playSound(null, cat.blockPosition(), SoundEvents.BABY_CAT_SOUND_SET.purreowSound().orElseThrow(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 		return false;
 	}
 }
