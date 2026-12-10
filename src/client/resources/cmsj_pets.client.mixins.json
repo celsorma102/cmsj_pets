@@ -3,6 +3,8 @@
 	"package": "com.cmsj.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"HumanoidMobRendererMixin",
+		"ZombieModelMixin",
 		"AbstractSkeletonRendererMixin",
 		"EntityRendererMixin",
 		"LivingEntityRendererMixin"
