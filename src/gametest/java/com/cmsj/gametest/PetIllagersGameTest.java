@@ -51,7 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** The fourth batch, the illagers: pillager, vindicator, vex and the ravager, an aggressive mount. */
+/** The fourth batch, the illagers: pillager, vindicator, vex and the ravager, a combat pet its owner can ride. */
 public class PetIllagersGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.PILLAGER, EntityTypes.VINDICATOR, EntityTypes.VEX,
 			EntityTypes.RAVAGER);
@@ -94,7 +94,7 @@ public class PetIllagersGameTest implements FabricClientGameTest {
 			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE) && PetProfiles.get(type).collar() == collar,
 					type + " should be capturable with the " + collar + " collar");
 			UUID id = server(server -> pet(server, type, 0.0, 4.0).getUUID());
-			PetCategory category = type == EntityTypes.RAVAGER ? PetCategory.MOUNT : PetCategory.COMBAT;
+			PetCategory category = PetCategory.COMBAT;
 			boolean equipment = type != EntityTypes.RAVAGER;
 			check(server -> {
 				Mob pet = mob(server, id);
@@ -266,6 +266,36 @@ public class PetIllagersGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		check(server -> ((MobAccessor) mob(server, ids[0])).cmsj$getTargetSelector().getAvailableGoals().stream()
 				.anyMatch(goal -> goal.getGoal() instanceof PetAggressiveTargetGoal), "the ravager should pick fights like a combat pet");
+
+		// It really fights: following its owner, it goes for a zombie nearby and hurts it.
+		UUID zombie = server(server -> {
+			Mob prey = EntityTypes.ZOMBIE.create(server.overworld(), EntitySpawnReason.COMMAND);
+			Mob ravager = mob(server, ids[0]);
+			prey.snapTo(ravager.getX() + 3.0, ravager.getY(), ravager.getZ(), 0.0F, 0.0F);
+			prey.setNoAi(true);
+			server.overworld().addFreshEntity(prey);
+			Pets.setOrder(ravager, PetOrder.FOLLOW);
+			return prey.getUUID();
+		});
+		context.waitTicks(80);
+		check(server -> {
+			Entity prey = server.overworld().getEntity(zombie);
+			return !(prey instanceof LivingEntity living) || !living.isAlive() || living.getHealth() < living.getMaxHealth();
+		}, "the ravager pet should attack a hostile mob on its own");
+		server(server -> {
+			Entity prey = server.overworld().getEntity(zombie);
+			if (prey != null) {
+				prey.discard();
+			}
+			Mob ravager = mob(server, ids[0]);
+			Pets.setOrder(ravager, PetOrder.STAY);
+			ravager.setTarget(null);
+			ravager.snapTo(player(server).getX(), player(server).getY(), player(server).getZ() + 4.0, 180.0F, 0.0F);
+			Mob raider = mob(server, ids[1]);
+			raider.setHealth(raider.getMaxHealth());
+			return null;
+		});
+		context.waitTicks(3);
 		check(server -> {
 			Mob ravager = mob(server, ids[0]);
 			return near(lost(server, ravager, server.overworld().damageSources().mobAttack(mob(server, ids[1])), HIT), HIT * 0.7F)

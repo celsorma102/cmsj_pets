@@ -738,8 +738,6 @@
   "skill.cmsj_pets.phase.desc": "Flies through walls (without it, a pet vex bumps into them)",
   "skill.cmsj_pets.ethereal": "Ethereal",
   "skill.cmsj_pets.ethereal.desc": "25%% chance to dodge any damage",
-  "skill.cmsj_pets.rampage": "Rampage",
-  "skill.cmsj_pets.rampage.desc": "+%s speed",
   "skill.cmsj_pets.war_roar": "War Roar",
   "skill.cmsj_pets.war_roar.desc": "Every 10 s near enemies: roars, dealing 4 damage and pushing back everything within 4 blocks",
   "skill.cmsj_pets.war_mount": "War Mount",

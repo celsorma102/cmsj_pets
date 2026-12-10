@@ -1,15 +1,13 @@
-package com.cmsj.pet.kind.mount;
+package com.cmsj.pet.kind.combat;
 
 import com.cmsj.Cmsj_pets;
-import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.goal.PetAggressiveTargetGoal;
-import com.cmsj.pet.goal.PetHurtByTargetGoal;
-import com.cmsj.pet.goal.PetOwnerHurtByTargetGoal;
-import com.cmsj.pet.goal.PetOwnerHurtTargetGoal;
+import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
+import com.cmsj.pet.skill.SkillTree;
+import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -18,10 +16,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -33,10 +29,10 @@ import static com.cmsj.pet.PetHelpers.melee;
 import static com.cmsj.pet.PetHelpers.toggleModifier;
 
 /**
- * Ravager, an aggressive mount: unlike other mounts it picks fights like a combat pet while nobody rides it, and its
- * owner can ride and steer it (ravager mixin). War roar, war mount and war plating.
+ * Ravager, the war beast: a combat pet that fights on its own and that its owner can ride and steer from the start
+ * (ravager mixin). War roar, war mount and war plating.
  */
-public final class RavagerKind extends MountKind {
+public final class RavagerKind implements PetKind {
 	public static final int ROAR_COOLDOWN = 200;
 	public static final double ROAR_RANGE = 4.0;
 	public static final float ROAR_DAMAGE = 4.0F;
@@ -46,20 +42,9 @@ public final class RavagerKind extends MountKind {
 	public static final float PLATING_GUARD = 0.3F;
 	private static final Identifier PLATING_ID = Cmsj_pets.id("war_plating");
 
-	public RavagerKind() {
-		super("ravager");
-	}
-
-	/** Mounts get no target goals: this one does. */
 	@Override
-	public void prepare(Mob ravager) {
-		GoalSelector targets = ((MobAccessor) ravager).cmsj$getTargetSelector();
-		targets.addGoal(1, new PetOwnerHurtByTargetGoal(ravager));
-		targets.addGoal(2, new PetOwnerHurtTargetGoal(ravager));
-		if (ravager instanceof PathfinderMob pathfinder) {
-			targets.addGoal(3, new PetHurtByTargetGoal(pathfinder));
-		}
-		targets.addGoal(4, new PetAggressiveTargetGoal(ravager));
+	public SkillTree tree() {
+		return SkillTrees.get("ravager");
 	}
 
 	/** The owner gets on with an empty hand. */
@@ -124,7 +109,7 @@ public final class RavagerKind extends MountKind {
 
 	/** War plating: melee hurts less. */
 	@Override
-	protected float guard(ServerLevel level, Mob ravager, boolean mountHit, DamageSource source, float damage) {
-		return mountHit && melee(source) && has(ravager, PetStat.WAR_PLATING) ? damage * (1.0F - PLATING_GUARD) : damage;
+	public float modifyDamageTaken(ServerLevel level, Mob ravager, DamageSource source, float damage) {
+		return melee(source) && has(ravager, PetStat.WAR_PLATING) ? damage * (1.0F - PLATING_GUARD) : damage;
 	}
 }
