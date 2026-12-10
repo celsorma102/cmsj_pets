@@ -115,6 +115,11 @@ public final class PetInteractions {
 	}
 
 	private static InteractionResult tryCapture(ServerPlayer player, ServerLevel level, ItemStack stack, Mob mob) {
+		// A mob at 0 health is still clickable while its death animation plays: a collar then would make a pet
+		// that dies a moment later and can never be summoned again.
+		if (!mob.isAlive() || mob.isDeadOrDying()) {
+			return fail(player, "message.cmsj_pets.capture.dying");
+		}
 		if (Pets.isPet(mob)) {
 			String key = Pets.isOwnedBy(mob, player) ? "message.cmsj_pets.capture.already_yours" : "message.cmsj_pets.capture.has_owner";
 			return fail(player, key);

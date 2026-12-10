@@ -5,6 +5,7 @@
   "item.cmsj_pets.netherite_collar": "Coleira de Netherite",
   "message.cmsj_pets.capture.success": "%s agora é seu pet!",
   "message.cmsj_pets.capture.too_strong": "Enfraqueça o mob primeiro: ele precisa estar com metade da vida ou menos",
+  "message.cmsj_pets.capture.dying": "Ele está morrendo: a Coleira não o segura",
   "message.cmsj_pets.capture.has_owner": "Este pet já tem dono",
   "message.cmsj_pets.capture.already_yours": "Este já é seu pet",
   "message.cmsj_pets.capture.limit": "Você já tem %s pets. Liberte um para capturar outro",

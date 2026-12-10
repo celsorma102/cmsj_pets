@@ -1,6 +1,7 @@
 package com.cmsj.pet.level;
 
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.Pets;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -34,6 +36,8 @@ import java.util.UUID;
  *     <li>The pet that lands the last hit gets the full kill experience.</li>
  *     <li>Assist: pets that hurt the victim in the last {@link #ASSIST_WINDOW} ticks get a share of the kill
  *     experience (half by default) when the last hit comes from a player or another pet.</li>
+ *     <li>Mounts: {@link #MOUNT_TRAVEL_XP} per {@link #MOUNT_TRAVEL_BLOCKS} blocks travelled with their owner in the
+ *     saddle, and {@link #MOUNT_KILL_SHARE} of the kill experience when the owner kills something from the saddle.</li>
  *     <li>Each level gives one skill point ({@link PetSkills}); levels add no attributes by themselves.</li>
  * </ul>
  */
@@ -45,6 +49,19 @@ public final class PetLevels {
 	private static final Map<UUID, Map<UUID, Long>> HITS = new HashMap<>();
 	/** Victim -> its health right before the pet hit being processed. */
 	private static final Map<UUID, Float> HEALTH_BEFORE = new HashMap<>();
+
+	/** Blocks a mount must carry its owner for {@link #MOUNT_TRAVEL_XP}. */
+	public static final double MOUNT_TRAVEL_BLOCKS = 25.0;
+	public static final float MOUNT_TRAVEL_XP = 1.0F;
+	/** Moves longer than this in one tick are teleports, not travel. */
+	private static final double MAX_STEP = 4.0;
+	/** Share of the kill experience a mount gets when its rider kills. */
+	public static final float MOUNT_KILL_SHARE = 0.5F;
+
+	/** Mount -> where it was last tick while carrying its owner. */
+	private static final Map<UUID, Vec3> MOUNT_POS = new HashMap<>();
+	/** Mount -> blocks travelled toward the next travel experience. */
+	private static final Map<UUID, Double> MOUNT_TRAVEL = new HashMap<>();
 
 	private PetLevels() {
 	}
@@ -61,8 +78,12 @@ public final class PetLevels {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> onDamage(entity, source));
 		ServerLivingEntityEvents.AFTER_DEATH.register(PetLevels::onDeath);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				travel(player);
+			}
 			if (server.getTickCount() % 1200 == 0) {
 				HEALTH_BEFORE.clear();
+				MOUNT_POS.clear();
 				pruneHits(server.overworld().getGameTime());
 			}
 		});
@@ -112,6 +133,12 @@ public final class PetLevels {
 			addXp(killerPet, killXp(killerPet, victim));
 		}
 
+		// Battle from the saddle: the mount shares its rider's kill.
+		Mob mount = killer instanceof Player rider ? saddledMount(rider) : null;
+		if (mount != null && !Pets.sameTeam(mount, victim)) {
+			addXp(mount, killXp(mount, victim) * MOUNT_KILL_SHARE);
+		}
+
 		boolean assistable = killer instanceof Player || killerPet != null;
 		if (!assistable || hits == null) {
 			return;
@@ -126,6 +153,37 @@ public final class PetLevels {
 				addXp(helper, killXp(helper, victim) * PetConfig.get().assistShare());
 			}
 		}
+	}
+
+	// ---------------------------------------------------------------- mounts
+
+	/** The pet mount {@code player} is riding in the saddle (first seat), if it is theirs. */
+	public static @Nullable Mob saddledMount(Player player) {
+		return player.getVehicle() instanceof Mob mount && mount.getFirstPassenger() == player && mount.isAlive()
+				&& Pets.isPet(mount) && PetCategory.of(mount) == PetCategory.MOUNT && Pets.isOwnedBy(mount, player) ? mount : null;
+	}
+
+	/** Travel experience: the distance the mount really moved with its owner in the saddle. */
+	private static void travel(ServerPlayer player) {
+		Mob mount = saddledMount(player);
+		if (mount == null) {
+			return;
+		}
+		Vec3 now = mount.position();
+		Vec3 before = MOUNT_POS.put(mount.getUUID(), now);
+		if (before == null) {
+			return;
+		}
+		double step = now.distanceTo(before);
+		if (step <= 0.0 || step > MAX_STEP) {
+			return;
+		}
+		double travelled = MOUNT_TRAVEL.getOrDefault(mount.getUUID(), 0.0) + step;
+		while (travelled >= MOUNT_TRAVEL_BLOCKS) {
+			travelled -= MOUNT_TRAVEL_BLOCKS;
+			addXp(mount, MOUNT_TRAVEL_XP);
+		}
+		MOUNT_TRAVEL.put(mount.getUUID(), travelled);
 	}
 
 	private static float killXp(Mob pet, LivingEntity victim) {
