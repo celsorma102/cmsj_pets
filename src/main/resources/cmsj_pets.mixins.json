@@ -6,10 +6,12 @@
     "AbstractArrowAccessor",
     "AbstractArrowMixin",
     "AbstractCubeMobMixin",
+    "AbstractNautilusMixin",
     "AbstractSkeletonMixin",
     "ArmadilloMixin",
     "BeeMixin",
     "BreezeAttackEntitySensorMixin",
+    "CamelMixin",
     "ConversionTrackerMixin",
     "CreeperAccessor",
     "CreeperMixin",
@@ -29,6 +31,7 @@
     "MonsterMixin",
     "SmallFireballMixin",
     "SnowballMixin",
+    "StriderMixin",
     "ZombieVillagerMixin"
   ],
   "injectors": {

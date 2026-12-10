@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -77,6 +78,11 @@ public final class PetKindEvents {
 		if (hooked != null && pet.level() instanceof ServerLevel level && pet.isAlive()) {
 			hooked.kind().tick(level, pet);
 		}
+	}
+
+	public static boolean useItem(ServerPlayer owner, Mob pet, ItemStack stack) {
+		Hooked hooked = standing(pet);
+		return hooked != null && hooked.kind().useItem(owner, pet, stack);
 	}
 
 	public static boolean interact(ServerPlayer owner, Mob pet) {

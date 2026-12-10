@@ -1,0 +1,34 @@
+{
+  "comment": "Desert husk of a camel: long dashes on sand, a fighter in the back seat and a dried-out hide.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "leap",
+      "icon": "minecraft:golden_carrot",
+      "stat": "jump",
+      "per_rank": 0.08
+    },
+    "travel": {
+      "id": "dune_dash",
+      "icon": "minecraft:sand",
+      "stat": "dune_dash"
+    },
+    "cargo": {
+      "id": "armed_pillion",
+      "icon": "minecraft:iron_sword",
+      "stat": "armed_pillion"
+    },
+    "resistance": {
+      "id": "dry_hide",
+      "icon": "minecraft:cactus",
+      "stat": "dry_hide"
+    }
+  }
+}

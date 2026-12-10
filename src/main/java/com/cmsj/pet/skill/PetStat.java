@@ -275,6 +275,50 @@ public enum PetStat {
 	/** Lava core: heals while in lava. */
 	LAVA_CORE(Unit.FLAG),
 
+	// ---- batch 2 mounts, see kind.mount
+	/** Merchant caravan (trader llama): the owner's other llamas nearby walk faster. */
+	MERCHANT_CARAVAN(Unit.FLAG),
+	/** Merchant bag (trader llama): one more row of saddlebags and now and then an emerald. */
+	MERCHANT_BAG(Unit.FLAG),
+	/** Escort (trader llama): spits weakening spit at attackers and calls the owner's fighters. */
+	ESCORT(Unit.FLAG),
+	/** Sunken gallop (skeleton horse): full speed underwater, and the rider breathes. */
+	SUNKEN_GALLOP(Unit.FLAG),
+	/** Skeleton cavalry (skeleton horse): a skeleton pet of the owner rides it when the owner doesn't. */
+	SKELETON_CAVALRY(Unit.FLAG),
+	/** Hard bones (skeleton horse): immune to Poison and Wither. */
+	HARD_BONES(Unit.FLAG),
+	/** Tireless stride (zombie horse): soul sand and powder snow don't slow it. */
+	TIRELESS_STRIDE(Unit.FLAG),
+	/** Rotten pack (zombie horse): picks up rotten flesh and bones on the way. */
+	ROTTEN_PACK(Unit.FLAG),
+	/** Carrion feast (zombie horse): rotten flesh heals it and gives Absorption. */
+	CARRION_FEAST(Unit.FLAG),
+	/** Dune dash (camel husk): dashes go farther on sand. */
+	DUNE_DASH(Unit.FLAG),
+	/** Armed pillion (camel husk): a fighting pet of the owner rides in the back seat. */
+	ARMED_PILLION(Unit.FLAG),
+	/** Dry hide (camel husk): cacti and fire don't hurt it. */
+	DRY_HIDE(Unit.FLAG),
+	/** Lava walker (strider): faster on lava and steered without a fungus on a stick. */
+	LAVA_WALKER(Unit.FLAG),
+	/** Heat shield (strider): its rider doesn't burn. */
+	HEAT_SHIELD(Unit.FLAG),
+	/** Thermal skin (strider): never cold or slow out of lava. */
+	THERMAL_SKIN(Unit.FLAG),
+	/** Deep dash (nautilus): dashes recharge faster and go farther. */
+	DEEP_DASH(Unit.FLAG),
+	/** Bubbles (nautilus): the owner's pets around share the Breath of the Nautilus. */
+	BUBBLES(Unit.FLAG),
+	/** Shell (nautilus): takes less damage, none from tridents of drowned. */
+	SHELL(Unit.FLAG),
+	/** Dead current (zombie nautilus): faster in water at night. */
+	DEAD_CURRENT(Unit.FLAG),
+	/** Drowned rider (zombie nautilus): a drowned pet of the owner rides it when the owner doesn't. */
+	DROWNED_RIDER(Unit.FLAG),
+	/** Undead body (zombie nautilus): immune to Poison, heals on kills. */
+	UNDEAD_BODY(Unit.FLAG),
+
 	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),

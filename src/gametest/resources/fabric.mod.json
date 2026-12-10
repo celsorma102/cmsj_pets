@@ -20,7 +20,8 @@
 			"com.cmsj.gametest.PetCrossbowGameTest",
 			"com.cmsj.gametest.PetShieldGameTest",
 			"com.cmsj.gametest.PetWitherBowGameTest",
-			"com.cmsj.gametest.PetVariantsGameTest"
+			"com.cmsj.gametest.PetVariantsGameTest",
+			"com.cmsj.gametest.PetMountsBatchGameTest"
 		]
 	},
 	"depends": {
