@@ -147,6 +147,15 @@
       "per_rank": 0.1
     },
     {
+      "id": "shieldbearer",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:shield",
+      "stat": "shield_counter",
+      "per_rank": 0.25
+    },
+    {
       "id": "dodge",
       "branch": "resistance",
       "tier": 2,

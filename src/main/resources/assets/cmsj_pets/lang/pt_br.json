@@ -195,6 +195,8 @@
   "skill.cmsj_pets.war_cry.desc": "Em combate, dá Força a você e seus pets num raio de 8 blocos a cada 10s",
   "skill.cmsj_pets.steadfast": "Inabalável",
   "skill.cmsj_pets.steadfast.desc": "+%s de resistência a repulsão",
+  "skill.cmsj_pets.shieldbearer": "Escudeiro",
+  "skill.cmsj_pets.shieldbearer.desc": "Ao bloquear com escudo, devolve %s do dano bloqueado ao atacante",
   "skill.cmsj_pets.unyielding": "Indomável",
   "skill.cmsj_pets.unyielding.desc": "Em vez de cair, levanta na hora com 20%% de vida, Resistência e Regeneração (recarga de 5 min)",
   "message.cmsj_pets.downed": "%s caiu! Agache perto dele por 10 s para reviver. Ele aguenta %s s no chão.",

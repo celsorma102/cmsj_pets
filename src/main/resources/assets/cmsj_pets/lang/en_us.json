@@ -195,6 +195,8 @@
   "skill.cmsj_pets.war_cry.desc": "In combat, gives Strength to you and your pets within 8 blocks every 10s",
   "skill.cmsj_pets.steadfast": "Steadfast",
   "skill.cmsj_pets.steadfast.desc": "+%s knockback resistance",
+  "skill.cmsj_pets.shieldbearer": "Shieldbearer",
+  "skill.cmsj_pets.shieldbearer.desc": "Blocking with a shield sends %s of the blocked damage back to the attacker",
   "skill.cmsj_pets.unyielding": "Unyielding",
   "skill.cmsj_pets.unyielding.desc": "Instead of going down, gets up at once with 20%% health, Resistance and Regeneration (5 min cooldown)",
   "message.cmsj_pets.downed": "%s is down! Crouch next to it for 10 s to revive it. It lasts %s s on the ground.",
