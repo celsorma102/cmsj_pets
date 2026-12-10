@@ -1,6 +1,7 @@
 package com.cmsj.pet.kind;
 
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.combat.PillagerKind;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +124,7 @@ public final class PetKindEvents {
 		Hooked attacker = standing(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker.pet(), victim)) {
 			damage = attacker.kind().modifyDamageDealt(level, attacker.pet(), victim, source, damage);
+			damage = PillagerKind.underBanner(level, attacker.pet(), damage);
 		}
 		Hooked defender = standing(victim);
 		if (defender != null) {

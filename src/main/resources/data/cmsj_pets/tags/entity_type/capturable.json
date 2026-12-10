@@ -56,6 +56,10 @@
     "minecraft:zombified_piglin",
     "minecraft:hoglin",
     "minecraft:zoglin",
-    "minecraft:ghast"
+    "minecraft:ghast",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:ravager",
+    "minecraft:vex"
   ]
 }

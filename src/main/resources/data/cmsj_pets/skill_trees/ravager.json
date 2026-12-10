@@ -1,0 +1,34 @@
+{
+  "comment": "Aggressive war mount: fights on its own, carries its owner into battle, roars and wears plating.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "rampage",
+      "icon": "minecraft:saddle",
+      "stat": "speed",
+      "per_rank": 0.04
+    },
+    "travel": {
+      "id": "war_roar",
+      "icon": "minecraft:goat_horn",
+      "stat": "war_roar"
+    },
+    "cargo": {
+      "id": "war_mount",
+      "icon": "minecraft:iron_horse_armor",
+      "stat": "war_mount"
+    },
+    "resistance": {
+      "id": "war_plating",
+      "icon": "minecraft:netherite_chestplate",
+      "stat": "war_plating"
+    }
+  }
+}
