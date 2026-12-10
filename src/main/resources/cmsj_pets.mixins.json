@@ -22,6 +22,7 @@
     "DrownedMixin",
     "EndermanMixin",
     "FoxAccessor",
+    "LargeFireballMixin",
     "LivingEntityEffectMixin",
     "LivingEntityHurtMixin",
     "LivingEntityImmobileMixin",

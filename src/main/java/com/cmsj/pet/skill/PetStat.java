@@ -319,6 +319,44 @@ public enum PetStat {
 	/** Undead body (zombie nautilus): immune to Poison, heals on kills. */
 	UNDEAD_BODY(Unit.FLAG),
 
+	// ---- batch 3 Nether, see kind.combat
+	/** Golden edge (piglin): golden weapons hit harder and never wear out. */
+	GOLDEN_EDGE(Unit.FLAG),
+	/** Barter (piglin): trades a gold ingot from the owner for vanilla barter loot. */
+	BARTER(Unit.FLAG),
+	/** Golden gleam (piglin): each golden armor piece takes off some damage. */
+	GOLDEN_GLEAM(Unit.FLAG),
+	/** Axe blow (piglin brute): breaks shields and hits armored targets harder. */
+	AXE_BLOW(Unit.FLAG),
+	/** Bastion guard (piglin brute): now and then draws the enemies around on itself. */
+	BASTION_GUARD(Unit.FLAG),
+	/** Unshaken (piglin brute): below half health, Resistance and no knockback. */
+	UNSHAKEN(Unit.FLAG),
+	/** Nether horde (zombified piglin): stronger for each zombified piglin of the owner around. */
+	NETHER_HORDE(Unit.FLAG),
+	/** Collective rage (zombified piglin): its attacker gets the owner's whole pack on them. */
+	COLLECTIVE_RAGE(Unit.FLAG),
+	/** Golden meat (zombified piglin): gold nuggets and ingots from the owner heal it. */
+	GOLDEN_MEAT(Unit.FLAG),
+	/** Gore toss (hoglin): its toss throws higher. */
+	GORE_TOSS(Unit.FLAG),
+	/** Meat feast (hoglin): its kills may drop a cooked porkchop. */
+	MEAT_FEAST(Unit.FLAG),
+	/** Thick leather (hoglin): less melee damage, no knockback. */
+	THICK_LEATHER(Unit.FLAG),
+	/** Blind fury (zoglin): stronger for each enemy around. */
+	BLIND_FURY(Unit.FLAG),
+	/** Terror (zoglin): fighting, it slows the enemies around. */
+	TERROR(Unit.FLAG),
+	/** Ravenous undead (zoglin): heals on kills. */
+	RAVENOUS_UNDEAD(Unit.FLAG),
+	/** Greater fireball (ghast): its explosions are bigger. */
+	GREATER_FIREBALL(Unit.FLAG),
+	/** Sky watch (ghast): enemies around glow. */
+	SKY_WATCH(Unit.FLAG),
+	/** Rebound (ghast): fireballs sent at it fly back to whoever sent them. */
+	REBOUND(Unit.FLAG),
+
 	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),
