@@ -10,11 +10,14 @@
     "ArmadilloMixin",
     "BeeMixin",
     "BreezeAttackEntitySensorMixin",
+    "ConversionTrackerMixin",
     "CreeperAccessor",
     "CreeperMixin",
     "CrossbowItemMixin",
     "CubeMobAccessor",
     "CubeMobMoveControlAccessor",
+    "DrownedGoToWaterGoalMixin",
+    "DrownedMixin",
     "EndermanMixin",
     "FoxAccessor",
     "LivingEntityEffectMixin",
@@ -25,8 +28,8 @@
     "MobMixin",
     "MonsterMixin",
     "SmallFireballMixin",
-    "ZombieMixin",
-    "SnowballMixin"
+    "SnowballMixin",
+    "ZombieVillagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

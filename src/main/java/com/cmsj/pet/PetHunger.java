@@ -40,7 +40,9 @@ public final class PetHunger {
 		float hunger = Pets.getHunger(pet);
 		int age = pet.tickCount;
 
-		int drain = Math.round(DRAIN_INTERVAL * (1.0F + PetSkills.stat(pet, PetStat.TIRELESS)));
+		// Mummified (husk) halves the drain, like one more rank of tireless at 100%.
+		float slower = PetSkills.stat(pet, PetStat.TIRELESS) + (PetHelpers.has(pet, PetStat.MUMMIFIED) ? 1.0F : 0.0F);
+		int drain = Math.round(DRAIN_INTERVAL * (1.0F + slower));
 		if (age % drain == 0 && hunger > 0.0F) {
 			hunger -= 1.0F;
 			Pets.setHunger(pet, Math.max(0.0F, hunger));

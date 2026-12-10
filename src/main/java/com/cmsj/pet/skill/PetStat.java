@@ -219,6 +219,62 @@ public enum PetStat {
 	/** Soul shield: the owner can't get Wither and resists fire while burning. */
 	SOUL_SHIELD(Unit.FLAG),
 
+	// ---- husk, see kind.combat.HuskKind
+	/** Famished sands: hits give Hunger II; hungry targets take more damage. */
+	FAMISHED_SANDS(Unit.FLAG),
+	/** Dust storm: while fighting, blinds the enemies around it now and then. */
+	DUST_STORM(Unit.FLAG),
+	/** Mummified: its hunger drains at half speed and fire hurts it less. */
+	MUMMIFIED(Unit.FLAG),
+
+	// ---- drowned, see kind.combat.DrownedKind
+	/** Storm trident: thrown tridents hit harder and call lightning in a thunderstorm. */
+	STORM_TRIDENT(Unit.FLAG),
+	/** Undertow: pulls enemies in the water to it and slows them. */
+	UNDERTOW(Unit.FLAG),
+	/** Drowned breath: heals and swims faster in water. */
+	DROWNED_BREATH(Unit.FLAG),
+
+	// ---- zombie villager, see kind.combat.ZombieVillagerKind
+	/** Villager fury: hits harder with its owner close by. */
+	VILLAGER_FURY(Unit.FLAG),
+	/** Trade: a bonus from its profession. */
+	TRADE(Unit.FLAG),
+	/** Almost cured: a golden apple heals it fully and gives Absorption. */
+	ALMOST_CURED(Unit.FLAG),
+
+	// ---- stray, see kind.combat.StrayKind
+	/** Piercing ice: slowed targets take more arrow damage. */
+	PIERCING_ICE(Unit.FLAG),
+	/** Frost arrow: every third arrow that hits freezes the target in place. */
+	FROST_ARROW(Unit.FLAG),
+	/** Eternal cold: immune to Slowness and freezing. */
+	ETERNAL_COLD(Unit.FLAG),
+
+	// ---- bogged, see kind.combat.BoggedKind
+	/** Spores: the Poison of its arrows is stronger and lasts twice as long. */
+	SPORES(Unit.FLAG),
+	/** Harvest: sheared mushrooms grow back. */
+	HARVEST(Unit.FLAG),
+	/** Swamp: immune to Poison, heals in water or mud. */
+	SWAMP(Unit.FLAG),
+
+	// ---- parched, see kind.combat.ParchedKind
+	/** Thirst: weakened targets it hits lose armor for a while. */
+	THIRST(Unit.FLAG),
+	/** Mirage: turns invisible for a moment when hit. */
+	MIRAGE(Unit.FLAG),
+	/** Desert rider: riding a mount of its owner, both take less damage. */
+	DESERT_RIDER(Unit.FLAG),
+
+	// ---- magma cube, see kind.combat.MagmaCubeKind
+	/** Molten landing: each landing near enemies burns them. */
+	MOLTEN_LANDING(Unit.FLAG),
+	/** Embers: enemies that touch it or hit it up close catch fire. */
+	EMBERS(Unit.FLAG),
+	/** Lava core: heals while in lava. */
+	LAVA_CORE(Unit.FLAG),
+
 	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),
