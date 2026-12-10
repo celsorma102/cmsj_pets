@@ -140,6 +140,9 @@ public class PetsScreen extends Screen {
 		tab(PetCategory.COMBAT, 8, new ItemStack(Items.IRON_SWORD));
 		tab(PetCategory.SUSTENANCE, 38, new ItemStack(Items.WHEAT));
 		tab(PetCategory.MOUNT, 68, new ItemStack(Items.SADDLE));
+		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 98, new ItemStack(Items.BOOK),
+				Component.translatable("screen.cmsj_pets.bestiary.tab"), false,
+				() -> ClientPlayNetworking.send(PetActionPayload.of(Action.BESTIARY))));
 
 		onRosterChanged();
 	}
@@ -167,6 +170,11 @@ public class PetsScreen extends Screen {
 	/** Summoning stores the mount already out. */
 	private boolean swaps() {
 		return ClientRoster.maxActive(category) == 1 && activeCount() >= 1;
+	}
+
+	/** The tab the next pets screen opens on. */
+	public static void openOn(PetCategory tab) {
+		category = tab;
 	}
 
 	public static PetCategory shownTab() {

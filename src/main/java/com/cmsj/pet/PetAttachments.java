@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -62,6 +63,11 @@ public final class PetAttachments {
 	/** On a pet: ability -> game time when it is ready again. Saved with the pet. See {@link com.cmsj.pet.skill.PetCooldowns}. */
 	public static final AttachmentType<Map<String, Long>> COOLDOWNS = AttachmentRegistry.create(Cmsj_pets.id("cooldowns"), builder -> builder
 			.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
+
+	/** On a player: the mobs whose bestiary page they unlocked. Kept on death. See {@link com.cmsj.pet.bestiary.PetBestiary}. */
+	public static final AttachmentType<List<Identifier>> BESTIARY = AttachmentRegistry.create(Cmsj_pets.id("bestiary"), builder -> builder
+			.persistent(Identifier.CODEC.listOf())
+			.copyOnDeath());
 
 	private PetAttachments() {
 	}

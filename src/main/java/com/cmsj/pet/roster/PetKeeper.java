@@ -6,6 +6,7 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.Truce;
+import com.cmsj.pet.bestiary.PetBestiary;
 import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.roster.PetActionPayload.Action;
 import com.cmsj.pet.skill.PetSkills;
@@ -95,6 +96,10 @@ public final class PetKeeper {
 			case TOGGLE_ORDER -> toggleOrder(player, id);
 			case STORE_ALL -> activeIds(player, PetActionPayload.categoryOf(id)).forEach(petId -> store(player, petId));
 			case RECALL_ALL -> activeIds(player, PetActionPayload.categoryOf(id)).forEach(petId -> recall(player, petId));
+			case BESTIARY -> {
+				PetBestiary.send(player);
+				return;
+			}
 		}
 		PetRoster.sync(player, action == Action.OPEN);
 	}
