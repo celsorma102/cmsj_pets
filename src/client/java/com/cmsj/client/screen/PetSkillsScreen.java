@@ -81,6 +81,8 @@ public class PetSkillsScreen extends Screen {
 		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 38, new ItemStack(Items.ENCHANTED_BOOK),
 				Component.translatable("container.cmsj_pets.pet.skills"), true, () -> {
 		}));
+		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 68, new ItemStack(Items.SPYGLASS),
+				Component.translatable("container.cmsj_pets.pet.stats"), false, () -> PetStatsScreen.open(minecraft, pet)));
 		resetButton = addRenderableWidget(new PetTextButton(leftPos + WIDTH - 12 - 80, topPos + 210, 80,
 				() -> Component.translatable(confirmReset > 0 ? "screen.cmsj_pets.skills.reset.confirm" : "screen.cmsj_pets.skills.reset"),
 				() -> Component.translatable("screen.cmsj_pets.skills.reset.tooltip"),

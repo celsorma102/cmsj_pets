@@ -69,8 +69,9 @@ public class PetLevelGameTest implements FabricClientGameTest {
 			singleplayer.getServer().runOnServer(server -> hit(mob(server, second), player(server),
 					level -> level.damageSources().playerAttack(player(server)), 100.0F));
 			expect(singleplayer, archer, 2, 22.5F, "assist with the player's last hit");
-			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 10.0F) < 0.01F,
-					"levels alone add no attributes");
+			// Level 2 of an iron-collar mob: 3% of the vanilla 20 health on top of the half.
+			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 10.6F) < 0.01F,
+					"each level should add its share of the vanilla health");
 
 			// 3. Assist, another pet's last hit: 4 damage (2) + half the kill (10) -> 34.5.
 			//    The creeper's killing blow takes the 16 health left (8) + the kill (20) = 28 -> level 2, 8 left.
@@ -93,8 +94,9 @@ public class PetLevelGameTest implements FabricClientGameTest {
 			singleplayer.getServer().runOnServer(server -> PetLevels.setLevel(pet(server, archer), 12));
 			learn(singleplayer, archer, "vigor", PetSkills.LearnResult.LEARNED);
 			learn(singleplayer, archer, "vigor", PetSkills.LearnResult.LEARNED);
-			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 14.0F) < 0.01F,
-					"two ranks of vigor should give +4 max health (10 -> 14)");
+			// Level 12 of an iron-collar mob has 83% of the vanilla 20 health (16.6); two ranks of vigor add 4.
+			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 20.6F) < 0.01F,
+					"two ranks of vigor should give +4 max health (16.6 -> 20.6)");
 			learn(singleplayer, archer, "dodge", PetSkills.LearnResult.LOCKED);
 			learn(singleplayer, archer, "made_up", PetSkills.LearnResult.UNKNOWN);
 			for (int i = 0; i < 4; i++) {
@@ -105,7 +107,7 @@ public class PetLevelGameTest implements FabricClientGameTest {
 			check(singleplayer, server -> Math.abs(pet(server, archer).getAttributeValue(Attributes.ARMOR) - 4.0) < 0.01
 					&& PetSkills.available(Pets.get(pet(server, archer))) == 6, "armor 4 and 6 points left (12 levels + the level 10 milestone)");
 			singleplayer.getServer().runOnServer(server -> PetSkills.reset(pet(server, archer)));
-			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 10.0F) < 0.01F
+			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 16.6F) < 0.01F
 					&& PetSkills.available(Pets.get(pet(server, archer))) == 13, "reset gives every point back");
 			for (String node : new String[]{"sharp_arrows", "sharp_arrows", "sharp_arrows", "quick_draw", "headshot", "agility", "vigor", "vigor"}) {
 				learn(singleplayer, archer, node, node.equals("headshot") ? PetSkills.LearnResult.LOCKED : PetSkills.LearnResult.LEARNED);
@@ -120,7 +122,7 @@ public class PetLevelGameTest implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			expect(singleplayer, archer, 12, 0.0F, "store and summon");
-			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 14.0F) < 0.01F
+			check(singleplayer, server -> Math.abs(pet(server, archer).getMaxHealth() - 20.6F) < 0.01F
 					&& Pets.get(pet(server, archer)).rank("sharp_arrows") == 3,
 					"skills should survive store and summon");
 

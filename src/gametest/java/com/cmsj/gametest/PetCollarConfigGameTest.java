@@ -110,7 +110,7 @@ public class PetCollarConfigGameTest implements FabricClientGameTest {
 				Files.deleteIfExists(PetConfig.path());
 				PetConfig.load();
 				var json = JsonParser.parseString(Files.readString(PetConfig.path())).getAsJsonObject();
-				return json.has("limits") && json.has("pvp") && json.has("disabled_mobs") && json.has("min_health") && json.size() == 13
+				return json.has("limits") && json.has("pvp") && json.has("disabled_mobs") && json.has("min_health") && json.has("level_growth") && json.size() == 14
 						&& PetConfig.Values.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(PetConfig.Values.DEFAULT);
 			} catch (IOException e) {
 				throw new AssertionError(e);
