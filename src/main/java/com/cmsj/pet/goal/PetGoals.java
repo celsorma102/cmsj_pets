@@ -34,6 +34,10 @@ public final class PetGoals {
 		if (!PetCategory.fights(mob)) {
 			// Sustenance pets and mounts never pick fights: no target goals. Their vanilla panic makes them run when hit.
 			goals.removeAllGoals(goal -> goal instanceof BreedGoal);
+			// Sustenance pets run from whatever is hunting them; mounts stay under their rider's control.
+			if (PetCategory.isPassive(mob) && mob instanceof PathfinderMob pathfinder) {
+				goals.addGoal(-1, new PetFleeGoal(pathfinder));
+			}
 			PetKinds.prepare(mob);
 			return;
 		}
