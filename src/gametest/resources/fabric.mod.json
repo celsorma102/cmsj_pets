@@ -31,7 +31,8 @@
 			"com.cmsj.gametest.PetEvokerFlyersGameTest",
 			"com.cmsj.gametest.PetScaleGameTest",
 			"com.cmsj.gametest.PetIllagerAlliesGameTest",
-			"com.cmsj.gametest.PetPassivesBatch5GameTest"
+			"com.cmsj.gametest.PetPassivesBatch5GameTest",
+			"com.cmsj.gametest.PetWeaponGameTest"
 		]
 	},
 	"depends": {
