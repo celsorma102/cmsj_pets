@@ -9,13 +9,12 @@ import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.goal.PetGoals;
 import com.cmsj.pet.level.PetLevels;
-import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -28,7 +27,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -37,7 +35,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enderman;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.illager.Evoker;
@@ -51,11 +48,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.effect;
+import static com.cmsj.pet.PetHelpers.fightTarget;
+import static com.cmsj.pet.PetHelpers.has;
+import static com.cmsj.pet.PetHelpers.isEnemyOf;
+import static com.cmsj.pet.PetHelpers.standingPet;
+import static com.cmsj.pet.PetHelpers.teamPets;
 
 /**
  * The second batch of combat pets (polar bear, enderman, slime, evoker): their unique abilities and what each mob
@@ -116,45 +119,24 @@ public final class PetFighters {
 
 	// ---------------------------------------------------------------- helpers
 
-	private static @Nullable Mob pet(@Nullable Entity entity) {
-		return entity instanceof Mob mob && Pets.isPet(mob) && !PetDowned.isDowned(mob) ? mob : null;
-	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	/** Forgets every cooldown of a pet (tests). */
 	public static void resetCooldowns(Mob pet) {
-		com.cmsj.pet.skill.PetCooldowns.reset(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
-	private static boolean isEnemyOf(Entity pet, LivingEntity entity) {
-		return entity.isAlive() && !Pets.sameTeam(pet, entity) && !(entity instanceof Player)
-				&& (entity instanceof Enemy || entity instanceof Mob mob && mob.getTarget() != null && Pets.sameTeam(pet, mob.getTarget()));
-	}
 
-	private static List<Mob> teamPets(ServerLevel level, UUID owner, Entity center, double range) {
-		return level.getEntitiesOfClass(Mob.class, center.getBoundingBox().inflate(range),
-				mob -> mob.isAlive() && Pets.isPet(mob) && owner.equals(Pets.teamOf(mob)) && !PetDowned.isDowned(mob));
-	}
 
-	private static void effect(LivingEntity entity, Holder<MobEffect> effect, int ticks, int amplifier) {
-		entity.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true));
-	}
 
-	private static @Nullable LivingEntity fightTarget(Mob pet) {
-		LivingEntity target = pet.getTarget();
-		return target != null && target.isAlive() && !Pets.sameTeam(pet, target) ? target : null;
-	}
 
 	// ---------------------------------------------------------------- over time
 
@@ -390,7 +372,7 @@ public final class PetFighters {
 
 	/** Damage changes of these uniques, called from {@code PetAbilities.modifyDamage}. */
 	public static float modifyDamage(LivingEntity victim, ServerLevel level, DamageSource source, float damage) {
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = standingPet(source.getEntity());
 		if (attacker != null && source.getDirectEntity() == attacker && !Pets.sameTeam(attacker, victim)) {
 			Long armed = SHADOW_ARMED.remove(attacker.getUUID());
 			if (armed != null && level.getGameTime() <= armed) {
@@ -405,7 +387,7 @@ public final class PetFighters {
 		if (!(victim.level() instanceof ServerLevel level) || damageTaken <= 0.0F) {
 			return;
 		}
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = standingPet(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			if (source.getDirectEntity() == attacker && use(attacker, PetStat.MAUL, MAUL_COOLDOWN)) {
 				maul(level, attacker, victim, damageTaken);
@@ -419,7 +401,7 @@ public final class PetFighters {
 		if (hitter == null || Pets.sameTeam(victim, hitter)) {
 			return;
 		}
-		Mob defender = pet(victim);
+		Mob defender = standingPet(victim);
 		if (defender != null && source.getDirectEntity() == hitter && use(defender, PetStat.STICKY_BODY, STICKY_COOLDOWN)) {
 			effect(hitter, MobEffects.SLOWNESS, 40, 3);
 			effect(hitter, MobEffects.WEAKNESS, 40, 0);

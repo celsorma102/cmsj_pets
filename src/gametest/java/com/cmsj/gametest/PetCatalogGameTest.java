@@ -5,6 +5,7 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
@@ -16,9 +17,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -92,14 +96,14 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		for (int i = 0; i < CATALOGUE.size(); i++) {
 			EntityType<? extends Mob> type = CATALOGUE.get(i);
 			int index = i;
-			check(server -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE), type + " should be capturable");
+			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE), type + " should be capturable");
 			pets.put(type, server(server -> pet(server, type, -5.5 + index, 5.0).getUUID()));
 		}
 		// Different levels, so the name tags show every milestone colour.
 		int[] levels = {1, 5, 10, 12, 20, 25, 30, 3, 8, 15, 29, 30};
 		server(server -> {
 			for (int i = 0; i < CATALOGUE.size(); i++) {
-				com.cmsj.pet.level.PetLevels.setLevel((Mob) server.overworld().getEntity(pets.get(CATALOGUE.get(i))), levels[i]);
+				PetLevels.setLevel((Mob) server.overworld().getEntity(pets.get(CATALOGUE.get(i))), levels[i]);
 			}
 			return null;
 		});
@@ -108,7 +112,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		UUID wolfId = pets.get(EntityTypes.WOLF);
 		String tag = context.computeOnClient(minecraft -> {
 			Entity wolf = minecraft.level.getEntity(wolfId);
-			net.minecraft.network.chat.Component nameTag = minecraft.getEntityRenderDispatcher().getRenderer(wolf).createRenderState(wolf, 0.0F).nameTag;
+			Component nameTag = minecraft.getEntityRenderDispatcher().getRenderer(wolf).createRenderState(wolf, 0.0F).nameTag;
 			return nameTag == null ? "" : nameTag.getString();
 		});
 		if (!tag.endsWith(" 10")) {
@@ -427,7 +431,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			sheep.hurtServer(level(server), level(server).damageSources().mobAttack(pet), 1000.0F);
 			int wool = 0;
 			for (ItemEntity item : level(server).getEntitiesOfClass(ItemEntity.class, sheep.getBoundingBox().inflate(2.0))) {
-				if (item.getItem().is(net.minecraft.tags.ItemTags.WOOL)) {
+				if (item.getItem().is(ItemTags.WOOL)) {
 					wool += item.getItem().getCount();
 					item.discard();
 				} else {

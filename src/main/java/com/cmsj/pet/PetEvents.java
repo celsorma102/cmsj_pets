@@ -1,15 +1,17 @@
 package com.cmsj.pet;
 
+import com.cmsj.pet.goal.HuntPassivePetGoal;
 import com.cmsj.pet.goal.PetGoals;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.roster.PetRoster;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Monster;
 import org.jspecify.annotations.Nullable;
 
 /** Server-side rules that keep pets working after load and stop friendly fire. */
@@ -24,8 +26,8 @@ public final class PetEvents {
 				PetMinions.onLoad(mob, level);
 				return;
 			}
-			if (entity instanceof net.minecraft.world.entity.monster.Monster monster && !Pets.isPet(monster)) {
-				com.cmsj.pet.goal.HuntPassivePetGoal.addTo(monster);
+			if (entity instanceof Monster monster && !Pets.isPet(monster)) {
+				HuntPassivePetGoal.addTo(monster);
 			}
 			if (entity instanceof Mob mob && Pets.isPet(mob)) {
 				PetGoals.apply(mob);

@@ -2,6 +2,7 @@ package com.cmsj.pet.skill;
 
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetConfig;
+import com.cmsj.pet.PetHelpers;
 import net.minecraft.world.entity.Mob;
 
 import java.util.HashMap;
@@ -22,10 +23,6 @@ public final class PetCooldowns {
 
 	private static String key(PetStat stat) {
 		return stat.name().toLowerCase(Locale.ROOT);
-	}
-
-	public static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
 	}
 
 	public static boolean ready(Mob pet, String key) {
@@ -58,7 +55,7 @@ public final class PetCooldowns {
 
 	/** Has the skill and it is ready: uses it (starts the cooldown) and returns true. */
 	public static boolean use(Mob pet, PetStat stat, int ticks) {
-		if (has(pet, stat) && ready(pet, stat)) {
+		if (PetHelpers.has(pet, stat) && ready(pet, stat)) {
 			start(pet, stat, ticks);
 			return true;
 		}

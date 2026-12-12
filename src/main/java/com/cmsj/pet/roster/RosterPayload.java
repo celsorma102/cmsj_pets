@@ -1,6 +1,7 @@
 package com.cmsj.pet.roster;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.PetCategory;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +16,7 @@ import java.util.List;
 public record RosterPayload(List<RosterEntry> entries, List<Integer> limits, boolean open) implements CustomPacketPayload {
 	public static final Type<RosterPayload> TYPE = new Type<>(Cmsj_pets.id("roster"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, RosterPayload> CODEC = StreamCodec.composite(
-			RosterEntry.STREAM_CODEC.apply(ByteBufCodecs.list(com.cmsj.pet.PetCategory.MAX_OWNED)), RosterPayload::entries,
+			RosterEntry.STREAM_CODEC.apply(ByteBufCodecs.list(PetCategory.MAX_OWNED)), RosterPayload::entries,
 			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(6)), RosterPayload::limits,
 			ByteBufCodecs.BOOL, RosterPayload::open,
 			RosterPayload::new);

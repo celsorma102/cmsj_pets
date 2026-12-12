@@ -1,6 +1,7 @@
 package com.cmsj.mixin;
 
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.skill.PetUniques;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,7 +49,7 @@ public abstract class LivingEntityEffectMixin {
 	/** Plunder: a victim of a pet fox drops its loot a second time. */
 	@Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
 	private void cmsj$plunder(ServerLevel level, DamageSource source, CallbackInfo ci) {
-		if (PetUniques.plunders(source) || com.cmsj.pet.kind.PetPassives.luckyLoot(source, (LivingEntity) (Object) this)) {
+		if (PetUniques.plunders(source) || PetPassives.luckyLoot(source, (LivingEntity) (Object) this)) {
 			dropFromLootTable(level, source, true);
 		}
 	}

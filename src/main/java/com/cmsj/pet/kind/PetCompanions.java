@@ -1,10 +1,12 @@
 package com.cmsj.pet.kind;
 
 import com.cmsj.pet.PetCategory;
+import com.cmsj.pet.PetHelpers;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -40,11 +42,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
 import org.jspecify.annotations.Nullable;
 
-import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.has;
 
 /**
  * The second batch of sustenance pets (sniffer, cat, axolotl, armadillo, mooshroom, parrot): their unique abilities.
@@ -86,23 +87,21 @@ public final class PetCompanions {
 	// ---------------------------------------------------------------- helpers
 
 	private static @Nullable Mob pet(@Nullable Entity entity) {
-		return entity instanceof Mob mob && Pets.isPet(mob) && PetCategory.isPassive(mob) && !PetDowned.isDowned(mob) ? mob : null;
+		Mob pet = PetHelpers.standingPet(entity);
+		return pet != null && PetCategory.isPassive(pet) ? pet : null;
 	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	public static void resetCooldowns(Mob pet) {
-		com.cmsj.pet.skill.PetCooldowns.reset(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static double aura(Mob pet) {

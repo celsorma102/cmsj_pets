@@ -1,5 +1,6 @@
 package com.cmsj.pet.skill;
 
+import com.cmsj.pet.PetCategory;
 import net.minecraft.util.StringRepresentable;
 
 /** The three branches of every skill tree. */
@@ -32,7 +33,7 @@ public enum SkillBranch implements StringRepresentable {
 	 * Name of the branch in the language file. Sustenance trees call their branches Production, Support and Vitality;
 	 * mount trees Travel, Cargo and Resistance.
 	 */
-	public String key(com.cmsj.pet.PetCategory category) {
+	public String key(PetCategory category) {
 		return switch (category) {
 			case COMBAT -> name;
 			case SUSTENANCE -> switch (this) {

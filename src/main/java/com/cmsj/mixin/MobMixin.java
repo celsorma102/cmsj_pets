@@ -1,8 +1,10 @@
 package com.cmsj.mixin;
 
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.Truce;
+import com.cmsj.pet.kind.SlimeSplit;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,8 +30,8 @@ public abstract class MobMixin {
 	@Inject(method = "canAttack", at = @At("HEAD"), cancellable = true)
 	private void cmsj$neverAttackTeam(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
 		Mob self = (Mob) (Object) this;
-		if (Pets.sameTeam(self, target) || com.cmsj.pet.PetConfig.pvpBlocked(self, target) || Truce.protects(self, target) || PetDowned.isDowned(target)
-				|| com.cmsj.pet.kind.SlimeSplit.isSplit(target)) {
+		if (Pets.sameTeam(self, target) || PetConfig.pvpBlocked(self, target) || Truce.protects(self, target) || PetDowned.isDowned(target)
+				|| SlimeSplit.isSplit(target)) {
 			cir.setReturnValue(false);
 		}
 	}

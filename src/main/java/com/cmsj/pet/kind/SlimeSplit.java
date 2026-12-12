@@ -3,6 +3,7 @@ package com.cmsj.pet.kind;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
+import com.cmsj.pet.PetHelpers;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.level.PetLevels;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -50,7 +53,7 @@ public final class SlimeSplit {
 
 	/** A split slime can't be hurt (only {@code /kill} and the void reach it). */
 	public static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
-		return !isSplit(entity) || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+		return !isSplit(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 	}
 
 	/** Registered before {@code PetDowned}: a slime that splits doesn't go down. */
@@ -90,7 +93,7 @@ public final class SlimeSplit {
 		hide(slime, true);
 		slime.setHealth(1.0F);
 		level.playSound(null, slime.blockPosition(), SoundEvents.SLIME_DEATH, SoundSource.NEUTRAL, 1.0F, 0.8F);
-		ServerPlayer owner = owner(level, slime);
+		ServerPlayer owner = PetHelpers.owner(slime);
 		if (owner != null) {
 			owner.sendSystemMessage(Component.translatable("message.cmsj_pets.slime_split", PetRoster.nameOf(slime), SPLIT_TICKS / 20));
 		}
@@ -122,7 +125,7 @@ public final class SlimeSplit {
 		}
 		Mob lead = alive.getFirst();
 		// It rides along with its pieces, without drifting (it has no gravity while hidden).
-		slime.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		slime.setDeltaMovement(Vec3.ZERO);
 		slime.snapTo(lead.getX(), lead.getY(), lead.getZ(), lead.getYRot(), 0.0F);
 		Long until = slime.getAttached(PetAttachments.SPLIT);
 		if (until == null || level.getGameTime() >= until) {
@@ -145,7 +148,7 @@ public final class SlimeSplit {
 		slime.setHealth(Math.max(1.0F, slime.getMaxHealth() * healthShare));
 		level.sendParticles(ParticleTypes.ITEM_SLIME, slime.getX(), slime.getY(0.5), slime.getZ(), 30, 0.5, 0.5, 0.5, 0.1);
 		level.playSound(null, slime.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 1.0F, 0.6F);
-		ServerPlayer owner = owner(level, slime);
+		ServerPlayer owner = PetHelpers.owner(slime);
 		if (owner != null) {
 			owner.sendOverlayMessage(Component.translatable("message.cmsj_pets.slime_joined", PetRoster.nameOf(slime)));
 		}
@@ -157,7 +160,7 @@ public final class SlimeSplit {
 		slime.setNoAi(hidden);
 		slime.setSilent(hidden);
 		slime.setNoGravity(hidden);
-		slime.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		slime.setDeltaMovement(Vec3.ZERO);
 		if (hidden) {
 			slime.setTarget(null);
 			slime.setCustomNameVisible(false);
@@ -166,8 +169,4 @@ public final class SlimeSplit {
 		}
 	}
 
-	private static @Nullable ServerPlayer owner(ServerLevel level, Mob slime) {
-		PetData data = Pets.get(slime);
-		return data == null ? null : level.getServer().getPlayerList().getPlayer(data.owner());
-	}
 }

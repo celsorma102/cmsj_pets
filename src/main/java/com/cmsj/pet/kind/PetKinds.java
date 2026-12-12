@@ -14,14 +14,24 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal;
+import net.minecraft.world.entity.ai.goal.LandOnOwnersShoulderGoal;
+import net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
@@ -75,26 +85,26 @@ public final class PetKinds {
 		if (mob instanceof Fox fox) {
 			((FoxAccessor) fox).cmsj$trust(EntityReference.of(data.owner()));
 		}
-		if (mob instanceof net.minecraft.world.entity.monster.Enderman) {
+		if (mob instanceof Enderman) {
 			// A pet enderman doesn't take blocks from the world (nor drop the ones it holds around).
 			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal.getClass().getSimpleName().contains("TakeBlock")
 					|| goal.getClass().getSimpleName().contains("LeaveBlock"));
 		}
-		if (mob instanceof net.minecraft.world.entity.monster.illager.Evoker) {
+		if (mob instanceof Evoker) {
 			// Vanilla evokers run from players (their owner too) and turn blue sheep red.
-			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal<?>
+			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof AvoidEntityGoal<?>
 					|| goal.getClass().getSimpleName().contains("Wololo"));
 		}
-		if (mob instanceof net.minecraft.world.entity.animal.parrot.Parrot) {
+		if (mob instanceof Parrot) {
 			// A parrot on the shoulder is removed from the world, which a pet must not be.
-			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.LandOnOwnersShoulderGoal);
+			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof LandOnOwnersShoulderGoal);
 		}
-		if (mob instanceof net.minecraft.world.entity.animal.golem.IronGolem) {
+		if (mob instanceof IronGolem) {
 			// A pet iron golem follows its owner instead of going back to its village.
-			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal
-					|| goal instanceof net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal);
+			((MobAccessor) mob).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof MoveBackToVillageGoal
+					|| goal instanceof GolemRandomStrollInVillageGoal);
 		}
-		if (mob instanceof net.minecraft.world.entity.raid.Raider raider) {
+		if (mob instanceof Raider raider) {
 			// A pet illager never joins a raid.
 			raider.setCanJoinRaid(false);
 		}
@@ -121,7 +131,7 @@ public final class PetKinds {
 				horse.tameWithName(owner);
 			}
 			// Cats and parrots: tamed by the owner, so they trust them (untamed cats run from players).
-			if (mob instanceof net.minecraft.world.entity.TamableAnimal tamable && !tamable.isTame() && owner != null) {
+			if (mob instanceof TamableAnimal tamable && !tamable.isTame() && owner != null) {
 				tamable.tame(owner);
 			}
 		}

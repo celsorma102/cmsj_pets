@@ -3,6 +3,7 @@ package com.cmsj.pet.skill;
 import com.cmsj.Cmsj_pets;
 import com.cmsj.mixin.CreeperAccessor;
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.Pets;
 import net.minecraft.core.Holder;
@@ -33,7 +34,7 @@ import java.util.Map;
 public final class PetSkills {
 	/** Pets have this share of their vanilla health and damage before skills. */
 	public static double baseShare() {
-		return com.cmsj.pet.PetConfig.get().levelOneStrength();
+		return PetConfig.get().levelOneStrength();
 	}
 	private static final Identifier BASE_MODIFIER = Cmsj_pets.id("pet_base");
 	private static final Identifier SKILL_MODIFIER = Cmsj_pets.id("skills");
@@ -188,12 +189,12 @@ public final class PetSkills {
 				double base = instance.getBaseValue();
 				double wanted = base * baseShare();
 				if (attribute.equals(Attributes.MAX_HEALTH)) {
-					wanted = Math.max(wanted, com.cmsj.pet.PetConfig.get().minHealth());
+					wanted = Math.max(wanted, PetConfig.get().minHealth());
 				}
 				instance.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER, wanted - base, AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
-		AttributeInstance reinforcements = pet.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE);
+		AttributeInstance reinforcements = pet.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
 		if (reinforcements != null) {
 			// Pet zombies never call wild zombies for help.
 			reinforcements.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER, -1.0,

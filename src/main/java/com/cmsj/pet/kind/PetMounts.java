@@ -6,9 +6,11 @@ import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -21,7 +23,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -39,15 +40,18 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.effect;
+import static com.cmsj.pet.PetHelpers.has;
 
 /**
  * Mounts: they never pick fights. They carry their owner (and friends), keep the owner's things in saddlebags and
@@ -89,20 +93,17 @@ public final class PetMounts {
 		return entity instanceof Mob mob && Pets.isPet(mob) && PetCategory.isMount(mob) && !PetDowned.isDowned(mob);
 	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	public static void resetCooldowns(Mob pet) {
-		com.cmsj.pet.skill.PetCooldowns.reset(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	/** The owner, if riding the mount. */
@@ -120,9 +121,6 @@ public final class PetMounts {
 		return player.getVehicle() instanceof Mob mount && isMountPet(mount) && Pets.isOwnedBy(mount, player) ? mount : null;
 	}
 
-	private static void effect(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int ticks, int amplifier) {
-		entity.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true));
-	}
 
 	// ---------------------------------------------------------------- saddlebags
 
@@ -285,8 +283,8 @@ public final class PetMounts {
 		if (trek && saddle.isEmpty()) {
 			// Vanilla saddles only fit horses, camels, pigs and striders: this one fits any mob.
 			ItemStack hidden = new ItemStack(Items.SADDLE);
-			hidden.set(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-					net.minecraft.world.item.equipment.Equippable.builder(EquipmentSlot.SADDLE).build());
+			hidden.set(DataComponents.EQUIPPABLE,
+					Equippable.builder(EquipmentSlot.SADDLE).build());
 			llama.setItemSlot(EquipmentSlot.SADDLE, hidden);
 			llama.setDropChance(EquipmentSlot.SADDLE, 0.0F);
 		} else if (!trek && !saddle.isEmpty()) {

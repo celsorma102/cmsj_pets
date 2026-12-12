@@ -1,9 +1,8 @@
 package com.cmsj.pet.kind;
 
-import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.entity.player.Player;
@@ -32,10 +30,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.fightTarget;
+import static com.cmsj.pet.PetHelpers.has;
+import static com.cmsj.pet.PetHelpers.isEnemyOf;
+import static com.cmsj.pet.PetHelpers.standingPet;
 
 /**
  * The third batch of combat pets (iron golem, snow golem, cave spider, wither skeleton): their unique abilities and
@@ -78,36 +78,22 @@ public final class PetGuardians {
 
 	// ---------------------------------------------------------------- helpers
 
-	private static @Nullable Mob pet(@Nullable Entity entity) {
-		return entity instanceof Mob mob && Pets.isPet(mob) && !PetDowned.isDowned(mob) ? mob : null;
-	}
 
-	private static boolean has(Mob pet, PetStat stat) {
-		return PetSkills.stat(pet, stat) > 0.0F;
-	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	/** Forgets every cooldown of a pet (tests). */
 	public static void resetCooldowns(Mob pet) {
-		com.cmsj.pet.skill.PetCooldowns.reset(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
-	private static boolean isEnemyOf(Entity pet, LivingEntity entity) {
-		return entity.isAlive() && !Pets.sameTeam(pet, entity) && !(entity instanceof Player)
-				&& (entity instanceof Enemy || entity instanceof Mob mob && mob.getTarget() != null && Pets.sameTeam(pet, mob.getTarget()));
-	}
 
-	private static @Nullable LivingEntity fightTarget(Mob pet) {
-		LivingEntity target = pet.getTarget();
-		return target != null && target.isAlive() && !Pets.sameTeam(pet, target) ? target : null;
-	}
 
 	private static @Nullable Player nearOwner(Mob pet) {
 		Player owner = Pets.getOwner(pet);
@@ -221,7 +207,7 @@ public final class PetGuardians {
 		if (!(victim.level() instanceof ServerLevel level) || damageTaken <= 0.0F) {
 			return;
 		}
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = standingPet(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			if (attacker instanceof IronGolem && melee(source) && use(attacker, PetStat.SEISMIC_SLAM, SLAM_COOLDOWN)) {
 				slam(level, attacker, victim, damageTaken);
@@ -242,7 +228,7 @@ public final class PetGuardians {
 			}
 		}
 
-		Mob defender = pet(victim);
+		Mob defender = standingPet(victim);
 		if (defender instanceof IronGolem && defender.getHealth() < defender.getMaxHealth() * IRON_SKIN_HEALTH
 				&& use(defender, PetStat.IRON_SKIN, IRON_SKIN_COOLDOWN)) {
 			defender.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 160, 1, false, true));
@@ -263,7 +249,7 @@ public final class PetGuardians {
 
 	/** Skull collector: a kill of the wither skeleton may drop the victim's head. */
 	private static void afterDeath(LivingEntity victim, DamageSource source) {
-		Mob killer = pet(source.getEntity());
+		Mob killer = standingPet(source.getEntity());
 		if (!(killer instanceof WitherSkeleton) || !has(killer, PetStat.SKULL_COLLECTOR) || Pets.isPet(victim)
 				|| !(victim.level() instanceof ServerLevel level) || killer.getRandom().nextFloat() >= SKULL_CHANCE) {
 			return;

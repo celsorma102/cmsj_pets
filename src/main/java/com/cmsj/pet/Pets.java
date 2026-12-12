@@ -12,6 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -128,7 +129,7 @@ public final class Pets {
 		mob.setPersistenceRequired();
 		mob.setTarget(null);
 		showName(mob);
-		if (mob instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse && !horse.isTamed()) {
+		if (mob instanceof AbstractHorse horse && !horse.isTamed()) {
 			horse.tameWithName(owner);
 		}
 		PetGoals.apply(mob);
