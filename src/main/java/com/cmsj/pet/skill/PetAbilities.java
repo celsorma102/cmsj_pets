@@ -85,7 +85,7 @@ public final class PetAbilities {
 			boolean explosion = source.is(DamageTypeTags.IS_EXPLOSION);
 			if (projectile || explosion || source.getDirectEntity() instanceof EvokerFangs) {
 				// Melee is halved through the attack damage attribute; arrows, blasts and evoker fangs are halved here.
-				damage *= (float) PetSkills.baseShare();
+				damage *= (float) PetSkills.share(attacker);
 			}
 			if (projectile) {
 				damage += PetSkills.stat(attacker, PetStat.ARROW_DAMAGE);

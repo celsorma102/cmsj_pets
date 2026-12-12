@@ -3,12 +3,14 @@ package com.cmsj.client;
 import com.cmsj.Cmsj_pets;
 import com.cmsj.client.screen.BestiaryScreen;
 import com.cmsj.client.screen.PetScreen;
+import com.cmsj.client.screen.PetStatsScreen;
 import com.cmsj.client.screen.PetsScreen;
 import com.cmsj.menu.PetMenu;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.bestiary.BestiaryPayload;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.RosterPayload;
+import com.cmsj.pet.skill.PetStatsPayload;
 import com.cmsj.pet.skill.SkillTrees;
 import com.cmsj.pet.skill.SkillTreesPayload;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -56,6 +58,12 @@ public class Cmsj_petsClient implements ClientModInitializer {
 				screen.onBestiaryChanged();
 			} else {
 				minecraft.gui.setScreen(new BestiaryScreen());
+			}
+		});
+
+		ClientPlayNetworking.registerGlobalReceiver(PetStatsPayload.TYPE, (payload, context) -> {
+			if (context.client().gui.screen() instanceof PetStatsScreen screen && screen.petId() == payload.entityId()) {
+				screen.setEntries(payload.entries());
 			}
 		});
 

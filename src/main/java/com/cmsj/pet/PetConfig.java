@@ -1,6 +1,7 @@
 package com.cmsj.pet;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.item.CollarTier;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.roster.PetRoster;
 import com.google.gson.JsonParser;
@@ -63,6 +64,30 @@ public final class PetConfig {
 	}
 
 	/**
+	 * Share of the vanilla health and damage a pet gains with every level after the first, by the collar its mob needs:
+	 * stronger mobs grow faster. Level 30 with the defaults: leather 108%, iron 137%, diamond 180%, netherite 224% of
+	 * the vanilla mob, before skills.
+	 */
+	public record LevelGrowth(float leather, float iron, float diamond, float netherite) {
+		public static final LevelGrowth DEFAULT = new LevelGrowth(0.02F, 0.03F, 0.045F, 0.06F);
+		public static final Codec<LevelGrowth> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("leather", DEFAULT.leather()).forGetter(LevelGrowth::leather),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("iron", DEFAULT.iron()).forGetter(LevelGrowth::iron),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("diamond", DEFAULT.diamond()).forGetter(LevelGrowth::diamond),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("netherite", DEFAULT.netherite()).forGetter(LevelGrowth::netherite)
+		).apply(i, LevelGrowth::new));
+
+		public float of(CollarTier tier) {
+			return switch (tier) {
+				case LEATHER -> leather;
+				case IRON -> iron;
+				case DIAMOND -> diamond;
+				case NETHERITE -> netherite;
+			};
+		}
+	}
+
+	/**
 	 * @param hostileCaptureHealth share of max health a hostile mob must be at (or below) to accept a collar
 	 * @param assistShare          share of the kill experience a pet gets for helping
 	 * @param maxLevel             level cap of every pet (a mob's profile may set a lower one)
@@ -75,11 +100,13 @@ public final class PetConfig {
 	 * @param pvp                  pets attack other players and their pets
 	 * @param disabledMobs         mob ids that no collar captures
 	 * @param minHealth            least max health of a pet (before skills), so tiny mobs don't die at a touch
+	 * @param levelGrowth          share of the vanilla health and damage gained per level, by collar tier
 	 */
 	public record Values(AllLimits limits, float hostileCaptureHealth, float assistShare, int maxLevel, float levelOneStrength,
 						 int reviveSeconds, int downedSeconds, int knockoutMinutes, float productionMultiplier, float cooldownMultiplier,
-						 boolean pvp, List<String> disabledMobs, float minHealth) {
-		public static final Values DEFAULT = new Values(AllLimits.DEFAULT, 0.5F, 0.5F, 30, 0.5F, 10, 60, 5, 1.0F, 1.0F, false, List.of(), 6.0F);
+						 boolean pvp, List<String> disabledMobs, float minHealth, LevelGrowth levelGrowth) {
+		public static final Values DEFAULT = new Values(AllLimits.DEFAULT, 0.5F, 0.5F, 30, 0.5F, 10, 60, 5, 1.0F, 1.0F, false, List.of(), 6.0F,
+				LevelGrowth.DEFAULT);
 
 		public static final Codec<Values> CODEC = RecordCodecBuilder.create(i -> i.group(
 				AllLimits.CODEC.optionalFieldOf("limits", DEFAULT.limits()).forGetter(Values::limits),
@@ -94,7 +121,8 @@ public final class PetConfig {
 				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("cooldown_multiplier", DEFAULT.cooldownMultiplier()).forGetter(Values::cooldownMultiplier),
 				Codec.BOOL.optionalFieldOf("pvp", DEFAULT.pvp()).forGetter(Values::pvp),
 				Codec.STRING.listOf().optionalFieldOf("disabled_mobs", DEFAULT.disabledMobs()).forGetter(Values::disabledMobs),
-				Codec.floatRange(1.0F, 100.0F).optionalFieldOf("min_health", DEFAULT.minHealth()).forGetter(Values::minHealth)
+				Codec.floatRange(1.0F, 100.0F).optionalFieldOf("min_health", DEFAULT.minHealth()).forGetter(Values::minHealth),
+				LevelGrowth.CODEC.optionalFieldOf("level_growth", DEFAULT.levelGrowth()).forGetter(Values::levelGrowth)
 		).apply(i, Values::new));
 	}
 
@@ -117,7 +145,8 @@ public final class PetConfig {
 			  "cooldown_multiplier": 1.0,
 			  "pvp": false,
 			  "disabled_mobs": [],
-			  "min_health": 6.0
+			  "min_health": 6.0,
+			  "level_growth": { "leather": 0.02, "iron": 0.03, "diamond": 0.045, "netherite": 0.06 }
 			}
 			""";
 

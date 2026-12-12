@@ -103,9 +103,19 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 		}));
 		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 38, new ItemStack(Items.ENCHANTED_BOOK),
 				Component.translatable("container.cmsj_pets.pet.skills"), false, this::openSkills));
+		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 68, new ItemStack(Items.SPYGLASS),
+				Component.translatable("container.cmsj_pets.pet.stats"), false, this::openStats));
 		if (pet != null && PetCategory.isMount(pet)) {
-			addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 68, new ItemStack(Items.BUNDLE),
+			addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 98, new ItemStack(Items.BUNDLE),
 					Component.translatable("container.cmsj_pets.pet.saddlebags"), false, () -> pressButton(PetMenu.BUTTON_BAGS)));
+		}
+	}
+
+	private void openStats() {
+		Mob pet = menu.getPet();
+		if (pet != null && minecraft.player != null) {
+			minecraft.player.closeContainer();
+			PetStatsScreen.open(minecraft, pet);
 		}
 	}
 

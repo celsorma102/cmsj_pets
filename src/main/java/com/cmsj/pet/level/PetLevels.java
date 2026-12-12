@@ -228,6 +228,8 @@ public final class PetLevels {
 		}
 		pet.setAttached(PetAttachments.PET, data.withProgress(level, xp, profile.xpToNext(level)));
 		if (level > startLevel) {
+			// Every level makes the pet a little stronger: more max health, and the new health comes with it.
+			PetSkills.apply(pet, true);
 			onLevelUp(pet, level);
 		}
 	}
