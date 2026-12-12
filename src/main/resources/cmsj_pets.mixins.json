@@ -30,9 +30,12 @@
     "MobAiStepMixin",
     "MobMixin",
     "MonsterMixin",
+    "RavagerMixin",
     "SmallFireballMixin",
     "SnowballMixin",
     "StriderMixin",
+    "VexAccessor",
+    "VexMixin",
     "ZombieVillagerMixin"
   ],
   "injectors": {

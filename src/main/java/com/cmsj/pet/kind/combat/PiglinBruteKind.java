@@ -60,6 +60,12 @@ public final class PiglinBruteKind extends PiglinKind {
 		if (!melee(source) || !has(brute, PetStat.AXE_BLOW)) {
 			return damage;
 		}
+		breakShield(victim);
+		return victim.getArmorValue() > 0 ? damage * (1.0F + ARMORED_BONUS) : damage;
+	}
+
+	/** A raised shield goes down; a player can't raise it again for a while. */
+	public static void breakShield(LivingEntity victim) {
 		if (victim.isBlocking()) {
 			ItemStack shield = victim.getUseItem();
 			victim.stopUsingItem();
@@ -68,6 +74,5 @@ public final class PiglinBruteKind extends PiglinKind {
 			}
 			victim.playSound(SoundEvents.SHIELD_BREAK.value(), 1.0F, 1.0F);
 		}
-		return victim.getArmorValue() > 0 ? damage * (1.0F + ARMORED_BONUS) : damage;
 	}
 }

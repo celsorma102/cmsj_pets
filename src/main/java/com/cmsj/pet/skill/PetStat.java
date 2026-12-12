@@ -357,6 +357,32 @@ public enum PetStat {
 	/** Rebound (ghast): fireballs sent at it fly back to whoever sent them. */
 	REBOUND(Unit.FLAG),
 
+	// ---- batch 4 illagers, see kind.combat and kind.mount
+	/** War fireworks (pillager): every 4th bolt that hits bursts into a firework blast. */
+	WAR_FIREWORKS(Unit.FLAG),
+	/** War banner (pillager): with a banner on its head, the owner's pets around hit harder. */
+	WAR_BANNER(Unit.FLAG),
+	/** Formation (pillager): armor for each other illager of the owner around. */
+	FORMATION(Unit.FLAG),
+	/** Fierce axe (vindicator): critical hits that also knock shields down. */
+	FIERCE_AXE(Unit.FLAG),
+	/** Breacher (vindicator): goes through wooden and iron doors. */
+	BREACHER(Unit.FLAG),
+	/** Onslaught (vindicator): charging a target, Resistance. */
+	ONSLAUGHT(Unit.FLAG),
+	/** Phantom blade (vex): its hits ignore part of the armor. */
+	PHANTOM_BLADE(Unit.FLAG),
+	/** Phase (vex): flies through walls. */
+	PHASE(Unit.FLAG),
+	/** Ethereal (vex): may dodge any damage. */
+	ETHEREAL(Unit.FLAG),
+	/** War roar (ravager): now and then roars, hurting and pushing back the enemies around. */
+	WAR_ROAR(Unit.FLAG),
+	/** War mount (ravager): ridden, it gores what its owner attacks. */
+	WAR_MOUNT(Unit.FLAG),
+	/** War plating (ravager): less melee damage, no knockback. */
+	WAR_PLATING(Unit.FLAG),
+
 	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),
