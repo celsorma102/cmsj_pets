@@ -323,7 +323,11 @@ public enum PetStat {
 	// happy ghast
 	TAILWIND(Unit.FLAG),
 	CLOUD_DOCK(Unit.FLAG),
-	GHAST_GUARD(Unit.FLAG);
+	GHAST_GUARD(Unit.FLAG),
+	/** Extra knockback of the arrows a pet shoots from a bow, like Punch levels. */
+	BOW_KNOCKBACK(Unit.FLAT),
+	/** Extra enemies the arrows a pet shoots from a crossbow go through, like Piercing levels. */
+	PIERCE(Unit.FLAT);
 
 	/** The stat by its lowercase name, as data packs write it. */
 	public static final Codec<PetStat> CODEC = Codec.STRING.comapFlatMap(PetStat::byName, stat -> stat.name().toLowerCase(Locale.ROOT));

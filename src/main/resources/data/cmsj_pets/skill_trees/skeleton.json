@@ -1,5 +1,5 @@
 {
-  "comment": "The skill tree of each kind of pet. Each tree has more ranks than a level 30 pet has points (30), so every pet is built differently. /\npublic final class SkillTrees {\n\tprivate static final String KEY = \"skill.cmsj_pets.\";\n\n\t/  Ranged: arrows, control and staying alive at a distance.",
+  "comment": "Ranged: arrows, control and staying alive at a distance. Taut string works with a bow only, piercing bolts with a crossbow only.",
   "category": "combat",
   "nodes": [
     {
@@ -30,6 +30,15 @@
       "per_rank": 2
     },
     {
+      "id": "taut_string",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:string",
+      "stat": "bow_knockback",
+      "per_rank": 1.0
+    },
+    {
       "id": "headshot",
       "branch": "damage",
       "tier": 2,
@@ -46,6 +55,15 @@
       "icon": "minecraft:spectral_arrow",
       "stat": "mark",
       "per_rank": 0.08
+    },
+    {
+      "id": "piercing_bolts",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:pointed_dripstone",
+      "stat": "pierce",
+      "per_rank": 1.0
     },
     {
       "id": "volley",
