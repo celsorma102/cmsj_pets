@@ -5,6 +5,7 @@
   "item.cmsj_pets.netherite_collar": "Netherite Collar",
   "message.cmsj_pets.capture.success": "%s is now your pet!",
   "message.cmsj_pets.capture.too_strong": "Weaken it first: it must be at half health or less",
+  "message.cmsj_pets.capture.dying": "It is dying: the Collar can't hold it",
   "message.cmsj_pets.capture.has_owner": "This pet already has an owner",
   "message.cmsj_pets.capture.already_yours": "This is already your pet",
   "message.cmsj_pets.capture.limit": "You already have %s pets. Release one to capture another",
