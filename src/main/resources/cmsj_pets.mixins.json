@@ -6,6 +6,7 @@
     "AbstractArrowAccessor",
     "AbstractArrowMixin",
     "AbstractCubeMobMixin",
+    "AbstractIllagerMixin",
     "AbstractNautilusMixin",
     "AbstractSkeletonMixin",
     "ArmadilloMixin",
