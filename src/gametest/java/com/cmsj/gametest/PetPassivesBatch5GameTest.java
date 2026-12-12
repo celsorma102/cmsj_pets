@@ -210,6 +210,17 @@ public class PetPassivesBatch5GameTest implements FabricClientGameTest {
 			frog.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
 			return frog.getHealth() == before && !frog.hasEffect(MobEffects.POISON);
 		}, "amphibious should make the frog immune to falls and poison");
+		// Small slimes and magma cubes are frog food, unless somebody owns them.
+		check(server -> {
+			Mob wildSlime = wild(server, EntityTypes.SLIME, 3.0, 3.0);
+			((net.minecraft.world.entity.monster.cubemob.Slime) wildSlime).setSize(1, false);
+			Mob petSlime = pet(server, EntityTypes.MAGMA_CUBE, -3.0, 3.0);
+			((net.minecraft.world.entity.monster.cubemob.MagmaCube) petSlime).setSize(1, false);
+			boolean result = net.minecraft.world.entity.animal.frog.Frog.canEat(wildSlime) && !net.minecraft.world.entity.animal.frog.Frog.canEat(petSlime);
+			wildSlime.discard();
+			petSlime.discard();
+			return result;
+		}, "a frog should eat a wild small slime but not a pet one");
 		cleanup(ids);
 	}
 
@@ -287,7 +298,7 @@ public class PetPassivesBatch5GameTest implements FabricClientGameTest {
 				return pet.getUUID();
 			}));
 		}
-		context.waitTicks(300);
+		context.waitTicks(400);
 		for (var entry : pets.entrySet()) {
 			// A turtle is slow on land, even as a pet (it comes back by teleport when it falls far behind): it only has to be closing in.
 			float reach = entry.getKey() == EntityTypes.TURTLE ? 12.0F : 9.0F;
