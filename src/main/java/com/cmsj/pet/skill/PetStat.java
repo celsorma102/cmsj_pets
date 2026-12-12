@@ -1,5 +1,7 @@
 package com.cmsj.pet.skill;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -323,6 +325,9 @@ public enum PetStat {
 	CLOUD_DOCK(Unit.FLAG),
 	GHAST_GUARD(Unit.FLAG);
 
+	/** The stat by its lowercase name, as data packs write it. */
+	public static final Codec<PetStat> CODEC = Codec.STRING.comapFlatMap(PetStat::byName, stat -> stat.name().toLowerCase(Locale.ROOT));
+
 	private final Unit unit;
 	private final @Nullable Holder<Attribute> attribute;
 	private final AttributeModifier.Operation operation;
@@ -367,5 +372,13 @@ public enum PetStat {
 
 	public enum Unit {
 		FLAT, PERCENT, SECONDS, BLOCKS, FLAG
+	}
+
+	private static DataResult<PetStat> byName(String name) {
+		try {
+			return DataResult.success(valueOf(name.toUpperCase(Locale.ROOT)));
+		} catch (IllegalArgumentException e) {
+			return DataResult.error(() -> "Unknown pet stat: " + name);
+		}
 	}
 }

@@ -1,0 +1,22 @@
+{
+  "comment": "Cook.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "suspicious_stew",
+      "icon": "minecraft:suspicious_stew",
+      "stat": "suspicious_stew"
+    },
+    "support": {
+      "id": "mushroom_feast",
+      "icon": "minecraft:mushroom_stew",
+      "stat": "mushroom_feast"
+    },
+    "vitality": {
+      "id": "spore_cloud",
+      "icon": "minecraft:red_mushroom",
+      "stat": "spore_cloud"
+    }
+  }
+}

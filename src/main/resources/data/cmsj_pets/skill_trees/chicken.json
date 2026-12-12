@@ -1,0 +1,22 @@
+{
+  "comment": "Explorer.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "golden_egg",
+      "icon": "minecraft:gold_ingot",
+      "stat": "golden_egg"
+    },
+    "support": {
+      "id": "sky_ride",
+      "icon": "minecraft:feather",
+      "stat": "sky_ride"
+    },
+    "vitality": {
+      "id": "phoenix",
+      "icon": "minecraft:blaze_powder",
+      "stat": "phoenix"
+    }
+  }
+}

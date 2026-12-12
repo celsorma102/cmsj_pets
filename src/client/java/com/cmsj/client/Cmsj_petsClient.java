@@ -6,6 +6,8 @@ import com.cmsj.client.screen.PetsScreen;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.RosterPayload;
+import com.cmsj.pet.skill.SkillTrees;
+import com.cmsj.pet.skill.SkillTreesPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -29,6 +31,13 @@ public class Cmsj_petsClient implements ClientModInitializer {
 				if (client.player != null && client.gui.screen() == null) {
 					ClientPlayNetworking.send(PetActionPayload.of(PetActionPayload.Action.OPEN));
 				}
+			}
+		});
+
+		// In single player the client already shares the server's trees.
+		ClientPlayNetworking.registerGlobalReceiver(SkillTreesPayload.TYPE, (payload, context) -> {
+			if (!context.client().hasSingleplayerServer()) {
+				SkillTrees.set(payload.trees());
 			}
 		});
 

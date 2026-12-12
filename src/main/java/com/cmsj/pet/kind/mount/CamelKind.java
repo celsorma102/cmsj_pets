@@ -4,7 +4,6 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -27,7 +26,7 @@ public final class CamelKind extends MountKind {
 	public static final int SANDSTORM_COOLDOWN = 200;
 
 	public CamelKind() {
-		super(SkillTrees.CAMEL);
+		super("camel");
 	}
 
 	@Override

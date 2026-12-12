@@ -50,7 +50,7 @@ public final class BeeKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.BEE;
+		return SkillTrees.get("bee");
 	}
 
 	@Override

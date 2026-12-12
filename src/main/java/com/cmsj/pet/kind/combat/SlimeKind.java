@@ -50,7 +50,7 @@ public final class SlimeKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.SLIME;
+		return SkillTrees.get("slime");
 	}
 
 	@Override

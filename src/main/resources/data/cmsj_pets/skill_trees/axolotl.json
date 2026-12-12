@@ -1,0 +1,22 @@
+{
+  "comment": "Water healer.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "pearl_diver",
+      "icon": "minecraft:nautilus_shell",
+      "stat": "pearl_diver"
+    },
+    "support": {
+      "id": "tidal_blessing",
+      "icon": "minecraft:heart_of_the_sea",
+      "stat": "tidal_blessing"
+    },
+    "vitality": {
+      "id": "hydrated",
+      "icon": "minecraft:water_bucket",
+      "stat": "hydrated"
+    }
+  }
+}

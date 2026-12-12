@@ -1,0 +1,34 @@
+{
+  "comment": "Donkey and mule: the pack animal.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "leap",
+      "icon": "minecraft:golden_carrot",
+      "stat": "jump",
+      "per_rank": 0.08
+    },
+    "travel": {
+      "id": "caravan",
+      "icon": "minecraft:lead",
+      "stat": "caravan"
+    },
+    "cargo": {
+      "id": "deep_bags",
+      "icon": "minecraft:chest",
+      "stat": "deep_bags"
+    },
+    "resistance": {
+      "id": "stubborn_kick",
+      "icon": "minecraft:iron_boots",
+      "stat": "stubborn_kick"
+    }
+  }
+}

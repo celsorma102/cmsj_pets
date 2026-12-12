@@ -31,7 +31,7 @@ public final class WitherSkeletonKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.WITHER_SKELETON;
+		return SkillTrees.get("wither_skeleton");
 	}
 
 	/** Soul shield: the owner nearby is spared Wither and, while burning, resists fire. */

@@ -57,8 +57,9 @@ import java.util.UUID;
 public class PetCompanionsGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.SNIFFER, EntityTypes.CAT, EntityTypes.AXOLOTL,
 			EntityTypes.ARMADILLO, EntityTypes.MOOSHROOM, EntityTypes.PARROT);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.SNIFFER, SkillTrees.CAT, SkillTrees.AXOLOTL, SkillTrees.ARMADILLO,
-			SkillTrees.MOOSHROOM, SkillTrees.PARROT);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("sniffer", "cat", "axolotl", "armadillo",
+			"mooshroom", "parrot");
 	private static final List<Item> PRODUCE = List.of(Items.TORCHFLOWER_SEEDS, Items.STRING, Items.CLAY_BALL, Items.ARMADILLO_SCUTE,
 			Items.RED_MUSHROOM, Items.FEATHER);
 
@@ -126,12 +127,13 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 		context.takeScreenshot("companions_pets");
 		for (int i = 0; i < BATCH.size(); i++) {
 			EntityType<? extends Mob> type = BATCH.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			Item item = PRODUCE.get(i);
 			UUID id = pets.get(type);
 			check(server -> {
 				Mob pet = mob(server, id);
-				return pet.isAlive() && PetCategory.of(pet) == PetCategory.SUSTENANCE && PetSkills.tree(pet) == tree && tree.sustenance()
+				return pet.isAlive() && PetCategory.of(pet) == PetCategory.SUSTENANCE && PetSkills.tree(pet).id().equals(treeId) && tree.sustenance()
 						&& tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3;
 			}, type + " should be a sustenance pet with its own tree");
 			check(server -> {

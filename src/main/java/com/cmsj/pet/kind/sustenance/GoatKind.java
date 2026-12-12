@@ -5,7 +5,6 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,7 +28,7 @@ public final class GoatKind extends SustenanceKind {
 	public static final double WAR_HORN_RANGE = 24.0;
 
 	public GoatKind() {
-		super(SkillTrees.GOAT);
+		super("goat");
 	}
 
 	@Override

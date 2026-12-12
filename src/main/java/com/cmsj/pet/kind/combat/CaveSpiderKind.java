@@ -35,7 +35,7 @@ public final class CaveSpiderKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.CAVE_SPIDER;
+		return SkillTrees.get("cave_spider");
 	}
 
 	@Override

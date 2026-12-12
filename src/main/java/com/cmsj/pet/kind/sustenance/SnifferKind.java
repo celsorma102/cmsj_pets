@@ -1,7 +1,6 @@
 package com.cmsj.pet.kind.sustenance;
 
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,7 +26,7 @@ public final class SnifferKind extends SustenanceKind {
 			Items.SKULL_POTTERY_SHERD, Items.SNORT_POTTERY_SHERD);
 
 	public SnifferKind() {
-		super(SkillTrees.SNIFFER);
+		super("sniffer");
 	}
 
 	@Override

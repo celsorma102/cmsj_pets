@@ -29,7 +29,7 @@ public final class BlazeKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.BLAZE;
+		return SkillTrees.get("blaze");
 	}
 
 	/** Fire blessing: the owner nearby resists fire. */

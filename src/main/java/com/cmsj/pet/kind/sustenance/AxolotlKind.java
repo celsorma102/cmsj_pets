@@ -1,7 +1,6 @@
 package com.cmsj.pet.kind.sustenance;
 
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -21,7 +20,7 @@ public final class AxolotlKind extends SustenanceKind {
 	private static final List<Item> SEA_TREASURES = List.of(Items.NAUTILUS_SHELL, Items.PRISMARINE_CRYSTALS, Items.SEA_PICKLE, Items.TROPICAL_FISH);
 
 	public AxolotlKind() {
-		super(SkillTrees.AXOLOTL);
+		super("axolotl");
 	}
 
 	@Override

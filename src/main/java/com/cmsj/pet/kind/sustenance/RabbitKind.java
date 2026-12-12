@@ -6,7 +6,6 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +42,7 @@ public final class RabbitKind extends SustenanceKind {
 	public static final int BLINK_COOLDOWN = 400;
 
 	public RabbitKind() {
-		super(SkillTrees.RABBIT);
+		super("rabbit");
 	}
 
 	@Override

@@ -38,7 +38,7 @@ public final class PolarBearKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.POLAR_BEAR;
+		return SkillTrees.get("polar_bear");
 	}
 
 	@Override

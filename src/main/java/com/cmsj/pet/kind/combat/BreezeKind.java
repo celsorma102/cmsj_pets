@@ -29,7 +29,7 @@ public final class BreezeKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.BREEZE;
+		return SkillTrees.get("breeze");
 	}
 
 	/** Cyclone: its wind charges hit harder… */

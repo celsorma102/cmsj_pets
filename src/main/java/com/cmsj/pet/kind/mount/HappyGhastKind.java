@@ -4,7 +4,6 @@ import com.cmsj.Cmsj_pets;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +40,7 @@ public final class HappyGhastKind extends MountKind {
 	private static final Map<UUID, List<Player>> RIDERS = new HashMap<>();
 
 	public HappyGhastKind() {
-		super(SkillTrees.HAPPY_GHAST);
+		super("happy_ghast");
 	}
 
 	@Override

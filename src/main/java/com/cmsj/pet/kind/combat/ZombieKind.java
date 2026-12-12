@@ -34,7 +34,7 @@ public final class ZombieKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.ZOMBIE;
+		return SkillTrees.get("zombie");
 	}
 
 	@Override

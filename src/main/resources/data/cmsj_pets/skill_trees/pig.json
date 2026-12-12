@@ -1,0 +1,22 @@
+{
+  "comment": "Treasure hunter.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "truffle",
+      "icon": "minecraft:emerald",
+      "stat": "truffle"
+    },
+    "support": {
+      "id": "full_belly",
+      "icon": "minecraft:cooked_porkchop",
+      "stat": "full_belly"
+    },
+    "vitality": {
+      "id": "steed",
+      "icon": "minecraft:saddle",
+      "stat": "steed"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "comment": "Protector.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "endless_wool",
+      "icon": "minecraft:shears",
+      "stat": "endless_wool"
+    },
+    "support": {
+      "id": "wool_mantle",
+      "icon": "minecraft:white_wool",
+      "stat": "wool_mantle"
+    },
+    "vitality": {
+      "id": "wool_cloud",
+      "icon": "minecraft:string",
+      "stat": "wool_cloud"
+    }
+  }
+}

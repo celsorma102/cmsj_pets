@@ -3,7 +3,6 @@ package com.cmsj.pet.kind.sustenance;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +27,7 @@ public final class ParrotKind extends SustenanceKind {
 	public static final float EVASIVE_FLIGHT_CHANCE = 0.4F;
 
 	public ParrotKind() {
-		super(SkillTrees.PARROT);
+		super("parrot");
 	}
 
 	@Override

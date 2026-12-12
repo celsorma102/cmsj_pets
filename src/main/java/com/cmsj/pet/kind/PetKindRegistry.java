@@ -58,8 +58,8 @@ public final class PetKindRegistry {
 	/** Every pet kind of the mod. */
 	public static void init() {
 		// Combat
-		register(new TreeKind(SkillTrees.SKELETON), EntityTypes.SKELETON);
-		register(new TreeKind(SkillTrees.CREEPER), EntityTypes.CREEPER);
+		register(new TreeKind("skeleton"), EntityTypes.SKELETON);
+		register(new TreeKind("creeper"), EntityTypes.CREEPER);
 		register(new WolfKind(), EntityTypes.WOLF);
 		register(new ZombieKind(), EntityTypes.ZOMBIE);
 		register(new SpiderKind(), EntityTypes.SPIDER);
@@ -110,7 +110,7 @@ public final class PetKindRegistry {
 	/** The skill tree of a pet of this type: its kind's, or the shared fighter tree for combat mobs without one. */
 	public static SkillTree tree(EntityType<?> type) {
 		PetKind kind = BY_TYPE.get(type);
-		return kind == null ? SkillTrees.FIGHTER : kind.tree();
+		return kind == null ? SkillTrees.get(SkillTrees.FIGHTER) : kind.tree();
 	}
 
 	public static @Nullable PetKind of(EntityType<?> type) {

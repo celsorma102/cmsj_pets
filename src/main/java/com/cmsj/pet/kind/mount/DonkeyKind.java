@@ -5,7 +5,6 @@ import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +24,7 @@ public final class DonkeyKind extends MountKind {
 	public static final int STUBBORN_KICK_COOLDOWN = 20;
 
 	public DonkeyKind() {
-		super(SkillTrees.DONKEY);
+		super("donkey");
 	}
 
 	/** Caravan: while the owner rides, the owner's pets around keep up. */

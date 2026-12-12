@@ -47,7 +47,7 @@ public final class FoxKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.FOX;
+		return SkillTrees.get("fox");
 	}
 
 	@Override

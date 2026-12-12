@@ -3,7 +3,6 @@ package com.cmsj.pet.kind.sustenance;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +24,7 @@ public final class ChickenKind extends SustenanceKind {
 	public static final double SKY_RIDE_BASE = 16.0;
 
 	public ChickenKind() {
-		super(SkillTrees.CHICKEN);
+		super("chicken");
 	}
 
 	@Override

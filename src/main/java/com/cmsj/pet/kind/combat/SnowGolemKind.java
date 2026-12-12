@@ -39,7 +39,7 @@ public final class SnowGolemKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.SNOW_GOLEM;
+		return SkillTrees.get("snow_golem");
 	}
 
 	/** True for a pet snow golem's snowball: the snowball mixin gives it damage. */

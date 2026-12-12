@@ -58,9 +58,10 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> CATALOGUE = List.of(EntityTypes.SKELETON, EntityTypes.CREEPER, EntityTypes.WOLF,
 			EntityTypes.ZOMBIE, EntityTypes.SPIDER, EntityTypes.BLAZE, EntityTypes.BREEZE, EntityTypes.WITCH, EntityTypes.BEE, EntityTypes.FOX,
 			EntityTypes.ALLAY, EntityTypes.HORSE);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.SKELETON, SkillTrees.CREEPER, SkillTrees.WOLF, SkillTrees.ZOMBIE,
-			SkillTrees.SPIDER, SkillTrees.BLAZE, SkillTrees.BREEZE, SkillTrees.WITCH, SkillTrees.BEE, SkillTrees.FOX, SkillTrees.ALLAY,
-			SkillTrees.HORSE);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("skeleton", "creeper", "wolf", "zombie",
+			"spider", "blaze", "breeze", "witch", "bee", "fox", "allay",
+			"horse");
 
 	private TestSingleplayerContext sp;
 	private ClientGameTestContext context;
@@ -123,18 +124,20 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		}
 		for (int i = 0; i < CATALOGUE.size(); i++) {
 			EntityType<? extends Mob> type = CATALOGUE.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			UUID id = pets.get(type);
 			check(server -> {
 				Mob pet = (Mob) server.overworld().getEntity(id);
-				return pet != null && pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet) == tree && pet.getTarget() != player(server);
+				return pet != null && pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet).id().equals(treeId) && pet.getTarget() != player(server);
 			}, type + " should be a living pet with its own tree that leaves the owner alone");
 		}
 		check(server -> ((AbstractHorse) server.overworld().getEntity(pets.get(EntityTypes.HORSE))).isTamed(), "a pet horse should be tamed");
 		check(server -> ((Mob) server.overworld().getEntity(pets.get(EntityTypes.ZOMBIE))).getAttributeValue(Attributes.SPAWN_REINFORCEMENTS_CHANCE) == 0.0,
 				"a pet zombie should not call reinforcements");
 		// Every tree has exactly one unique node per branch at tier 3.
-		for (SkillTree tree : TREES) {
+		for (String treeId : TREES) {
+			SkillTree tree = SkillTrees.get(treeId);
 			check(server -> tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3, tree.id() + " should have 3 unique nodes");
 		}
 		server(server -> {

@@ -50,7 +50,7 @@ public final class SpiderKind implements PetKind {
 
 	@Override
 	public SkillTree tree() {
-		return SkillTrees.SPIDER;
+		return SkillTrees.get("spider");
 	}
 
 	@Override

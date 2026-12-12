@@ -13,6 +13,7 @@ import com.cmsj.pet.kind.PetMounts;
 import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.level.PetProfiles;
+import com.cmsj.pet.skill.SkillTrees;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkillNetworking;
@@ -39,6 +40,7 @@ public class Cmsj_pets implements ModInitializer {
 		PetInteractions.init();
 		PetKeeper.init();
 		PetProfiles.init();
+		SkillTrees.init();
 		PetLevels.init();
 		PetAbilities.init();
 		PetPassives.init();

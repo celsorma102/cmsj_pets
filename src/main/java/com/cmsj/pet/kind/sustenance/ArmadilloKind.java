@@ -3,7 +3,6 @@ package com.cmsj.pet.kind.sustenance;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.SkillTrees;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +31,7 @@ public final class ArmadilloKind extends SustenanceKind {
 	public static final float SPIKED_SHELL_DAMAGE = 2.0F;
 
 	public ArmadilloKind() {
-		super(SkillTrees.ARMADILLO);
+		super("armadillo");
 	}
 
 	@Override
