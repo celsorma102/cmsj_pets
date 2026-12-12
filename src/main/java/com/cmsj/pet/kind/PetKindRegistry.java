@@ -40,7 +40,7 @@ import com.cmsj.pet.kind.mount.HappyGhastKind;
 import com.cmsj.pet.kind.mount.HorseKind;
 import com.cmsj.pet.kind.mount.LlamaKind;
 import com.cmsj.pet.kind.mount.NautilusKind;
-import com.cmsj.pet.kind.mount.RavagerKind;
+import com.cmsj.pet.kind.combat.RavagerKind;
 import com.cmsj.pet.kind.mount.SkeletonHorseKind;
 import com.cmsj.pet.kind.mount.StriderKind;
 import com.cmsj.pet.kind.mount.TraderLlamaKind;

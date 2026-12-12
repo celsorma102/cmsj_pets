@@ -738,8 +738,6 @@
   "skill.cmsj_pets.phase.desc": "Atravessa paredes (sem isso, o vex pet bate nelas)",
   "skill.cmsj_pets.ethereal": "Etéreo",
   "skill.cmsj_pets.ethereal.desc": "25%% de chance de esquivar qualquer dano",
-  "skill.cmsj_pets.rampage": "Arrancada",
-  "skill.cmsj_pets.rampage.desc": "+%s de velocidade",
   "skill.cmsj_pets.war_roar": "Rugido",
   "skill.cmsj_pets.war_roar.desc": "A cada 10 s perto de inimigos, ruge: 4 de dano e empurra tudo a até 4 blocos",
   "skill.cmsj_pets.war_mount": "Montaria de Guerra",

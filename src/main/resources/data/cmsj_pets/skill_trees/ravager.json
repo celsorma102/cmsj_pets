@@ -1,34 +1,168 @@
 {
-  "comment": "Aggressive war mount: fights on its own, carries its owner into battle, roars and wears plating.",
-  "category": "mount",
-  "template": "cmsj_pets:mount",
-  "slots": {
-    "move_a": {
-      "id": "stride",
-      "icon": "minecraft:sugar",
-      "stat": "speed",
+  "comment": "War beast: fights on its own, carries its owner into battle from the start, roars and wears plating.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "strength",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:iron_sword",
+      "stat": "attack_damage",
+      "per_rank": 1.5
+    },
+    {
+      "id": "critical_hit",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:flint",
+      "stat": "crit_chance",
+      "per_rank": 0.08
+    },
+    {
+      "id": "fury",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:blaze_powder",
+      "stat": "fury",
+      "per_rank": 0.1
+    },
+    {
+      "id": "lifesteal",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:redstone",
+      "stat": "lifesteal",
       "per_rank": 0.05
     },
-    "move_b": {
-      "id": "rampage",
-      "icon": "minecraft:saddle",
-      "stat": "speed",
-      "per_rank": 0.04
-    },
-    "travel": {
+    {
       "id": "war_roar",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
       "icon": "minecraft:goat_horn",
-      "stat": "war_roar"
+      "stat": "war_roar",
+      "per_rank": 1
     },
-    "cargo": {
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "keen_nose",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:spyglass",
+      "stat": "follow_range",
+      "per_rank": 4
+    },
+    {
+      "id": "crippling_blows",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:cobweb",
+      "stat": "slow",
+      "per_rank": 1.5
+    },
+    {
+      "id": "weakening_blows",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:fermented_spider_eye",
+      "stat": "weaken",
+      "per_rank": 2
+    },
+    {
+      "id": "mark_prey",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:spectral_arrow",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
       "id": "war_mount",
-      "icon": "minecraft:iron_horse_armor",
-      "stat": "war_mount"
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:saddle",
+      "stat": "war_mount",
+      "per_rank": 1
     },
-    "resistance": {
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "steadfast",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:anvil",
+      "stat": "knockback_resistance",
+      "per_rank": 0.1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "thorns",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:cactus",
+      "stat": "thorns",
+      "per_rank": 0.15
+    },
+    {
       "id": "war_plating",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
       "icon": "minecraft:netherite_chestplate",
-      "stat": "war_plating"
+      "stat": "war_plating",
+      "per_rank": 1
     }
-  }
+  ]
 }
