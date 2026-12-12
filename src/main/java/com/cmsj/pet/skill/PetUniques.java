@@ -92,8 +92,6 @@ public final class PetUniques {
 	private static final List<Item> TREASURES = List.of(Items.GOLD_NUGGET, Items.IRON_NUGGET, Items.EMERALD, Items.BONE, Items.FLINT,
 			Items.STRING, Items.AMETHYST_SHARD, Items.LAPIS_LAZULI, Items.REDSTONE, Items.COAL);
 
-	/** Pet -> ability -> game time when it is ready again. */
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 	/** Victim -> pets that already ambushed it. */
 	private static final Map<UUID, Set<UUID>> AMBUSHED = new HashMap<>();
 	/** Victim -> game time until which it can't be trampled again. */
@@ -124,21 +122,16 @@ public final class PetUniques {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return PetCooldowns.ready(pet, stat);
 	}
 
 	private static void cooldown(Mob pet, PetStat stat, int ticks) {
-		COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(ticks));
+		PetCooldowns.start(pet, stat, ticks);
 	}
 
 	/** Ready and has the skill: uses it (starts the cooldown) and returns true. */
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			cooldown(pet, stat, cooldown);
-			return true;
-		}
-		return false;
+		return PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static @Nullable ServerPlayer owner(Mob pet) {

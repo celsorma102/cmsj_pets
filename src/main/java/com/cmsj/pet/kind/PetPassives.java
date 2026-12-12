@@ -95,7 +95,6 @@ public final class PetPassives {
 
 	/** Pet -> production progress in ticks. */
 	private static final Map<UUID, Integer> PROGRESS = new HashMap<>();
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 	/** Owner -> game time of the last damage they took. */
 	private static final Map<UUID, Long> OWNER_HURT = new HashMap<>();
 	/** Owner -> game time when the wool mantle is charged again. */
@@ -121,20 +120,15 @@ public final class PetPassives {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
 	}
 
 	private static void cooldown(Mob pet, PetStat stat, int ticks) {
-		COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(ticks));
+		com.cmsj.pet.skill.PetCooldowns.start(pet, stat, ticks);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			cooldown(pet, stat, cooldown);
-			return true;
-		}
-		return false;
+		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static @Nullable ServerPlayer owner(Mob pet) {
@@ -640,7 +634,7 @@ public final class PetPassives {
 	/** Test helper: clears the production progress and cooldowns of a pet. */
 	public static void resetTimers(Mob pet) {
 		PROGRESS.remove(pet.getUUID());
-		COOLDOWNS.remove(pet.getUUID());
+		com.cmsj.pet.skill.PetCooldowns.reset(pet);
 	}
 
 	public static void resetMantle(Player player) {

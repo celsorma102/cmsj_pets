@@ -92,6 +92,10 @@ public final class PetInteractions {
 		if (PetConfig.disabled(mob.getType())) {
 			return fail(player, "message.cmsj_pets.capture.disabled");
 		}
+		// A village's own golem stays with the village: only golems built by players accept a collar.
+		if (mob instanceof net.minecraft.world.entity.animal.golem.IronGolem golem && !golem.isPlayerCreated()) {
+			return fail(player, "message.cmsj_pets.capture.village_golem");
+		}
 		com.cmsj.item.CollarTier needed = com.cmsj.pet.level.PetProfiles.get(mob.getType()).collar();
 		if (!((com.cmsj.item.CollarItem) stack.getItem()).tier().captures(needed)) {
 			player.sendOverlayMessage(Component.translatable("message.cmsj_pets.capture.weak_collar", mob.getDisplayName(),

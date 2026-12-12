@@ -183,9 +183,14 @@ public final class PetSkills {
 		for (Holder<Attribute> attribute : HALVED) {
 			AttributeInstance instance = pet.getAttribute(attribute);
 			if (instance != null) {
-				// A flat cut of half the base value, so skill bonuses added on top stay whole.
-				instance.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER,
-						-instance.getBaseValue() * (1.0 - baseShare()), AttributeModifier.Operation.ADD_VALUE));
+				// A flat cut to the level-1 share of the base value, so skill bonuses added on top stay whole.
+				// Max health never goes below the config's floor (tiny mobs such as chickens and snow golems).
+				double base = instance.getBaseValue();
+				double wanted = base * baseShare();
+				if (attribute.equals(Attributes.MAX_HEALTH)) {
+					wanted = Math.max(wanted, com.cmsj.pet.PetConfig.get().minHealth());
+				}
+				instance.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER, wanted - base, AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
 		AttributeInstance reinforcements = pet.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE);

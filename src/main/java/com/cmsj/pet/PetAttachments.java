@@ -55,6 +55,10 @@ public final class PetAttachments {
 	public static final AttachmentType<Long> SPLIT = AttachmentRegistry.create(Cmsj_pets.id("split"), builder -> builder
 			.persistent(com.mojang.serialization.Codec.LONG));
 
+	/** On a pet: ability -> game time when it is ready again. Saved with the pet. See {@link com.cmsj.pet.skill.PetCooldowns}. */
+	public static final AttachmentType<java.util.Map<String, Long>> COOLDOWNS = AttachmentRegistry.create(Cmsj_pets.id("cooldowns"), builder -> builder
+			.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.LONG)));
+
 	private PetAttachments() {
 	}
 

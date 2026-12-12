@@ -72,7 +72,6 @@ public final class PetCompanions {
 	private static final List<Holder<MobEffect>> STEW_EFFECTS = List.of(MobEffects.NIGHT_VISION, MobEffects.SATURATION, MobEffects.REGENERATION,
 			MobEffects.JUMP_BOOST, MobEffects.FIRE_RESISTANCE);
 
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 
 	private PetCompanions() {
 	}
@@ -95,20 +94,15 @@ public final class PetCompanions {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
 	}
 
 	public static void resetCooldowns(Mob pet) {
-		COOLDOWNS.remove(pet.getUUID());
+		com.cmsj.pet.skill.PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(cooldown));
-			return true;
-		}
-		return false;
+		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static double aura(Mob pet) {

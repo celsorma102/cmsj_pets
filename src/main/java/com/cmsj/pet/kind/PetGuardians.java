@@ -66,8 +66,6 @@ public final class PetGuardians {
 	public static final int DECAY_MAX_AMPLIFIER = 2;
 	public static final float SKULL_CHANCE = 0.15F;
 
-	/** Pet -> ability -> game time when it is ready again. */
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 
 	private PetGuardians() {
 	}
@@ -89,21 +87,16 @@ public final class PetGuardians {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
 	}
 
 	/** Forgets every cooldown of a pet (tests). */
 	public static void resetCooldowns(Mob pet) {
-		COOLDOWNS.remove(pet.getUUID());
+		com.cmsj.pet.skill.PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(cooldown));
-			return true;
-		}
-		return false;
+		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static boolean isEnemyOf(Entity pet, LivingEntity entity) {

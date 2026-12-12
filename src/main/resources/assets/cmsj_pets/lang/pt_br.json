@@ -586,5 +586,6 @@
   "skill.cmsj_pets.skull_collector": "Colecionador de Crânios",
   "skill.cmsj_pets.skull_collector.desc": "Mobs que ele mata têm 15%% de chance de deixar cair a cabeça",
   "skill.cmsj_pets.soul_shield": "Escudo da Alma",
-  "skill.cmsj_pets.soul_shield.desc": "O dono não recebe Wither e ganha Resistência ao Fogo enquanto queima"
+  "skill.cmsj_pets.soul_shield.desc": "O dono não recebe Wither e ganha Resistência ao Fogo enquanto queima",
+  "message.cmsj_pets.capture.village_golem": "Este golem protege uma aldeia: só golens construídos por jogadores aceitam a coleira"
 }

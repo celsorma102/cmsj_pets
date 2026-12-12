@@ -91,8 +91,6 @@ public final class PetFighters {
 	public static final int PACT_COOLDOWN = 12000;
 	public static final double PACT_RANGE = 16.0;
 
-	/** Pet -> ability -> game time when it is ready again. */
-	private static final Map<UUID, Map<PetStat, Long>> COOLDOWNS = new HashMap<>();
 	/** Enderman -> game time until which its next hit is doubled. */
 	private static final Map<UUID, Long> SHADOW_ARMED = new HashMap<>();
 	/** Slime -> was it on the ground last tick (to see it land). */
@@ -127,21 +125,16 @@ public final class PetFighters {
 	}
 
 	public static boolean ready(Mob pet, PetStat stat) {
-		Long readyAt = COOLDOWNS.getOrDefault(pet.getUUID(), Map.of()).get(stat);
-		return readyAt == null || pet.level().getGameTime() >= readyAt;
+		return com.cmsj.pet.skill.PetCooldowns.ready(pet, stat);
 	}
 
 	/** Forgets every cooldown of a pet (tests). */
 	public static void resetCooldowns(Mob pet) {
-		COOLDOWNS.remove(pet.getUUID());
+		com.cmsj.pet.skill.PetCooldowns.reset(pet);
 	}
 
 	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		if (has(pet, stat) && ready(pet, stat)) {
-			COOLDOWNS.computeIfAbsent(pet.getUUID(), id -> new EnumMap<>(PetStat.class)).put(stat, pet.level().getGameTime() + com.cmsj.pet.PetConfig.cooldown(cooldown));
-			return true;
-		}
-		return false;
+		return com.cmsj.pet.skill.PetCooldowns.use(pet, stat, cooldown);
 	}
 
 	private static boolean isEnemyOf(Entity pet, LivingEntity entity) {
