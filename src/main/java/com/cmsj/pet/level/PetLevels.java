@@ -241,6 +241,32 @@ public final class PetLevels {
 		}
 	}
 
+	/**
+	 * Like {@link #setLevel}, for the level command: going up celebrates the level-up, and going down gives the skill
+	 * points back so none stay spent beyond the new level.
+	 *
+	 * @return the level the pet ended at
+	 */
+	public static int changeLevel(Mob pet, int requested) {
+		PetData data = Pets.get(pet);
+		if (data == null) {
+			return 0;
+		}
+		PetProfile profile = PetProfiles.get(pet.getType());
+		int level = Math.clamp(requested, 1, profile.maxLevel());
+		int before = data.level();
+		if (level < before) {
+			PetSkills.reset(pet);
+			data = Pets.get(pet);
+		}
+		pet.setAttached(PetAttachments.PET, data.withProgress(level, 0.0F, profile.xpToNext(level)));
+		PetSkills.apply(pet, false);
+		if (level > before) {
+			onLevelUp(pet, level);
+		}
+		return level;
+	}
+
 	private static void onLevelUp(Mob pet, int level) {
 		if (pet.level() instanceof ServerLevel serverLevel) {
 			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY(0.6), pet.getZ(), 20,

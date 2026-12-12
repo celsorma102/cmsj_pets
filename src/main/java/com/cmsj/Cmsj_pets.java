@@ -3,6 +3,7 @@ package com.cmsj;
 import com.cmsj.item.ModItems;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetCommands;
 import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetEvents;
@@ -41,6 +42,7 @@ public class Cmsj_pets implements ModInitializer {
 		PetInteractions.init();
 		PetKeeper.init();
 		PetBestiary.init();
+		PetCommands.init();
 		PetProfiles.init();
 		SkillTrees.init();
 		PetLevels.init();
