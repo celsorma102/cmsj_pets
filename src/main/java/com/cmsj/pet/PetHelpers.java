@@ -3,6 +3,7 @@ package com.cmsj.pet;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +14,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -83,5 +87,19 @@ public final class PetHelpers {
 	/** Gives an effect with visible particles. */
 	public static void effect(LivingEntity entity, Holder<MobEffect> effect, int ticks, int amplifier) {
 		entity.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true));
+	}
+
+	/** Adds a transient attribute modifier while {@code on}, removes it otherwise. */
+	public static void toggleModifier(LivingEntity entity, Holder<Attribute> attribute, Identifier id, double amount,
+			AttributeModifier.Operation operation, boolean on) {
+		AttributeInstance instance = entity.getAttribute(attribute);
+		if (instance == null) {
+			return;
+		}
+		if (on && !instance.hasModifier(id)) {
+			instance.addTransientModifier(new AttributeModifier(id, amount, operation));
+		} else if (!on && instance.hasModifier(id)) {
+			instance.removeModifier(id);
+		}
 	}
 }

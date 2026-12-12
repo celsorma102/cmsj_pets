@@ -122,6 +122,12 @@ public final class PetKindEvents {
 		if (defender != null) {
 			damage = defender.kind().modifyDamageTaken(level, defender.pet(), source, damage);
 		}
+		for (Entity passenger : victim.getPassengers()) {
+			Hooked rider = standing(passenger);
+			if (rider != null) {
+				damage = rider.kind().modifyMountDamage(level, rider.pet(), victim, source, damage);
+			}
+		}
 		if (victim instanceof ServerPlayer owner) {
 			for (Hooked pet : ownersPets(level, owner)) {
 				damage = pet.kind().modifyOwnerDamage(level, pet.pet(), owner, source, damage);

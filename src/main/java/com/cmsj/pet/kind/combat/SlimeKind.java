@@ -26,6 +26,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -67,11 +69,7 @@ public final class SlimeKind implements PetKind {
 		if (!(pet instanceof AbstractCubeMob slime)) {
 			return;
 		}
-		LivingEntity target = fightTarget(slime);
-		// Vanilla slimes only hurt players and iron golems they touch: a pet slime hurts whatever it fights.
-		if (target != null && slime.getBoundingBox().inflate(0.2).intersects(target.getBoundingBox())) {
-			((CubeMobAccessor) slime).cmsj$dealDamage(target);
-		}
+		LivingEntity target = touchTarget(slime);
 		boolean onGround = slime.onGround();
 		Boolean wasOnGround = ON_GROUND.put(slime.getUUID(), onGround);
 		if (onGround && Boolean.FALSE.equals(wasOnGround) && target != null && has(slime, PetStat.CRUSH)) {
@@ -80,6 +78,18 @@ public final class SlimeKind implements PetKind {
 		if (target != null && !PetMinions.isMinion(slime) && PetCooldowns.use(slime, PetStat.SPLIT, SPLIT_COOLDOWN)) {
 			split(level, slime, target);
 		}
+	}
+
+	/**
+	 * Vanilla slimes and magma cubes only hurt players and iron golems they touch: a pet one hurts whatever it fights.
+	 * Returns the target it fights, if any.
+	 */
+	public static @Nullable LivingEntity touchTarget(AbstractCubeMob slime) {
+		LivingEntity target = fightTarget(slime);
+		if (target != null && slime.getBoundingBox().inflate(0.2).intersects(target.getBoundingBox())) {
+			((CubeMobAccessor) slime).cmsj$dealDamage(target);
+		}
+		return target;
 	}
 
 	/**

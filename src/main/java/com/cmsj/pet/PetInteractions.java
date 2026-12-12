@@ -5,6 +5,7 @@ import com.cmsj.item.CollarTier;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.kind.PetKinds;
+import com.cmsj.pet.kind.combat.ZombieVillagerKind;
 import com.cmsj.pet.level.PetProfiles;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -83,11 +85,21 @@ public final class PetInteractions {
 			return InteractionResult.SUCCESS;
 		}
 
+		// Almost cured (zombie villager): a golden apple heals it fully instead of feeding it.
+		if (ZombieVillagerKind.cure(player, mob, stack)) {
+			return InteractionResult.SUCCESS;
+		}
+
 		if (PetHunger.isFood(stack) && Pets.getHunger(mob) < PetData.MAX_HUNGER) {
 			if (!level.isClientSide()) {
 				PetHunger.feed(mob, player, stack);
 			}
 			return InteractionResult.SUCCESS;
+		}
+
+		// Vanilla would eat the apple to start a cure the pet never finishes (it stays a zombie).
+		if (mob instanceof ZombieVillager && stack.is(Items.GOLDEN_APPLE)) {
+			return InteractionResult.FAIL;
 		}
 
 		return InteractionResult.PASS;

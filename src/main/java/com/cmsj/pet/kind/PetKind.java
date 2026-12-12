@@ -41,6 +41,11 @@ public interface PetKind {
 		return damage;
 	}
 
+	/** Damage the mount the pet rides takes, before it is applied. */
+	default float modifyMountDamage(ServerLevel level, Mob pet, LivingEntity mount, DamageSource source, float damage) {
+		return damage;
+	}
+
 	/** Damage the pet's owner (nearby) takes, before it is applied. */
 	default float modifyOwnerDamage(ServerLevel level, Mob pet, ServerPlayer owner, DamageSource source, float damage) {
 		return damage;
