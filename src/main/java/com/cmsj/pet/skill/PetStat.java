@@ -1,5 +1,7 @@
 package com.cmsj.pet.skill;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -157,7 +159,7 @@ public enum PetStat {
 	/** Rider guard: the rider takes less damage. */
 	RIDER_GUARD(Unit.FLAG),
 
-	// ---- second combat batch, see PetFighters
+	// ---- second combat batch, see kind.combat
 	// polar bear
 	/** Maul: a heavy blow that hits every enemy around the target. */
 	MAUL(Unit.FLAG),
@@ -187,7 +189,7 @@ public enum PetStat {
 	/** Undying pact: saves the owner from death like a totem. */
 	UNDYING_PACT(Unit.FLAG),
 
-	// ---- third combat batch, see PetGuardians
+	// ---- third combat batch, see kind.combat
 	// iron golem
 	/** Seismic slam: a hit shakes the ground, hurting and launching the enemies around the target. */
 	SEISMIC_SLAM(Unit.FLAG),
@@ -217,7 +219,173 @@ public enum PetStat {
 	/** Soul shield: the owner can't get Wither and resists fire while burning. */
 	SOUL_SHIELD(Unit.FLAG),
 
-	// ---- sustenance (passive) pets, see PetPassives
+	// ---- husk, see kind.combat.HuskKind
+	/** Famished sands: hits give Hunger II; hungry targets take more damage. */
+	FAMISHED_SANDS(Unit.FLAG),
+	/** Dust storm: while fighting, blinds the enemies around it now and then. */
+	DUST_STORM(Unit.FLAG),
+	/** Mummified: its hunger drains at half speed and fire hurts it less. */
+	MUMMIFIED(Unit.FLAG),
+
+	// ---- drowned, see kind.combat.DrownedKind
+	/** Storm trident: thrown tridents hit harder and call lightning in a thunderstorm. */
+	STORM_TRIDENT(Unit.FLAG),
+	/** Undertow: pulls enemies in the water to it and slows them. */
+	UNDERTOW(Unit.FLAG),
+	/** Drowned breath: heals and swims faster in water. */
+	DROWNED_BREATH(Unit.FLAG),
+
+	// ---- zombie villager, see kind.combat.ZombieVillagerKind
+	/** Villager fury: hits harder with its owner close by. */
+	VILLAGER_FURY(Unit.FLAG),
+	/** Trade: a bonus from its profession. */
+	TRADE(Unit.FLAG),
+	/** Almost cured: a golden apple heals it fully and gives Absorption. */
+	ALMOST_CURED(Unit.FLAG),
+
+	// ---- stray, see kind.combat.StrayKind
+	/** Piercing ice: slowed targets take more arrow damage. */
+	PIERCING_ICE(Unit.FLAG),
+	/** Frost arrow: every third arrow that hits freezes the target in place. */
+	FROST_ARROW(Unit.FLAG),
+	/** Eternal cold: immune to Slowness and freezing. */
+	ETERNAL_COLD(Unit.FLAG),
+
+	// ---- bogged, see kind.combat.BoggedKind
+	/** Spores: the Poison of its arrows is stronger and lasts twice as long. */
+	SPORES(Unit.FLAG),
+	/** Harvest: sheared mushrooms grow back. */
+	HARVEST(Unit.FLAG),
+	/** Swamp: immune to Poison, heals in water or mud. */
+	SWAMP(Unit.FLAG),
+
+	// ---- parched, see kind.combat.ParchedKind
+	/** Thirst: weakened targets it hits lose armor for a while. */
+	THIRST(Unit.FLAG),
+	/** Mirage: turns invisible for a moment when hit. */
+	MIRAGE(Unit.FLAG),
+	/** Desert rider: riding a mount of its owner, both take less damage. */
+	DESERT_RIDER(Unit.FLAG),
+
+	// ---- magma cube, see kind.combat.MagmaCubeKind
+	/** Molten landing: each landing near enemies burns them. */
+	MOLTEN_LANDING(Unit.FLAG),
+	/** Embers: enemies that touch it or hit it up close catch fire. */
+	EMBERS(Unit.FLAG),
+	/** Lava core: heals while in lava. */
+	LAVA_CORE(Unit.FLAG),
+
+	// ---- batch 2 mounts, see kind.mount
+	/** Merchant caravan (trader llama): the owner's other llamas nearby walk faster. */
+	MERCHANT_CARAVAN(Unit.FLAG),
+	/** Merchant bag (trader llama): one more row of saddlebags and now and then an emerald. */
+	MERCHANT_BAG(Unit.FLAG),
+	/** Escort (trader llama): spits weakening spit at attackers and calls the owner's fighters. */
+	ESCORT(Unit.FLAG),
+	/** Sunken gallop (skeleton horse): full speed underwater, and the rider breathes. */
+	SUNKEN_GALLOP(Unit.FLAG),
+	/** Skeleton cavalry (skeleton horse): a skeleton pet of the owner rides it when the owner doesn't. */
+	SKELETON_CAVALRY(Unit.FLAG),
+	/** Hard bones (skeleton horse): immune to Poison and Wither. */
+	HARD_BONES(Unit.FLAG),
+	/** Tireless stride (zombie horse): soul sand and powder snow don't slow it. */
+	TIRELESS_STRIDE(Unit.FLAG),
+	/** Rotten pack (zombie horse): picks up rotten flesh and bones on the way. */
+	ROTTEN_PACK(Unit.FLAG),
+	/** Carrion feast (zombie horse): rotten flesh heals it and gives Absorption. */
+	CARRION_FEAST(Unit.FLAG),
+	/** Dune dash (camel husk): dashes go farther on sand. */
+	DUNE_DASH(Unit.FLAG),
+	/** Armed pillion (camel husk): a fighting pet of the owner rides in the back seat. */
+	ARMED_PILLION(Unit.FLAG),
+	/** Dry hide (camel husk): cacti and fire don't hurt it. */
+	DRY_HIDE(Unit.FLAG),
+	/** Lava walker (strider): faster on lava and steered without a fungus on a stick. */
+	LAVA_WALKER(Unit.FLAG),
+	/** Heat shield (strider): its rider doesn't burn. */
+	HEAT_SHIELD(Unit.FLAG),
+	/** Thermal skin (strider): never cold or slow out of lava. */
+	THERMAL_SKIN(Unit.FLAG),
+	/** Deep dash (nautilus): dashes recharge faster and go farther. */
+	DEEP_DASH(Unit.FLAG),
+	/** Bubbles (nautilus): the owner's pets around share the Breath of the Nautilus. */
+	BUBBLES(Unit.FLAG),
+	/** Shell (nautilus): takes less damage, none from tridents of drowned. */
+	SHELL(Unit.FLAG),
+	/** Dead current (zombie nautilus): faster in water at night. */
+	DEAD_CURRENT(Unit.FLAG),
+	/** Drowned rider (zombie nautilus): a drowned pet of the owner rides it when the owner doesn't. */
+	DROWNED_RIDER(Unit.FLAG),
+	/** Undead body (zombie nautilus): immune to Poison, heals on kills. */
+	UNDEAD_BODY(Unit.FLAG),
+
+	// ---- batch 3 Nether, see kind.combat
+	/** Golden edge (piglin): golden weapons hit harder and never wear out. */
+	GOLDEN_EDGE(Unit.FLAG),
+	/** Barter (piglin): trades a gold ingot from the owner for vanilla barter loot. */
+	BARTER(Unit.FLAG),
+	/** Golden gleam (piglin): each golden armor piece takes off some damage. */
+	GOLDEN_GLEAM(Unit.FLAG),
+	/** Axe blow (piglin brute): breaks shields and hits armored targets harder. */
+	AXE_BLOW(Unit.FLAG),
+	/** Bastion guard (piglin brute): now and then draws the enemies around on itself. */
+	BASTION_GUARD(Unit.FLAG),
+	/** Unshaken (piglin brute): below half health, Resistance and no knockback. */
+	UNSHAKEN(Unit.FLAG),
+	/** Nether horde (zombified piglin): stronger for each zombified piglin of the owner around. */
+	NETHER_HORDE(Unit.FLAG),
+	/** Collective rage (zombified piglin): its attacker gets the owner's whole pack on them. */
+	COLLECTIVE_RAGE(Unit.FLAG),
+	/** Golden meat (zombified piglin): gold nuggets and ingots from the owner heal it. */
+	GOLDEN_MEAT(Unit.FLAG),
+	/** Gore toss (hoglin): its toss throws higher. */
+	GORE_TOSS(Unit.FLAG),
+	/** Meat feast (hoglin): its kills may drop a cooked porkchop. */
+	MEAT_FEAST(Unit.FLAG),
+	/** Thick leather (hoglin): less melee damage, no knockback. */
+	THICK_LEATHER(Unit.FLAG),
+	/** Blind fury (zoglin): stronger for each enemy around. */
+	BLIND_FURY(Unit.FLAG),
+	/** Terror (zoglin): fighting, it slows the enemies around. */
+	TERROR(Unit.FLAG),
+	/** Ravenous undead (zoglin): heals on kills. */
+	RAVENOUS_UNDEAD(Unit.FLAG),
+	/** Greater fireball (ghast): its explosions are bigger. */
+	GREATER_FIREBALL(Unit.FLAG),
+	/** Sky watch (ghast): enemies around glow. */
+	SKY_WATCH(Unit.FLAG),
+	/** Rebound (ghast): fireballs sent at it fly back to whoever sent them. */
+	REBOUND(Unit.FLAG),
+
+	// ---- batch 4 illagers, see kind.combat and kind.mount
+	/** War fireworks (pillager): every 4th bolt that hits bursts into a firework blast. */
+	WAR_FIREWORKS(Unit.FLAG),
+	/** War banner (pillager): with a banner on its head, the owner's pets around hit harder. */
+	WAR_BANNER(Unit.FLAG),
+	/** Formation (pillager): armor for each other illager of the owner around. */
+	FORMATION(Unit.FLAG),
+	/** Fierce axe (vindicator): critical hits that also knock shields down. */
+	FIERCE_AXE(Unit.FLAG),
+	/** Breacher (vindicator): goes through wooden and iron doors. */
+	BREACHER(Unit.FLAG),
+	/** Onslaught (vindicator): charging a target, Resistance. */
+	ONSLAUGHT(Unit.FLAG),
+	/** Phantom blade (vex): its hits ignore part of the armor. */
+	PHANTOM_BLADE(Unit.FLAG),
+	/** Phase (vex): flies through walls. */
+	PHASE(Unit.FLAG),
+	/** Ethereal (vex): may dodge any damage. */
+	ETHEREAL(Unit.FLAG),
+	/** War roar (ravager): now and then roars, hurting and pushing back the enemies around. */
+	WAR_ROAR(Unit.FLAG),
+	/** War mount (ravager): ridden, it gores what its owner attacks. */
+	WAR_MOUNT(Unit.FLAG),
+	/** War plating (ravager): less melee damage, no knockback. */
+	WAR_PLATING(Unit.FLAG),
+	/** Spectral blades (evoker): more damage for the vexes it summons. */
+	VEX_POWER(Unit.PERCENT),
+
+	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */
 	YIELD(Unit.PERCENT),
 	/** Shorter time between productions. */
@@ -262,7 +430,7 @@ public enum PetStat {
 	/** Mountain feet: no fall damage and no knockback. */
 	MOUNTAIN_FEET(Unit.FLAG, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE),
 
-	// ---- second sustenance batch, see PetCompanions
+	// ---- second sustenance batch, see kind.sustenance
 	// sniffer
 	ANCIENT_DIG(Unit.FLAG),
 	DIG_BUDDY(Unit.FLAG),
@@ -288,6 +456,28 @@ public enum PetStat {
 	PIRATE_LOOT(Unit.FLAG),
 	LOOKOUT(Unit.FLAG),
 	EVASIVE_FLIGHT(Unit.FLAG),
+
+	// ---- third sustenance batch, see kind.sustenance
+	// ocelot
+	JUNGLE_FORAGER(Unit.FLAG),
+	SILENT_STRIDE(Unit.FLAG),
+	FELINE_DODGE(Unit.FLAG),
+	// panda
+	BAMBOO_FEAST(Unit.FLAG),
+	CALMING_PRESENCE(Unit.FLAG),
+	PLUSH_FUR(Unit.FLAG),
+	// frog
+	SWAMP_FORAGER(Unit.FLAG),
+	FROG_LEAP(Unit.FLAG),
+	AMPHIBIOUS(Unit.FLAG),
+	// turtle
+	EGG_LAYER(Unit.FLAG),
+	BREATH_GUARD(Unit.FLAG),
+	HARDSHELL(Unit.FLAG),
+	// bat
+	CAVE_FORAGER(Unit.FLAG),
+	NIGHT_SIGHT(Unit.FLAG),
+	NOCTURNAL(Unit.FLAG),
 
 	// ---- mounts, see PetMounts
 	FLY_SPEED(Unit.PERCENT, Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
@@ -321,7 +511,16 @@ public enum PetStat {
 	// happy ghast
 	TAILWIND(Unit.FLAG),
 	CLOUD_DOCK(Unit.FLAG),
-	GHAST_GUARD(Unit.FLAG);
+	GHAST_GUARD(Unit.FLAG),
+	/** Extra knockback of the arrows a pet shoots from a bow, like Punch levels. */
+	BOW_KNOCKBACK(Unit.FLAT),
+	/** Extra enemies the arrows a pet shoots from a crossbow go through, like Piercing levels. */
+	PIERCE(Unit.FLAT),
+	/** Share of the damage a pet blocks with a shield that goes back to whoever dealt it. */
+	SHIELD_COUNTER(Unit.PERCENT);
+
+	/** The stat by its lowercase name, as data packs write it. */
+	public static final Codec<PetStat> CODEC = Codec.STRING.comapFlatMap(PetStat::byName, stat -> stat.name().toLowerCase(Locale.ROOT));
 
 	private final Unit unit;
 	private final @Nullable Holder<Attribute> attribute;
@@ -367,5 +566,13 @@ public enum PetStat {
 
 	public enum Unit {
 		FLAT, PERCENT, SECONDS, BLOCKS, FLAG
+	}
+
+	private static DataResult<PetStat> byName(String name) {
+		try {
+			return DataResult.success(valueOf(name.toUpperCase(Locale.ROOT)));
+		} catch (IllegalArgumentException e) {
+			return DataResult.error(() -> "Unknown pet stat: " + name);
+		}
 	}
 }

@@ -1,7 +1,7 @@
 package com.cmsj.mixin;
 
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetKinds;
+import com.cmsj.pet.kind.combat.BeeKind;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.bee.Bee;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,13 +22,13 @@ public abstract class BeeMixin {
 	private void setHasStung(boolean hasStung) {
 	}
 
-	/** A pet bee doesn't die after stinging: the stinger grows back (see {@link PetKinds#stingerRegrown}). */
+	/** A pet bee doesn't die after stinging: the stinger grows back (see {@link BeeKind#stingerRegrown}). */
 	@Inject(method = "customServerAiStep", at = @At("HEAD"))
 	private void cmsj$petStingerGrowsBack(ServerLevel level, CallbackInfo ci) {
 		Bee self = (Bee) (Object) this;
 		if (Pets.isPet(self) && hasStung()) {
 			timeSinceSting = 0;
-			if (PetKinds.stingerRegrown(self)) {
+			if (BeeKind.stingerRegrown(self)) {
 				setHasStung(false);
 			}
 		}

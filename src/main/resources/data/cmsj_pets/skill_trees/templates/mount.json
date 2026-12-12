@@ -1,0 +1,172 @@
+{
+  "nodes": [
+    {
+      "slot": "move_a",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5
+    },
+    {
+      "slot": "move_b",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 3
+    },
+    {
+      "id": "swimmer",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:prismarine_shard",
+      "stat": "water_speed",
+      "per_rank": 0.33
+    },
+    {
+      "id": "surefoot",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:feather",
+      "stat": "fall_guard",
+      "per_rank": 0.5
+    },
+    {
+      "id": "spur",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:blaze_powder",
+      "stat": "spur",
+      "per_rank": 2
+    },
+    {
+      "id": "tireless",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:hay_block",
+      "stat": "tireless",
+      "per_rank": 0.5
+    },
+    {
+      "slot": "travel",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    },
+    {
+      "id": "saddlebags",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:bundle",
+      "stat": "saddlebags",
+      "per_rank": 1
+    },
+    {
+      "id": "steady_ride",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:saddle",
+      "stat": "rider_shield",
+      "per_rank": 0.06
+    },
+    {
+      "id": "collector",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:hopper",
+      "stat": "collect",
+      "per_rank": 3
+    },
+    {
+      "id": "regeneration",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "night_eyes",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 1,
+      "icon": "minecraft:ender_eye",
+      "stat": "night_eyes",
+      "per_rank": 1
+    },
+    {
+      "slot": "cargo",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:rabbit_foot",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "steadfast",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:anvil",
+      "stat": "knockback_resistance",
+      "per_rank": 0.1
+    },
+    {
+      "id": "thick_hide",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:leather",
+      "stat": "damage_guard",
+      "per_rank": 0.05
+    },
+    {
+      "id": "fireproof",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:magma_cream",
+      "stat": "fire_guard",
+      "per_rank": 0.2
+    },
+    {
+      "slot": "resistance",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    }
+  ]
+}

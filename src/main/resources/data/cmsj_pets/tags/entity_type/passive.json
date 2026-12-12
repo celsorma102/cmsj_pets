@@ -11,6 +11,11 @@
     "minecraft:axolotl",
     "minecraft:armadillo",
     "minecraft:mooshroom",
-    "minecraft:parrot"
+    "minecraft:parrot",
+    "minecraft:ocelot",
+    "minecraft:panda",
+    "minecraft:frog",
+    "minecraft:turtle",
+    "minecraft:bat"
   ]
 }

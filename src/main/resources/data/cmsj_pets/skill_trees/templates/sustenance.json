@@ -1,0 +1,169 @@
+{
+  "nodes": [
+    {
+      "id": "yield",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:bundle",
+      "stat": "yield",
+      "per_rank": 0.1
+    },
+    {
+      "id": "rhythm",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:clock",
+      "stat": "produce_rate",
+      "per_rank": 0.08
+    },
+    {
+      "id": "quality",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:gold_nugget",
+      "stat": "quality",
+      "per_rank": 0.03
+    },
+    {
+      "id": "barn",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 1,
+      "icon": "minecraft:barrel",
+      "stat": "barn",
+      "per_rank": 1
+    },
+    {
+      "id": "abundance",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:hay_block",
+      "stat": "yield",
+      "per_rank": 0.1
+    },
+    {
+      "slot": "production",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    },
+    {
+      "id": "aura_reach",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:beacon",
+      "stat": "aura_range",
+      "per_rank": 2
+    },
+    {
+      "id": "lasting",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:honey_bottle",
+      "stat": "buff_duration",
+      "per_rank": 0.2
+    },
+    {
+      "id": "inspire",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:experience_bottle",
+      "stat": "inspire",
+      "per_rank": 0.1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "regeneration",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "slot": "support",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "flee",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "flee",
+      "per_rank": 1
+    },
+    {
+      "id": "thick_hide",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:leather",
+      "stat": "damage_guard",
+      "per_rank": 0.05
+    },
+    {
+      "id": "alarm",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 1,
+      "icon": "minecraft:bell",
+      "stat": "alarm",
+      "per_rank": 1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:rabbit_foot",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "slot": "vitality",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "per_rank": 1
+    }
+  ]
+}

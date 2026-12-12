@@ -1,0 +1,22 @@
+{
+  "comment": "Gentle giant.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "bamboo_feast",
+      "icon": "minecraft:bamboo",
+      "stat": "bamboo_feast"
+    },
+    "support": {
+      "id": "calming_presence",
+      "icon": "minecraft:cake",
+      "stat": "calming_presence"
+    },
+    "vitality": {
+      "id": "plush_fur",
+      "icon": "minecraft:white_wool",
+      "stat": "plush_fur"
+    }
+  }
+}

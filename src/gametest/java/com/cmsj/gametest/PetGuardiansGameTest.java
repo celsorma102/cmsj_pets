@@ -1,6 +1,7 @@
 package com.cmsj.gametest;
 
 import com.cmsj.item.CollarTier;
+import com.cmsj.item.ModItems;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetCategory;
@@ -8,19 +9,24 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetGuardians;
+import com.cmsj.pet.kind.combat.IronGolemKind;
 import com.cmsj.pet.level.PetProfiles;
+import com.cmsj.pet.roster.PetKeeper;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +36,9 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal;
 import net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
@@ -43,7 +51,8 @@ import java.util.UUID;
 public class PetGuardiansGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.IRON_GOLEM, EntityTypes.SNOW_GOLEM, EntityTypes.CAVE_SPIDER,
 			EntityTypes.WITHER_SKELETON);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.IRON_GOLEM, SkillTrees.SNOW_GOLEM, SkillTrees.CAVE_SPIDER, SkillTrees.WITHER_SKELETON);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("iron_golem", "snow_golem", "cave_spider", "wither_skeleton");
 	private static final List<CollarTier> COLLARS = List.of(CollarTier.DIAMOND, CollarTier.IRON, CollarTier.IRON, CollarTier.NETHERITE);
 
 	private TestSingleplayerContext sp;
@@ -67,6 +76,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			snowGolem();
 			caveSpider();
 			witherSkeleton();
+			fixes();
 		}
 	}
 
@@ -76,7 +86,8 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		List<UUID> ids = new ArrayList<>();
 		for (int i = 0; i < BATCH.size(); i++) {
 			EntityType<? extends Mob> type = BATCH.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			CollarTier collar = COLLARS.get(i);
 			int index = i;
 			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE) && PetProfiles.get(type).collar() == collar,
@@ -85,7 +96,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			ids.add(id);
 			check(server -> {
 				Mob pet = mob(server, id);
-				return pet.isAlive() && PetCategory.of(pet) == PetCategory.COMBAT && PetSkills.tree(pet) == tree
+				return pet.isAlive() && PetCategory.of(pet) == PetCategory.COMBAT && PetSkills.tree(pet).id().equals(treeId)
 						&& tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3;
 			}, type + " should be a combat pet with its own tree");
 		}
@@ -116,7 +127,7 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob attacker = mob(server, ids[2]);
 			attacker.setTarget(player(server));
-			return PetGuardians.taunt(level(server), mob(server, ids[0])) > 0 && attacker.getTarget() == mob(server, ids[0]);
+			return IronGolemKind.taunt(level(server), mob(server, ids[0])) > 0 && attacker.getTarget() == mob(server, ids[0]);
 		}, "taunt should turn monsters from the owner to the golem");
 		check(server -> {
 			Mob golem = mob(server, ids[0]);
@@ -141,8 +152,8 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 			return new UUID[]{golem.getUUID(), target.getUUID(), plain.getUUID()};
 		});
 		context.waitTicks(4);
-		check(server -> level(server).getEntitiesOfClass(net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class,
-				mob(server, ids[0]).getBoundingBox().inflate(4.0)).size() >= 3, "blizzard should throw a fan of snowballs");
+		// Snowballs fly 1.6 blocks a tick and hit the target within a few ticks, so look at the cooldown, not the sky.
+		check(server -> !PetCooldowns.ready(mob(server, ids[0]), PetStat.BLIZZARD), "blizzard should have been thrown");
 		context.takeScreenshot("guardians_blizzard");
 		context.waitTicks(40);
 		check(server -> {
@@ -251,6 +262,70 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		cleanup(ids);
 	}
 
+	// ---------------------------------------------------------------- game fixes
+
+	private void fixes() {
+		// The pets of the tests above are gone but still on the roster; with 6 of them a new capture would go to storage.
+		server(server -> {
+			player(server).removeAttached(PetAttachments.ROSTER);
+			return null;
+		});
+		// A village's golem refuses the collar; one built by a player accepts it.
+		UUID golem = server(server -> {
+			Mob mob = victim(server, EntityTypes.IRON_GOLEM, 0.0, 5.0);
+			useCollar(server, mob);
+			return mob.getUUID();
+		});
+		check(server -> !Pets.isPet(mob(server, golem)), "a village iron golem should refuse the collar");
+		check(server -> {
+			IronGolem mob = (IronGolem) mob(server, golem);
+			mob.setPlayerCreated(true);
+			useCollar(server, mob);
+			return Pets.isPet(mob);
+		}, "a player-built iron golem should accept the collar");
+
+		// Tiny mobs get the health floor; bigger ones keep half their vanilla health.
+		UUID[] small = server(server -> new UUID[]{pet(server, EntityTypes.SNOW_GOLEM, 3.0, 3.0).getUUID(),
+				pet(server, EntityTypes.CHICKEN, -3.0, 3.0).getUUID(), pet(server, EntityTypes.ZOMBIE, -1.5, 3.0).getUUID()});
+		check(server -> mob(server, small[0]).getMaxHealth() == 6.0F && mob(server, small[1]).getMaxHealth() == 6.0F
+				&& mob(server, small[2]).getMaxHealth() == 10.0F, "small pets should have at least 6 health (3 hearts)");
+		cleanup(small);
+
+		// A cooldown is saved with the pet: storing and summoning it doesn't bring the ability back early.
+		server(server -> {
+			Mob mob = mob(server, golem);
+			grant(mob, "iron_skin", 1);
+			mob.setHealth(mob.getMaxHealth() * 0.2F);
+			mob.hurtServer(level(server), level(server).damageSources().generic(), 1.0F);
+			return null;
+		});
+		check(server -> !PetCooldowns.ready(mob(server, golem), PetStat.IRON_SKIN), "iron skin should be cooling down");
+		server(server -> {
+			PetKeeper.store(player(server), golem);
+			return null;
+		});
+		context.waitTicks(10);
+		check(server -> server.overworld().getEntity(golem) == null, "the golem should be stored");
+		server(server -> {
+			PetKeeper.summon(player(server), golem);
+			return null;
+		});
+		context.waitTicks(10);
+		check(server -> {
+			Mob mob = mob(server, golem);
+			return !PetCooldowns.ready(mob, PetStat.IRON_SKIN) && PetCooldowns.ticksLeft(mob, PetStat.IRON_SKIN) > 0L;
+		}, "the cooldown should survive storing and summoning the pet");
+		cleanup(new UUID[]{golem});
+	}
+
+	private static void useCollar(MinecraftServer server, Mob mob) {
+		ServerPlayer player = player(server);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DIAMOND_COLLAR, 4));
+		UseEntityCallback.EVENT.invoker().interact(player, level(server),
+				InteractionHand.MAIN_HAND, mob, null);
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+	}
+
 	// ---------------------------------------------------------------- helpers
 
 	private void run(String command) {
@@ -333,6 +408,6 @@ public class PetGuardiansGameTest implements FabricClientGameTest {
 		}
 		pet.setAttached(PetAttachments.PET, data.withSkills(skills));
 		PetSkills.apply(pet, false);
-		PetGuardians.resetCooldowns(pet);
+		PetCooldowns.reset(pet);
 	}
 }

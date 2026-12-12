@@ -1,0 +1,22 @@
+{
+  "comment": "Lookout.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "pirate_loot",
+      "icon": "minecraft:gold_ingot",
+      "stat": "pirate_loot"
+    },
+    "support": {
+      "id": "lookout",
+      "icon": "minecraft:spyglass",
+      "stat": "lookout"
+    },
+    "vitality": {
+      "id": "evasive_flight",
+      "icon": "minecraft:feather",
+      "stat": "evasive_flight"
+    }
+  }
+}

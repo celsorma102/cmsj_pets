@@ -1,0 +1,34 @@
+{
+  "comment": "A trader's pack animal: leads a caravan, carries more and calls for an escort.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "leap",
+      "icon": "minecraft:golden_carrot",
+      "stat": "jump",
+      "per_rank": 0.08
+    },
+    "travel": {
+      "id": "merchant_caravan",
+      "icon": "minecraft:lead",
+      "stat": "merchant_caravan"
+    },
+    "cargo": {
+      "id": "merchant_bag",
+      "icon": "minecraft:emerald",
+      "stat": "merchant_bag"
+    },
+    "resistance": {
+      "id": "escort",
+      "icon": "minecraft:blue_carpet",
+      "stat": "escort"
+    }
+  }
+}

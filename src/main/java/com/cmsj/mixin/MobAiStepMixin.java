@@ -1,8 +1,15 @@
 package com.cmsj.mixin;
 
+import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetHunger;
+import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetKindEvents;
+import com.cmsj.pet.kind.PetKinds;
+import com.cmsj.pet.kind.PetMounts;
+import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.skill.PetAbilities;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,12 +23,12 @@ public abstract class MobAiStepMixin {
 	@Inject(method = "aiStep", at = @At("HEAD"))
 	private void cmsj$petTick(CallbackInfo ci) {
 		Mob mob = (Mob) (Object) this;
-		if (!mob.level().isClientSide() && com.cmsj.pet.PetMinions.isMinion(mob)) {
-			com.cmsj.pet.PetMinions.tick(mob);
+		if (!mob.level().isClientSide() && PetMinions.isMinion(mob)) {
+			PetMinions.tick(mob);
 		}
 		if (!mob.level().isClientSide() && Pets.isPet(mob)) {
-			if (com.cmsj.pet.kind.SlimeSplit.isSplit(mob)) {
-				com.cmsj.pet.kind.SlimeSplit.tick(mob);
+			if (SlimeSplit.isSplit(mob)) {
+				SlimeSplit.tick(mob);
 				return;
 			}
 			if (PetDowned.isDowned(mob)) {
@@ -30,15 +37,12 @@ public abstract class MobAiStepMixin {
 			}
 			PetHunger.tick(mob);
 			PetAbilities.tick(mob);
-			com.cmsj.pet.kind.PetKinds.tick(mob);
-			com.cmsj.pet.skill.PetUniques.tick(mob);
-			com.cmsj.pet.kind.PetFighters.tick(mob);
-			com.cmsj.pet.kind.PetGuardians.tick(mob);
-			if (com.cmsj.pet.PetCategory.isPassive(mob)) {
-				com.cmsj.pet.kind.PetPassives.tick(mob);
-				com.cmsj.pet.kind.PetCompanions.tick(mob);
-			} else if (com.cmsj.pet.PetCategory.isMount(mob)) {
-				com.cmsj.pet.kind.PetMounts.tick(mob);
+			PetKinds.tick(mob);
+			PetKindEvents.tick(mob);
+			if (PetCategory.isPassive(mob)) {
+				PetPassives.tick(mob);
+			} else if (PetCategory.isMount(mob)) {
+				PetMounts.tick(mob);
 			}
 		}
 	}

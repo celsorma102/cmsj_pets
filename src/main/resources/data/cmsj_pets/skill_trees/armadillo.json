@@ -1,0 +1,22 @@
+{
+  "comment": "Armourer.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "armor_smith",
+      "icon": "minecraft:anvil",
+      "stat": "armor_smith"
+    },
+    "support": {
+      "id": "shell_guard",
+      "icon": "minecraft:armadillo_scute",
+      "stat": "shell_guard"
+    },
+    "vitality": {
+      "id": "spiked_shell",
+      "icon": "minecraft:cactus",
+      "stat": "spiked_shell"
+    }
+  }
+}

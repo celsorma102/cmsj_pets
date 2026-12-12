@@ -9,11 +9,15 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.pet.kind.sustenance.ChickenKind;
+import com.cmsj.pet.kind.sustenance.CowKind;
+import com.cmsj.pet.kind.sustenance.PigKind;
+import com.cmsj.pet.kind.sustenance.RabbitKind;
+import com.cmsj.pet.kind.sustenance.SheepKind;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
-import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -38,8 +42,10 @@ import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -98,8 +104,8 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> !Pets.isPet(mob(server, cows[0])), "an adult cow should refuse the collar");
 		check(server -> {
 			Mob baby = mob(server, cows[1]);
-			return Pets.isPet(baby) && PetCategory.of(baby) == PetCategory.SUSTENANCE && PetSkills.tree(baby) == SkillTrees.COW
-					&& SkillTrees.COW.sustenance();
+			return Pets.isPet(baby) && PetCategory.of(baby) == PetCategory.SUSTENANCE && PetSkills.tree(baby).id().equals("cow")
+					&& PetSkills.tree(baby).sustenance();
 		}, "a baby cow should become a sustenance pet with the cow tree");
 
 		// Ten sustenance pets in the world; the 11th captured goes to storage. Combat pets keep their own count.
@@ -248,7 +254,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			player(server).setHealth(10.0F);
 			return near(PetPassives.xpMultiplier(mob(server, ids[1])), 1.3F);
 		}, "inspire should give the wolf 30% more XP");
-		context.waitTicks(PetPassives.OUT_OF_COMBAT_TICKS + 45);
+		context.waitTicks(CowKind.OUT_OF_COMBAT_TICKS + 45);
 		check(server -> player(server).getHealth() > 10.0F, "sanctuary should heal the owner out of combat");
 		check(server -> {
 			Mob cow = mob(server, ids[0]);
@@ -283,7 +289,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			PetDowned.goDown(mob(server, chicken));
 			return null;
 		});
-		context.waitTicks(PetPassives.PHOENIX_DELAY + 10);
+		context.waitTicks(ChickenKind.PHOENIX_DELAY + 10);
 		check(server -> !PetDowned.isDowned(mob(server, chicken)), "phoenix should get the chicken up after 10 s");
 		cleanup(new UUID[]{chicken});
 	}
@@ -304,7 +310,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> {
 			ServerPlayer player = player(server);
 			player.setHealth(player.getMaxHealth());
-			PetPassives.resetMantle(player);
+			SheepKind.resetMantle(player);
 			player.hurtServer(level(server), level(server).damageSources().generic(), 4.0F);
 			boolean absorbed = player.getHealth() == player.getMaxHealth();
 			player.hurtServer(level(server), level(server).damageSources().generic(), 4.0F);
@@ -333,7 +339,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		});
 		check(server -> PetPassives.produce(level(server), mob(server, pig)).size() >= 2, "truffle hunter should dig up an extra item");
 		context.waitTicks(25);
-		check(server -> player(server).getFoodData().getFoodLevel() >= PetPassives.FULL_BELLY_MIN_FOOD, "full belly keeps the owner fed");
+		check(server -> player(server).getFoodData().getFoodLevel() >= PigKind.FULL_BELLY_MIN_FOOD, "full belly keeps the owner fed");
 		check(server -> player(server).startRiding(mob(server, pig), true, false), "the owner should ride the pig");
 		context.waitTicks(25);
 		check(server -> {
@@ -360,8 +366,8 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob rabbit = mob(server, ids[0]);
 			PetPassives.produce(level(server), rabbit);
-			boolean stored = PetPassives.burrow(rabbit).stream().anyMatch(stack -> stack.is(Items.RABBIT_HIDE));
-			boolean opened = PetPassives.openBurrow(player(server), rabbit) && player(server).containerMenu instanceof ChestMenu;
+			boolean stored = RabbitKind.burrow(rabbit).stream().anyMatch(stack -> stack.is(Items.RABBIT_HIDE));
+			boolean opened = RabbitKind.openBurrow(player(server), rabbit) && player(server).containerMenu instanceof ChestMenu;
 			player(server).closeContainer();
 			return stored && opened;
 		}, "burrow: productions go to the rabbit's chest, which the owner can open");
@@ -373,7 +379,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			int lucky = 0;
 			for (int i = 0; i < 400; i++) {
 				husk.teleportTo(wolf.getX(), wolf.getY(), wolf.getZ() + 1.0);
-				if (PetPassives.luckyLoot(level(server).damageSources().mobAttack(wolf), husk)) {
+				if (RabbitKind.luckyLoot(level(server).damageSources().mobAttack(wolf), husk)) {
 					lucky++;
 				}
 			}
@@ -419,7 +425,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			goat.hurtServer(level(server), level(server).damageSources().fall(), 10.0F);
 			boolean noFall = goat.getHealth() == health;
 			husk.teleportTo(goat.getX() + 1.0, goat.getY(), goat.getZ());
-			husk.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			husk.setDeltaMovement(Vec3.ZERO);
 			goat.hurtServer(level(server), level(server).damageSources().mobAttack(husk), 1.0F);
 			return noFall && goat.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1.0
 					&& husk.getDeltaMovement().horizontalDistance() > 0.3;
@@ -493,7 +499,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		player(server).getInventory().clearContent();
 	}
 
-	private static int count(MinecraftServer server, net.minecraft.world.item.Item item) {
+	private static int count(MinecraftServer server, Item item) {
 		return player(server).getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
 	}
 

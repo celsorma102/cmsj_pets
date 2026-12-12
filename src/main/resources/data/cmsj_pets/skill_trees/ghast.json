@@ -1,0 +1,177 @@
+{
+  "comment": "Floating artillery: bigger fireballs, an eye in the sky and fireballs sent back.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "fireball",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:blaze_rod",
+      "stat": "arrow_damage",
+      "per_rank": 0.75
+    },
+    {
+      "id": "critical_hit",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glowstone_dust",
+      "stat": "crit_chance",
+      "per_rank": 0.08
+    },
+    {
+      "id": "searing",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:magma_cream",
+      "stat": "burn",
+      "per_rank": 2
+    },
+    {
+      "id": "executioner",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:diamond_axe",
+      "stat": "execute",
+      "per_rank": 0.15
+    },
+    {
+      "id": "fury",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:blaze_powder",
+      "stat": "fury",
+      "per_rank": 0.1
+    },
+    {
+      "id": "greater_fireball",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:fire_charge",
+      "stat": "greater_fireball",
+      "per_rank": 1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "eagle_eyes",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:spyglass",
+      "stat": "follow_range",
+      "per_rank": 4
+    },
+    {
+      "id": "smoke_screen",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:campfire",
+      "stat": "slow",
+      "per_rank": 1.5
+    },
+    {
+      "id": "ash",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:gunpowder",
+      "stat": "weaken",
+      "per_rank": 2
+    },
+    {
+      "id": "hunter_mark",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:spectral_arrow",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
+      "id": "sky_watch",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:spyglass",
+      "stat": "sky_watch",
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "projectile_ward",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:shield",
+      "stat": "projectile_guard",
+      "per_rank": 0.1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "thorns",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:cactus",
+      "stat": "thorns",
+      "per_rank": 0.15
+    },
+    {
+      "id": "rebound",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:ghast_tear",
+      "stat": "rebound",
+      "per_rank": 1
+    }
+  ]
+}

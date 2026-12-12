@@ -1,0 +1,177 @@
+{
+  "comment": "Explosive: one big blast, crowd control and a tough shell.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "gunpowder",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:gunpowder",
+      "stat": "explosion_damage",
+      "per_rank": 0.1
+    },
+    {
+      "id": "bigger_blast",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:tnt",
+      "stat": "blast_radius",
+      "per_rank": 0.5
+    },
+    {
+      "id": "short_fuse",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:flint_and_steel",
+      "stat": "fuse",
+      "per_rank": 0.15
+    },
+    {
+      "id": "toxic_cloud",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:poisonous_potato",
+      "stat": "poison",
+      "per_rank": 2
+    },
+    {
+      "id": "critical_blast",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:fire_charge",
+      "stat": "crit_chance",
+      "per_rank": 0.1
+    },
+    {
+      "id": "charged",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:trident",
+      "stat": "charged",
+      "per_rank": 1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "quick_recharge",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:clock",
+      "stat": "recharge",
+      "per_rank": 0.12
+    },
+    {
+      "id": "shockwave",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:piston",
+      "stat": "shockwave",
+      "per_rank": 0.6
+    },
+    {
+      "id": "stun",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:slime_ball",
+      "stat": "stun",
+      "per_rank": 1
+    },
+    {
+      "id": "flare",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:glowstone_dust",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
+      "id": "healing_blast",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:honey_bottle",
+      "stat": "healing_blast",
+      "per_rank": 4
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "blast_shell",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:obsidian",
+      "stat": "blast_guard",
+      "per_rank": 0.2
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "thorns",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:cactus",
+      "stat": "thorns",
+      "per_rank": 0.15
+    },
+    {
+      "id": "last_spark",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:firework_star",
+      "stat": "last_spark",
+      "per_rank": 1
+    }
+  ]
+}

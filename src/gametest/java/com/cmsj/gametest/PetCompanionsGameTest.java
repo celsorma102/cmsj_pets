@@ -8,8 +8,10 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetCompanions;
 import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.pet.kind.sustenance.ArmadilloKind;
+import com.cmsj.pet.kind.sustenance.CatKind;
+import com.cmsj.pet.kind.sustenance.MooshroomKind;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.SkillTree;
@@ -55,8 +57,9 @@ import java.util.UUID;
 public class PetCompanionsGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> BATCH = List.of(EntityTypes.SNIFFER, EntityTypes.CAT, EntityTypes.AXOLOTL,
 			EntityTypes.ARMADILLO, EntityTypes.MOOSHROOM, EntityTypes.PARROT);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.SNIFFER, SkillTrees.CAT, SkillTrees.AXOLOTL, SkillTrees.ARMADILLO,
-			SkillTrees.MOOSHROOM, SkillTrees.PARROT);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("sniffer", "cat", "axolotl", "armadillo",
+			"mooshroom", "parrot");
 	private static final List<Item> PRODUCE = List.of(Items.TORCHFLOWER_SEEDS, Items.STRING, Items.CLAY_BALL, Items.ARMADILLO_SCUTE,
 			Items.RED_MUSHROOM, Items.FEATHER);
 
@@ -124,12 +127,13 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 		context.takeScreenshot("companions_pets");
 		for (int i = 0; i < BATCH.size(); i++) {
 			EntityType<? extends Mob> type = BATCH.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			Item item = PRODUCE.get(i);
 			UUID id = pets.get(type);
 			check(server -> {
 				Mob pet = mob(server, id);
-				return pet.isAlive() && PetCategory.of(pet) == PetCategory.SUSTENANCE && PetSkills.tree(pet) == tree && tree.sustenance()
+				return pet.isAlive() && PetCategory.of(pet) == PetCategory.SUSTENANCE && PetSkills.tree(pet).id().equals(treeId) && tree.sustenance()
 						&& tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3;
 			}, type + " should be a sustenance pet with its own tree");
 			check(server -> {
@@ -200,7 +204,7 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			Creeper creeper = (Creeper) mob(server, ids[1]);
 			creeper.setTarget(player(server));
 			creeper.setSwellDir(1);
-			PetCompanions.creeperWard(level(server), mob(server, ids[0]));
+			CatKind.creeperWard(level(server), mob(server, ids[0]));
 			return creeper.getTarget() == null && creeper.getSwellDir() == -1;
 		}, "creeper ward should calm a creeper going for the owner");
 		check(server -> {
@@ -255,7 +259,7 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			PetPassives.produce(level(server), mob(server, ids[0]));
 			int damage = player.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
 			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-			return damage == 100 - Math.round(chest.getMaxDamage() * PetCompanions.ARMOR_SMITH_SHARE);
+			return damage == 100 - Math.round(chest.getMaxDamage() * ArmadilloKind.ARMOR_SMITH_SHARE);
 		}, "armor smith should mend the owner's worn armor");
 		check(server -> {
 			ServerPlayer player = player(server);
@@ -285,11 +289,11 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			return new UUID[]{pet.getUUID(), friend.getUUID(), victim(server, EntityTypes.VINDICATOR, 1.0, 5.0).getUUID()};
 		});
 		check(server -> {
-			ItemStack stew = PetCompanions.suspiciousStew(mob(server, ids[0]));
+			ItemStack stew = MooshroomKind.suspiciousStew(mob(server, ids[0]));
 			var effects = stew.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
 			return stew.is(Items.SUSPICIOUS_STEW) && effects != null && !effects.effects().isEmpty();
 		}, "suspicious stew should carry an effect");
-		context.waitTicks(PetCompanions.MUSHROOM_FEAST_INTERVAL + 10);
+		context.waitTicks(MooshroomKind.MUSHROOM_FEAST_INTERVAL + 10);
 		check(server -> Pets.getHunger(mob(server, ids[1])) > 5.0F, "mushroom feast should feed the pets around");
 		check(server -> {
 			LivingEntity attacker = mob(server, ids[2]);
@@ -428,7 +432,6 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 		pet.setAttached(PetAttachments.PET, data.withSkills(skills));
 		PetSkills.apply(pet, false);
 		PetPassives.resetTimers(pet);
-		PetCompanions.resetCooldowns(pet);
 	}
 
 	private static boolean near(float value, float expected) {

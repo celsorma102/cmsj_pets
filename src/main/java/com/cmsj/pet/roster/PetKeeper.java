@@ -1,12 +1,15 @@
 package com.cmsj.pet.roster;
 
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.Truce;
-import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.bestiary.PetBestiary;
+import com.cmsj.pet.kind.combat.SlimeSplit;
 import com.cmsj.pet.roster.PetActionPayload.Action;
+import com.cmsj.pet.skill.PetSkills;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -40,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -92,14 +96,18 @@ public final class PetKeeper {
 			case TOGGLE_ORDER -> toggleOrder(player, id);
 			case STORE_ALL -> activeIds(player, PetActionPayload.categoryOf(id)).forEach(petId -> store(player, petId));
 			case RECALL_ALL -> activeIds(player, PetActionPayload.categoryOf(id)).forEach(petId -> recall(player, petId));
+			case BESTIARY -> {
+				PetBestiary.send(player);
+				return;
+			}
 		}
 		PetRoster.sync(player, action == Action.OPEN);
 	}
 
 	/** Active pets, of one category or (null) of all. */
-	private static List<UUID> activeIds(ServerPlayer player, com.cmsj.pet.@org.jspecify.annotations.Nullable PetCategory category) {
+	private static List<UUID> activeIds(ServerPlayer player, @Nullable PetCategory category) {
 		return PetRoster.get(player).stream()
-				.filter(r -> !r.stored() && (category == null || com.cmsj.pet.PetCategory.of(r.type()) == category))
+				.filter(r -> !r.stored() && (category == null || PetCategory.of(r.type()) == category))
 				.map(PetRecord::id).toList();
 	}
 
@@ -166,10 +174,10 @@ public final class PetKeeper {
 		if (record.recoverAt() > now) {
 			int seconds = (int) ((record.recoverAt() - now + 19) / 20);
 			player.sendOverlayMessage(Component.translatable("message.cmsj_pets.roster.recovering", record.name(),
-					String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)));
+					String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)));
 			return;
 		}
-		com.cmsj.pet.PetCategory category = com.cmsj.pet.PetCategory.of(record.type());
+		PetCategory category = PetCategory.of(record.type());
 		if (category.maxActive() == 1) {
 			// One mount at a time: the one in the world goes back to storage.
 			for (UUID active : activeIds(player, category)) {
@@ -457,7 +465,7 @@ public final class PetKeeper {
 			player.sendOverlayMessage(Component.translatable("message.cmsj_pets.roster.downed", PetRoster.nameOf(pet)));
 			return true;
 		}
-		if (com.cmsj.pet.kind.SlimeSplit.isSplit(pet)) {
+		if (SlimeSplit.isSplit(pet)) {
 			player.sendOverlayMessage(Component.translatable("message.cmsj_pets.roster.split", PetRoster.nameOf(pet)));
 			return true;
 		}

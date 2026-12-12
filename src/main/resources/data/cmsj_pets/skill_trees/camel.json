@@ -1,0 +1,34 @@
+{
+  "comment": "Desert traveller for two.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "leap",
+      "icon": "minecraft:golden_carrot",
+      "stat": "jump",
+      "per_rank": 0.08
+    },
+    "travel": {
+      "id": "dune_runner",
+      "icon": "minecraft:sand",
+      "stat": "dune_runner"
+    },
+    "cargo": {
+      "id": "oasis",
+      "icon": "minecraft:cactus",
+      "stat": "oasis"
+    },
+    "resistance": {
+      "id": "sandstorm",
+      "icon": "minecraft:suspicious_sand",
+      "stat": "sandstorm"
+    }
+  }
+}

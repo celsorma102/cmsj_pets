@@ -1,14 +1,20 @@
 package com.cmsj.pet.skill;
 
 import com.cmsj.mixin.CreeperAccessor;
+import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetKindEvents;
+import com.cmsj.pet.kind.PetMounts;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -16,13 +22,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.cmsj.pet.PetHelpers.anyPet;
 
 /** What the learned skills do in combat and over time. Stat values come from {@link PetSkills#stat}. */
 public final class PetAbilities {
@@ -34,11 +42,11 @@ public final class PetAbilities {
 	private static final int SENTINEL_INTERVAL = 100;
 	private static final int WAR_CRY_INTERVAL = 200;
 	private static final float MAX_GUARD = 0.8F;
+	/** Thick fur, thick hide…: at most half the damage. */
+	private static final float MAX_DAMAGE_GUARD = 0.5F;
 
 	/** Marked target -> who marked it and how much extra damage the owner's side deals to it. */
 	private static final Map<UUID, Mark> MARKS = new HashMap<>();
-	/** Pet -> game time from which its Undying / Last spark works again. Not saved: a restart refreshes it. */
-	private static final Map<UUID, Long> SAVE_READY = new HashMap<>();
 
 	private record Mark(UUID owner, long until, float bonus) {
 	}
@@ -53,14 +61,11 @@ public final class PetAbilities {
 		ServerLivingEntityEvents.AFTER_DEATH.register(PetAbilities::afterDeath);
 	}
 
-	private static @Nullable Mob pet(@Nullable Entity entity) {
-		return entity instanceof Mob mob && Pets.isPet(mob) ? mob : null;
-	}
 
 	private static boolean isMelee(DamageSource source) {
 		return source.getEntity() != null && source.getDirectEntity() == source.getEntity()
 				&& !source.is(DamageTypeTags.IS_PROJECTILE) && !source.is(DamageTypeTags.IS_EXPLOSION) && !source.is(DamageTypeTags.IS_FIRE)
-				&& !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS);
+				&& !source.is(DamageTypes.THORNS);
 	}
 
 	// ---------------------------------------------------------------- damage
@@ -74,13 +79,13 @@ public final class PetAbilities {
 			return damage;
 		}
 		Entity attackerEntity = source.getEntity();
-		Mob attacker = pet(attackerEntity);
+		Mob attacker = anyPet(attackerEntity);
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE);
 			boolean explosion = source.is(DamageTypeTags.IS_EXPLOSION);
-			if (projectile || explosion || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.EvokerFangs) {
+			if (projectile || explosion || source.getDirectEntity() instanceof EvokerFangs) {
 				// Melee is halved through the attack damage attribute; arrows, blasts and evoker fangs are halved here.
-				damage *= (float) PetSkills.baseShare();
+				damage *= (float) PetSkills.share(attacker);
 			}
 			if (projectile) {
 				damage += PetSkills.stat(attacker, PetStat.ARROW_DAMAGE);
@@ -91,6 +96,9 @@ public final class PetAbilities {
 			if (attacker.getRandom().nextFloat() < PetSkills.stat(attacker, PetStat.CRIT_CHANCE)) {
 				damage *= CRIT_MULTIPLIER;
 				level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 12, 0.3, 0.4, 0.3, 0.2);
+			}
+			if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
+				damage *= 1.0F + PetSkills.stat(attacker, PetStat.MAGIC_DAMAGE);
 			}
 			if (attacker.getHealth() < attacker.getMaxHealth() * 0.5F) {
 				damage *= 1.0F + PetSkills.stat(attacker, PetStat.FURY);
@@ -109,7 +117,7 @@ public final class PetAbilities {
 			}
 		}
 
-		Mob defender = pet(victim);
+		Mob defender = anyPet(victim);
 		if (defender != null) {
 			float guard = 0.0F;
 			if (source.is(DamageTypeTags.IS_PROJECTILE)) {
@@ -122,17 +130,15 @@ public final class PetAbilities {
 				guard += PetSkills.stat(defender, PetStat.BLAST_GUARD);
 			}
 			damage *= 1.0F - Math.min(MAX_GUARD, guard);
+			damage *= 1.0F - Math.min(MAX_DAMAGE_GUARD, PetSkills.stat(defender, PetStat.DAMAGE_GUARD));
 		}
-		damage = PetUniques.modifyDamage(victim, level, source, damage);
-		damage = com.cmsj.pet.kind.PetFighters.modifyDamage(victim, level, source, damage);
-		damage = com.cmsj.pet.kind.PetCompanions.modifyDamage(victim, level, source, damage);
-		damage = com.cmsj.pet.kind.PetMounts.modifyDamage(victim, level, source, damage);
-		return com.cmsj.pet.kind.PetPassives.modifyDamage(victim, level, source, damage);
+		damage = PetMounts.modifyDamage(victim, level, source, damage);
+		return PetKindEvents.modifyDamage(victim, level, source, damage);
 	}
 
 	/** Dodge: a pet may avoid an attack completely. */
 	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
-		Mob defender = pet(victim);
+		Mob defender = anyPet(victim);
 		Entity attacker = source.getEntity();
 		if (defender == null || attacker == null || Pets.sameTeam(defender, attacker)) {
 			return true;
@@ -152,17 +158,29 @@ public final class PetAbilities {
 		if (!(victim.level() instanceof ServerLevel level) || damageTaken <= 0.0F) {
 			return;
 		}
-		Mob attacker = pet(source.getEntity());
+		Mob attacker = anyPet(source.getEntity());
 		if (attacker != null && !Pets.sameTeam(attacker, victim) && victim.isAlive()) {
 			onHit(level, attacker, victim, source, damageTaken);
 		}
 
-		Mob defender = pet(victim);
+		Mob defender = anyPet(victim);
 		if (defender != null && isMelee(source) && source.getEntity() instanceof LivingEntity hitter && !Pets.sameTeam(defender, hitter)) {
 			float thorns = PetSkills.stat(defender, PetStat.THORNS);
 			if (thorns > 0.0F) {
 				hitter.hurtServer(level, level.damageSources().thorns(defender), damageTaken * thorns);
 			}
+		}
+	}
+
+	/** Shieldbearer: part of the damage a pet blocks with its shield goes back to whoever dealt it. */
+	public static void shieldCounter(LivingEntity defender, ServerLevel level, DamageSource source, float blocked) {
+		Mob pet = anyPet(defender);
+		if (pet == null || blocked <= 0.0F || !(source.getEntity() instanceof LivingEntity attacker) || Pets.sameTeam(pet, attacker)) {
+			return;
+		}
+		float counter = PetSkills.stat(pet, PetStat.SHIELD_COUNTER);
+		if (counter > 0.0F) {
+			attacker.hurtServer(level, level.damageSources().thorns(pet), blocked * counter);
 		}
 	}
 
@@ -194,7 +212,7 @@ public final class PetAbilities {
 		}
 	}
 
-	private static void effect(LivingEntity victim, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,
+	private static void effect(LivingEntity victim, Holder<MobEffect> effect,
 							   float seconds, int amplifier, Entity source) {
 		if (seconds > 0.0F) {
 			victim.addEffect(new MobEffectInstance(effect, Math.round(seconds * 20.0F), amplifier), source);
@@ -205,22 +223,22 @@ public final class PetAbilities {
 
 	/** Undying and Last spark keep the pet alive once every 5 minutes. */
 	private static boolean allowDeath(LivingEntity entity, DamageSource source, float amount) {
-		Mob pet = pet(entity);
-		if (pet == null || !(pet.level() instanceof ServerLevel level) || com.cmsj.pet.PetDowned.isDowned(pet)) {
+		Mob pet = anyPet(entity);
+		if (pet == null || !(pet.level() instanceof ServerLevel level) || PetDowned.isDowned(pet)) {
 			return true;
 		}
 		long now = level.getGameTime();
-		if (now < SAVE_READY.getOrDefault(pet.getUUID(), 0L)) {
+		if (!PetCooldowns.ready(pet, PetCooldowns.SAVE)) {
 			return true;
 		}
 		if (pet instanceof Creeper creeper && PetSkills.stat(pet, PetStat.LAST_SPARK) > 0.0F) {
-			SAVE_READY.put(pet.getUUID(), now + SAVE_COOLDOWN);
+			PetCooldowns.start(pet, PetCooldowns.SAVE, SAVE_COOLDOWN);
 			pet.setHealth(1.0F);
 			((CreeperAccessor) creeper).cmsj$explode();
 			return false;
 		}
 		if (PetSkills.stat(pet, PetStat.UNDYING) > 0.0F) {
-			SAVE_READY.put(pet.getUUID(), now + SAVE_COOLDOWN);
+			PetCooldowns.start(pet, PetCooldowns.SAVE, SAVE_COOLDOWN);
 			pet.setHealth(Math.max(1.0F, pet.getMaxHealth() * 0.2F));
 			pet.removeAllEffects();
 			pet.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 1));
@@ -234,7 +252,7 @@ public final class PetAbilities {
 	/** Scavenger: enemies killed by the pet may drop arrows. */
 	private static void afterDeath(LivingEntity victim, DamageSource source) {
 		MARKS.remove(victim.getUUID());
-		Mob pet = pet(source.getEntity());
+		Mob pet = anyPet(source.getEntity());
 		if (pet != null && victim.level() instanceof ServerLevel level && !Pets.sameTeam(pet, victim)
 				&& pet.getRandom().nextFloat() < PetSkills.stat(pet, PetStat.SCAVENGER)) {
 			victim.spawnAtLocation(level, new ItemStack(Items.ARROW, 1 + pet.getRandom().nextInt(2)));

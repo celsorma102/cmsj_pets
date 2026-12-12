@@ -1,0 +1,186 @@
+{
+  "comment": "Dark caster: fangs from the ground, a legion of vexes and a pact against death.",
+  "category": "combat",
+  "nodes": [
+    {
+      "id": "dark_magic",
+      "branch": "damage",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:enchanted_book",
+      "stat": "magic_damage",
+      "per_rank": 0.1
+    },
+    {
+      "id": "critical_hit",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:flint",
+      "stat": "crit_chance",
+      "per_rank": 0.08
+    },
+    {
+      "id": "executioner",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:diamond_axe",
+      "stat": "execute",
+      "per_rank": 0.15
+    },
+    {
+      "id": "vex_power",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:iron_sword",
+      "stat": "vex_power",
+      "per_rank": 0.2
+    },
+    {
+      "id": "hunter_mark",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:spectral_arrow",
+      "stat": "mark",
+      "per_rank": 0.08
+    },
+    {
+      "id": "toxic_brew",
+      "branch": "damage",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:spider_eye",
+      "stat": "poison",
+      "per_rank": 2
+    },
+    {
+      "id": "fang_storm",
+      "branch": "damage",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:pointed_dripstone",
+      "stat": "fang_storm",
+      "per_rank": 1
+    },
+    {
+      "id": "agility",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.06
+    },
+    {
+      "id": "eagle_eyes",
+      "branch": "utility",
+      "tier": 0,
+      "max_rank": 3,
+      "icon": "minecraft:spyglass",
+      "stat": "follow_range",
+      "per_rank": 4
+    },
+    {
+      "id": "binding_spell",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:cobweb",
+      "stat": "slow",
+      "per_rank": 1.5
+    },
+    {
+      "id": "hex",
+      "branch": "utility",
+      "tier": 1,
+      "max_rank": 2,
+      "icon": "minecraft:fermented_spider_eye",
+      "stat": "weaken",
+      "per_rank": 2
+    },
+    {
+      "id": "vertigo",
+      "branch": "utility",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:pufferfish",
+      "stat": "stun",
+      "per_rank": 1
+    },
+    {
+      "id": "legion",
+      "branch": "utility",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:iron_sword",
+      "stat": "legion",
+      "per_rank": 1
+    },
+    {
+      "id": "vigor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 5,
+      "icon": "minecraft:golden_apple",
+      "stat": "max_health",
+      "per_rank": 2
+    },
+    {
+      "id": "armor",
+      "branch": "resistance",
+      "tier": 0,
+      "max_rank": 4,
+      "icon": "minecraft:iron_chestplate",
+      "stat": "armor",
+      "per_rank": 1
+    },
+    {
+      "id": "regeneration",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:glistering_melon_slice",
+      "stat": "regen",
+      "per_rank": 1
+    },
+    {
+      "id": "projectile_ward",
+      "branch": "resistance",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:shield",
+      "stat": "projectile_guard",
+      "per_rank": 0.1
+    },
+    {
+      "id": "dodge",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 3,
+      "icon": "minecraft:feather",
+      "stat": "dodge",
+      "per_rank": 0.06
+    },
+    {
+      "id": "thorns",
+      "branch": "resistance",
+      "tier": 2,
+      "max_rank": 2,
+      "icon": "minecraft:cactus",
+      "stat": "thorns",
+      "per_rank": 0.15
+    },
+    {
+      "id": "undying_pact",
+      "branch": "resistance",
+      "tier": 3,
+      "max_rank": 1,
+      "icon": "minecraft:totem_of_undying",
+      "stat": "undying_pact",
+      "per_rank": 1
+    }
+  ]
+}

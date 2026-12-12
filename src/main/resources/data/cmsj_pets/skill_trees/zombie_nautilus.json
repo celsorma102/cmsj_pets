@@ -1,0 +1,34 @@
+{
+  "comment": "Undead sea steed: faster at night, carries a drowned and heals on kills.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "fin",
+      "icon": "minecraft:prismarine_shard",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "current",
+      "icon": "minecraft:kelp",
+      "stat": "speed",
+      "per_rank": 0.04
+    },
+    "travel": {
+      "id": "dead_current",
+      "icon": "minecraft:sculk",
+      "stat": "dead_current"
+    },
+    "cargo": {
+      "id": "drowned_rider",
+      "icon": "minecraft:trident",
+      "stat": "drowned_rider"
+    },
+    "resistance": {
+      "id": "undead_body",
+      "icon": "minecraft:rotten_flesh",
+      "stat": "undead_body"
+    }
+  }
+}

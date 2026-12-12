@@ -20,6 +20,7 @@ public final class PetSkillNetworking {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(PetSkillPayload.TYPE, PetSkillPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PetStatsPayload.TYPE, PetStatsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PetSkillPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 	}
 
@@ -40,6 +41,7 @@ public final class PetSkillNetworking {
 				player.level().playSound(null, pet.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.7F, 1.0F);
 				player.sendOverlayMessage(Component.translatable("message.cmsj_pets.skills.reset", pet.getDisplayName()));
 			}
+			case OPEN_STATS -> ServerPlayNetworking.send(player, new PetStatsPayload(pet.getId(), PetStatsReport.build(pet)));
 			case OPEN_STATUS -> {
 				if (player.isWithinEntityInteractionRange(pet, 4.0)) {
 					PetMenus.open(player, pet);

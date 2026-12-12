@@ -106,12 +106,12 @@ public class PetDownedGameTest implements FabricClientGameTest {
 			});
 			check(singleplayer, server -> PetRoster.findLoaded(server, zombie) != null, "a recovered pet can be summoned");
 
-			// 6. Unyielding (undying skill) keeps it standing instead of going down.
+			// 6. Undead (the undying skill) keeps it standing instead of going down.
 			singleplayer.getServer().runOnServer(server -> {
 				Mob pet = pet(server, zombie);
 				PetLevels.setLevel(pet, 30);
 				for (String node : new String[]{"vigor", "vigor", "vigor", "vigor", "vigor", "armor", "armor", "armor", "armor",
-						"regeneration", "unyielding"}) {
+						"regeneration", "undead"}) {
 					if (PetSkills.learn(pet, node) != PetSkills.LearnResult.LEARNED) {
 						throw new AssertionError("could not learn " + node);
 					}
@@ -119,11 +119,11 @@ public class PetDownedGameTest implements FabricClientGameTest {
 			});
 			lethalHit(context, singleplayer, zombie);
 			check(singleplayer, server -> !PetDowned.isDowned(pet(server, zombie)) && pet(server, zombie).getHealth() > 1.0F,
-					"unyielding should keep the pet standing");
+					"undead (undying) should keep the pet standing");
 
 			// 7. Without the skill (on cooldown now) it goes down again, and /kill still kills for good.
 			lethalHit(context, singleplayer, zombie);
-			check(singleplayer, server -> PetDowned.isDowned(pet(server, zombie)), "with unyielding on cooldown the pet goes down");
+			check(singleplayer, server -> PetDowned.isDowned(pet(server, zombie)), "with undead on cooldown the pet goes down");
 			singleplayer.getServer().runOnServer(server -> pet(server, zombie).kill((ServerLevel) pet(server, zombie).level()));
 			context.waitTicks(5);
 			check(singleplayer, server -> PetRoster.findLoaded(server, zombie) == null && PetRoster.find(player(server), zombie).isEmpty(),
@@ -165,7 +165,7 @@ public class PetDownedGameTest implements FabricClientGameTest {
 	private static UUID spawnPet(TestSingleplayerContext singleplayer, double xOffset) {
 		return singleplayer.getServer().computeOnServer(server -> {
 			ServerPlayer player = player(server);
-			Mob mob = EntityTypes.HUSK.create(player.level(), EntitySpawnReason.COMMAND);
+			Mob mob = EntityTypes.SKELETON.create(player.level(), EntitySpawnReason.COMMAND);
 			mob.snapTo(player.getX() + xOffset, player.getY(), player.getZ() + 2.0, 90.0F, 0.0F);
 			player.level().addFreshEntity(mob);
 			Pets.makePet(mob, player);

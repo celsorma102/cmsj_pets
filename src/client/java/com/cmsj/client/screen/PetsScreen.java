@@ -12,12 +12,12 @@ import com.cmsj.pet.roster.RosterEntry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -27,13 +27,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * "My pets": every pet of the player, active or stored, with what can be done to each.
@@ -88,8 +91,6 @@ public class PetsScreen extends Screen {
 	private @Nullable UUID selectedId;
 	private int ticks;
 	private int confirmRelease;
-	private float xMouse;
-	private float yMouse;
 	private final Map<UUID, LivingEntity> previews = new HashMap<>();
 
 	private @Nullable PetTextButton primaryButton;
@@ -136,9 +137,12 @@ public class PetsScreen extends Screen {
 				() -> tr("release.tooltip"), this::pressRelease);
 		recallAllButton = button(COL_1, 205, () -> tr("recall_all"), () -> tr("recall_all.tooltip"), () -> sendAll(Action.RECALL_ALL));
 		storeAllButton = button(COL_2, 205, () -> tr("store_all"), () -> tr("store_all.tooltip"), () -> sendAll(Action.STORE_ALL));
-		tab(PetCategory.COMBAT, 8, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-		tab(PetCategory.SUSTENANCE, 38, new ItemStack(net.minecraft.world.item.Items.WHEAT));
-		tab(PetCategory.MOUNT, 68, new ItemStack(net.minecraft.world.item.Items.SADDLE));
+		tab(PetCategory.COMBAT, 8, new ItemStack(Items.IRON_SWORD));
+		tab(PetCategory.SUSTENANCE, 38, new ItemStack(Items.WHEAT));
+		tab(PetCategory.MOUNT, 68, new ItemStack(Items.SADDLE));
+		addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 98, new ItemStack(Items.BOOK),
+				Component.translatable("screen.cmsj_pets.bestiary.tab"), false,
+				() -> ClientPlayNetworking.send(PetActionPayload.of(Action.BESTIARY))));
 
 		onRosterChanged();
 	}
@@ -168,12 +172,17 @@ public class PetsScreen extends Screen {
 		return ClientRoster.maxActive(category) == 1 && activeCount() >= 1;
 	}
 
+	/** The tab the next pets screen opens on. */
+	public static void openOn(PetCategory tab) {
+		category = tab;
+	}
+
 	public static PetCategory shownTab() {
 		return category;
 	}
 
-	private PetTextButton button(int x, int y, java.util.function.Supplier<Component> label,
-								 java.util.function.Supplier<@Nullable Component> tooltip, Runnable onPress) {
+	private PetTextButton button(int x, int y, Supplier<Component> label,
+								 Supplier<@Nullable Component> tooltip, Runnable onPress) {
 		return addRenderableWidget(new PetTextButton(leftPos + x, topPos + y, BUTTON_W, label, tooltip, onPress));
 	}
 
@@ -366,23 +375,23 @@ public class PetsScreen extends Screen {
 	// ---------------------------------------------------------------- drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, WIDTH, HEIGHT, 512, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, WIDTH, HEIGHT, 512, 256);
 
 		RosterEntry entry = selected();
 		LivingEntity preview = entry == null ? null : preview(entry);
 		if (preview != null) {
 			int size = (int) Math.min(26.0F, 44.0F / Math.max(preview.getBbHeight(), preview.getBbWidth()));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 139, topPos + 28, leftPos + 184, topPos + 97,
-					size, 0.0625F, xMouse, yMouse, preview);
+			EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, leftPos + 139, topPos + 28, leftPos + 184, topPos + 97,
+					size, 0.0625F, preview);
 		}
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		xMouse = mouseX;
-		yMouse = mouseY;
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 
 		graphics.text(font, tr("tab." + category.getSerializedName()), leftPos + 12, topPos + 9, LIGHT, false);
 		int active = activeCount();
@@ -392,7 +401,7 @@ public class PetsScreen extends Screen {
 
 		extractList(graphics, mouseX, mouseY);
 		extractDetails(graphics, mouseX, mouseY);
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 
 	private void extractList(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -415,16 +424,16 @@ public class PetsScreen extends Screen {
 			int y = y0 + row * ROW_H;
 			boolean isSelected = entry.id().equals(selectedId);
 			if (isSelected) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ROW_SELECTED, x0, y, ROW_W, ROW_H - 1);
+				graphics.blitSprite(GuiPipeline.TEXTURED, ROW_SELECTED, x0, y, ROW_W, ROW_H - 1);
 			} else if (index == hovered) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ROW_HOVER, x0, y, ROW_W, ROW_H - 1);
+				graphics.blitSprite(GuiPipeline.TEXTURED, ROW_HOVER, x0, y, ROW_W, ROW_H - 1);
 			}
 
 			graphics.item(iconOf(entry), x0 + 3, y + 4);
 			int textX = x0 + 22;
 			int right = x0 + ROW_W - 3;
 			if (entry.favorite()) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, STAR, right - 9, y + 3, 9, 9);
+				graphics.blitSprite(GuiPipeline.TEXTURED, STAR, right - 9, y + 3, 9, 9);
 				right -= 11;
 			}
 			String level = tr("level_short", entry.level()).getString();
@@ -498,11 +507,11 @@ public class PetsScreen extends Screen {
 	private void extractBar(GuiGraphicsExtractor graphics, Identifier icon, Identifier fill, int y, float fraction, String text) {
 		int x = leftPos + BAR_X;
 		int top = topPos + y;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, leftPos + 139, top + 1, 9, 9);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_FRAME, x, top, BAR_W + 2, 11);
+		graphics.blitSprite(GuiPipeline.TEXTURED, icon, leftPos + 139, top + 1, 9, 9);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_FRAME, x, top, BAR_W + 2, 11);
 		int filled = Math.round(BAR_W * Math.clamp(fraction, 0.0F, 1.0F));
 		if (filled > 0) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, 156, 9, 0, 0, x + 1, top + 1, Math.min(filled, 156), 9);
+			graphics.blitSprite(GuiPipeline.TEXTURED, fill, 156, 9, 0, 0, x + 1, top + 1, Math.min(filled, 156), 9);
 		}
 		graphics.text(font, text, x + 1 + (BAR_W - font.width(text)) / 2, top + 2, 0xFFFFFFFF, true);
 	}
@@ -546,7 +555,7 @@ public class PetsScreen extends Screen {
 
 	private static String clock(int ticks) {
 		int seconds = seconds(ticks);
-		return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+		return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
 	}
 
 	private List<Component> placeLines(RosterEntry entry) {

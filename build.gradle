@@ -14,6 +14,14 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
+	runs {
+		client {
+			// A fixed name (and so a fixed offline UUID): with a new random name on every run, a single-player world
+			// hands the last owner's data (pet roster included) to the new name, whose pets then look like someone else's.
+			programArgs "--username", "Dev"
+		}
+	}
+
 	mods {
 		"cmsj_pets" {
 			sourceSet sourceSets.main

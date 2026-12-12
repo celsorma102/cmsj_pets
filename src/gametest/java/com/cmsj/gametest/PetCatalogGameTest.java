@@ -5,10 +5,14 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.kind.combat.SpiderKind;
+import com.cmsj.pet.kind.combat.WitchKind;
+import com.cmsj.pet.kind.mount.HorseKind;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
-import com.cmsj.pet.skill.PetUniques;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -16,9 +20,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -51,9 +58,10 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 	private static final List<EntityType<? extends Mob>> CATALOGUE = List.of(EntityTypes.SKELETON, EntityTypes.CREEPER, EntityTypes.WOLF,
 			EntityTypes.ZOMBIE, EntityTypes.SPIDER, EntityTypes.BLAZE, EntityTypes.BREEZE, EntityTypes.WITCH, EntityTypes.BEE, EntityTypes.FOX,
 			EntityTypes.ALLAY, EntityTypes.HORSE);
-	private static final List<SkillTree> TREES = List.of(SkillTrees.SKELETON, SkillTrees.CREEPER, SkillTrees.WOLF, SkillTrees.ZOMBIE,
-			SkillTrees.SPIDER, SkillTrees.BLAZE, SkillTrees.BREEZE, SkillTrees.WITCH, SkillTrees.BEE, SkillTrees.FOX, SkillTrees.ALLAY,
-			SkillTrees.HORSE);
+	/** Ids of the trees under test: the trees load with the data packs, after this class. */
+	private static final List<String> TREES = List.of("skeleton", "creeper", "wolf", "zombie",
+			"spider", "blaze", "breeze", "witch", "bee", "fox", "allay",
+			"horse");
 
 	private TestSingleplayerContext sp;
 	private ClientGameTestContext context;
@@ -92,14 +100,14 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		for (int i = 0; i < CATALOGUE.size(); i++) {
 			EntityType<? extends Mob> type = CATALOGUE.get(i);
 			int index = i;
-			check(server -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE), type + " should be capturable");
+			check(server -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(Pets.CAPTURABLE), type + " should be capturable");
 			pets.put(type, server(server -> pet(server, type, -5.5 + index, 5.0).getUUID()));
 		}
 		// Different levels, so the name tags show every milestone colour.
 		int[] levels = {1, 5, 10, 12, 20, 25, 30, 3, 8, 15, 29, 30};
 		server(server -> {
 			for (int i = 0; i < CATALOGUE.size(); i++) {
-				com.cmsj.pet.level.PetLevels.setLevel((Mob) server.overworld().getEntity(pets.get(CATALOGUE.get(i))), levels[i]);
+				PetLevels.setLevel((Mob) server.overworld().getEntity(pets.get(CATALOGUE.get(i))), levels[i]);
 			}
 			return null;
 		});
@@ -108,7 +116,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		UUID wolfId = pets.get(EntityTypes.WOLF);
 		String tag = context.computeOnClient(minecraft -> {
 			Entity wolf = minecraft.level.getEntity(wolfId);
-			net.minecraft.network.chat.Component nameTag = minecraft.getEntityRenderDispatcher().getRenderer(wolf).createRenderState(wolf, 0.0F).nameTag;
+			Component nameTag = minecraft.getEntityRenderDispatcher().getRenderer(wolf).createRenderState(wolf, 0.0F).nameTag;
 			return nameTag == null ? "" : nameTag.getString();
 		});
 		if (!tag.endsWith(" 10")) {
@@ -116,18 +124,20 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		}
 		for (int i = 0; i < CATALOGUE.size(); i++) {
 			EntityType<? extends Mob> type = CATALOGUE.get(i);
-			SkillTree tree = TREES.get(i);
+			String treeId = TREES.get(i);
+			SkillTree tree = SkillTrees.get(treeId);
 			UUID id = pets.get(type);
 			check(server -> {
 				Mob pet = (Mob) server.overworld().getEntity(id);
-				return pet != null && pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet) == tree && pet.getTarget() != player(server);
+				return pet != null && pet.isAlive() && Pets.isPet(pet) && PetSkills.tree(pet).id().equals(treeId) && pet.getTarget() != player(server);
 			}, type + " should be a living pet with its own tree that leaves the owner alone");
 		}
 		check(server -> ((AbstractHorse) server.overworld().getEntity(pets.get(EntityTypes.HORSE))).isTamed(), "a pet horse should be tamed");
 		check(server -> ((Mob) server.overworld().getEntity(pets.get(EntityTypes.ZOMBIE))).getAttributeValue(Attributes.SPAWN_REINFORCEMENTS_CHANCE) == 0.0,
 				"a pet zombie should not call reinforcements");
 		// Every tree has exactly one unique node per branch at tier 3.
-		for (SkillTree tree : TREES) {
+		for (String treeId : TREES) {
+			SkillTree tree = SkillTrees.get(treeId);
 			check(server -> tree.nodes().stream().filter(node -> node.tier() == 3).count() == 3, tree.id() + " should have 3 unique nodes");
 		}
 		server(server -> {
@@ -256,7 +266,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		check(server -> level(server).getBlockState(web).is(Blocks.COBWEB), "web should trap the victim in a cobweb");
 		context.waitTicks(10);
 		context.takeScreenshot("catalog_spider_web");
-		context.waitTicks(PetUniques.WEB_TICKS);
+		context.waitTicks(SpiderKind.WEB_TICKS);
 		check(server -> !level(server).getBlockState(web).is(Blocks.COBWEB), "the cobweb should go away after 4 s");
 
 		check(server -> {
@@ -336,7 +346,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			LivingEntity attacker = (LivingEntity) server.overworld().getEntity(ids[1]);
 			attacker.setDeltaMovement(Vec3.ZERO);
 			breeze.hurtServer(level(server), level(server).damageSources().mobAttack(attacker), 1.0F);
-			return attacker.getDeltaMovement().horizontalDistance() > 0.5 && !PetUniques.ready(breeze, PetStat.GUST_GUARD);
+			return attacker.getDeltaMovement().horizontalDistance() > 0.5 && !PetCooldowns.ready(breeze, PetStat.GUST_GUARD);
 		}, "gust guard should blow melee attackers away");
 		cleanup(ids);
 	}
@@ -361,7 +371,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 		}, "potency should raise magic damage and corrosion should add Wither II");
 		float before = server(server -> mob(server, ids[2]).getHealth());
 		context.waitTicks(25);
-		check(server -> mob(server, ids[2]).getHealth() >= before + PetUniques.HEALER_AMOUNT - 0.01F, "healer should heal the hurt pet");
+		check(server -> mob(server, ids[2]).getHealth() >= before + WitchKind.HEALER_AMOUNT - 0.01F, "healer should heal the hurt pet");
 		check(server -> {
 			Mob witch = mob(server, ids[0]);
 			witch.setHealth(witch.getMaxHealth() * 0.4F);
@@ -427,7 +437,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			sheep.hurtServer(level(server), level(server).damageSources().mobAttack(pet), 1000.0F);
 			int wool = 0;
 			for (ItemEntity item : level(server).getEntitiesOfClass(ItemEntity.class, sheep.getBoundingBox().inflate(2.0))) {
-				if (item.getItem().is(net.minecraft.tags.ItemTags.WOOL)) {
+				if (item.getItem().is(ItemTags.WOOL)) {
 					wool += item.getItem().getCount();
 					item.discard();
 				} else {
@@ -437,7 +447,7 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			return wool == 2;
 		}, "plunder should double the loot of what the fox kills");
 		context.waitTicks(40);
-		check(server -> !PetUniques.ready(mob(server, fox), PetStat.LUCKY_FIND) && (player(server).getInventory().getNonEquipmentItems().stream()
+		check(server -> !PetCooldowns.ready(mob(server, fox), PetStat.LUCKY_FIND) && (player(server).getInventory().getNonEquipmentItems().stream()
 				.anyMatch(stack -> !stack.isEmpty()) || !mob(server, fox).getMainHandItem().isEmpty()), "lucky find should dig up a treasure that the fox brings to the owner");
 		check(server -> {
 			Mob pet = mob(server, fox);
@@ -527,8 +537,8 @@ public class PetCatalogGameTest implements FabricClientGameTest {
 			victim.teleportTo(horse.getX(), horse.getY(), horse.getZ());
 			float before = victim.getHealth();
 			horse.setDeltaMovement(0.5, 0.0, 0.0);
-			PetUniques.tryTrample(horse);
-			return near(victim.getHealth(), before - PetUniques.TRAMPLE_DAMAGE);
+			HorseKind.tryTrample(horse);
+			return near(victim.getHealth(), before - HorseKind.TRAMPLE_DAMAGE);
 		}, "trample should hurt enemies run into at a gallop");
 		server(server -> {
 			player(server).stopRiding();

@@ -35,6 +35,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
@@ -109,9 +110,9 @@ public class PetCollarConfigGameTest implements FabricClientGameTest {
 				Files.deleteIfExists(PetConfig.path());
 				PetConfig.load();
 				var json = JsonParser.parseString(Files.readString(PetConfig.path())).getAsJsonObject();
-				return json.has("limits") && json.has("pvp") && json.has("disabled_mobs") && json.size() == 12
+				return json.has("limits") && json.has("pvp") && json.has("disabled_mobs") && json.has("min_health") && json.has("level_growth") && json.size() == 14
 						&& PetConfig.Values.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(PetConfig.Values.DEFAULT);
-			} catch (java.io.IOException e) {
+			} catch (IOException e) {
 				throw new AssertionError(e);
 			}
 		}, "the config file is written with every default spelled out");
@@ -125,7 +126,7 @@ public class PetCollarConfigGameTest implements FabricClientGameTest {
 				boolean kept = PetConfig.load() != null && PetCategory.COMBAT.maxActive() == 2;
 				Files.writeString(PetConfig.path(), before);
 				return loaded && kept;
-			} catch (java.io.IOException e) {
+			} catch (IOException e) {
 				throw new AssertionError(e);
 			}
 		}, "the file is read, and a broken file keeps the settings in use");

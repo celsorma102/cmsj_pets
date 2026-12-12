@@ -1,6 +1,19 @@
 {
   "values": [
     "minecraft:skeleton",
-    "minecraft:zombie"
+    "minecraft:zombie",
+    "minecraft:wither_skeleton",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager",
+    "minecraft:stray",
+    "minecraft:bogged",
+    "minecraft:parched",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:vex"
   ]
 }

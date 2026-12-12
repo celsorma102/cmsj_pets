@@ -1,8 +1,11 @@
 package com.cmsj.pet.goal;
 
 import com.cmsj.mixin.MobAccessor;
+import com.cmsj.pet.PetCategory;
+import com.cmsj.pet.kind.PetKinds;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
@@ -28,18 +31,23 @@ public final class PetGoals {
 		goals.addGoal(0, new PetStayGoal(mob));
 		goals.addGoal(3, new PetFollowOwnerGoal(mob, 1.2, 10.0F, 3.0F));
 
-		if (!com.cmsj.pet.PetCategory.fights(mob)) {
+		if (!PetCategory.fights(mob)) {
 			// Sustenance pets and mounts never pick fights: no target goals. Their vanilla panic makes them run when hit.
-			goals.removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.BreedGoal);
-			com.cmsj.pet.kind.PetKinds.prepare(mob);
+			goals.removeAllGoals(goal -> goal instanceof BreedGoal);
+			// Sustenance pets run from whatever is hunting them; mounts stay under their rider's control.
+			if (PetCategory.isPassive(mob) && mob instanceof PathfinderMob pathfinder) {
+				goals.addGoal(-1, new PetFleeGoal(pathfinder));
+			}
+			PetKinds.prepare(mob);
 			return;
 		}
+		goals.addGoal(1, new PetShieldGoal(mob));
 		targets.addGoal(1, new PetOwnerHurtByTargetGoal(mob));
 		targets.addGoal(2, new PetOwnerHurtTargetGoal(mob));
 		if (mob instanceof PathfinderMob pathfinder) {
 			targets.addGoal(3, new PetHurtByTargetGoal(pathfinder));
 		}
 		targets.addGoal(4, new PetAggressiveTargetGoal(mob));
-		com.cmsj.pet.kind.PetKinds.prepare(mob);
+		PetKinds.prepare(mob);
 	}
 }

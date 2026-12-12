@@ -24,6 +24,8 @@ public record PetSkillPayload(int entityId, Action action, String node) implemen
 		LEARN,
 		RESET,
 		/** Back to the pet's status screen (equipment and orders). */
-		OPEN_STATUS
+		OPEN_STATUS,
+		/** Send the attributes tab (the client opens or refreshes it). */
+		OPEN_STATS
 	}
 }

@@ -1,0 +1,34 @@
+{
+  "comment": "Sea steed: longer, quicker dashes, shares its breath and wears a hard shell.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "fin",
+      "icon": "minecraft:prismarine_shard",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "current",
+      "icon": "minecraft:kelp",
+      "stat": "speed",
+      "per_rank": 0.04
+    },
+    "travel": {
+      "id": "deep_dash",
+      "icon": "minecraft:heart_of_the_sea",
+      "stat": "deep_dash"
+    },
+    "cargo": {
+      "id": "bubbles",
+      "icon": "minecraft:pufferfish",
+      "stat": "bubbles"
+    },
+    "resistance": {
+      "id": "shell",
+      "icon": "minecraft:nautilus_shell",
+      "stat": "shell"
+    }
+  }
+}

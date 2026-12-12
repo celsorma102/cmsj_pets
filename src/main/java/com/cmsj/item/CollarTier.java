@@ -2,6 +2,7 @@ package com.cmsj.item;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
 
 /** How strong a collar is: each one captures the mobs its own tier and every lower tier asks for. */
 public enum CollarTier implements StringRepresentable {
@@ -23,7 +24,7 @@ public enum CollarTier implements StringRepresentable {
 	}
 
 	/** The item of this tier. */
-	public net.minecraft.world.item.Item item() {
+	public Item item() {
 		return switch (this) {
 			case LEATHER -> ModItems.COLLAR;
 			case IRON -> ModItems.IRON_COLLAR;

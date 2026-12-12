@@ -3,6 +3,9 @@ package com.cmsj.menu;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.PetStance;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetMounts;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -82,21 +85,21 @@ public class PetMenu extends AbstractContainerMenu {
 			return inactiveSlot(x, y);
 		}
 		Container container = pet.createEquipmentSlotContainer(slot);
-		return new Slot(container, 0, x, y) {
+		return new Slot(container, 0, x, y, Slot.Section.EQUIPMENT) {
 			@Override
 			public boolean isActive() {
 				return hasEquipment;
 			}
 
 			@Override
-			public net.minecraft.resources.@Nullable Identifier getNoItemIcon() {
+			public @Nullable Identifier getNoItemIcon() {
 				return slot == EquipmentSlot.OFFHAND ? InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD : null;
 			}
 		};
 	}
 
 	private static Slot inactiveSlot(int x, int y) {
-		return new Slot(new SimpleContainer(1), 0, x, y) {
+		return new Slot(new SimpleContainer(1), 0, x, y, Slot.Section.EQUIPMENT) {
 			@Override
 			public boolean isActive() {
 				return false;
@@ -104,7 +107,7 @@ public class PetMenu extends AbstractContainerMenu {
 		};
 	}
 
-	private static net.minecraft.resources.Identifier emptyIcon(EquipmentSlot slot) {
+	private static Identifier emptyIcon(EquipmentSlot slot) {
 		return switch (slot) {
 			case HEAD -> InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
 			case CHEST -> InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
@@ -122,8 +125,8 @@ public class PetMenu extends AbstractContainerMenu {
 			Pets.setOrder(pet, buttonId == BUTTON_FOLLOW ? PetOrder.FOLLOW : PetOrder.STAY);
 			return true;
 		}
-		if (buttonId == BUTTON_BAGS && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-			return com.cmsj.pet.kind.PetMounts.openBags(serverPlayer, pet);
+		if (buttonId == BUTTON_BAGS && player instanceof ServerPlayer serverPlayer) {
+			return PetMounts.openBags(serverPlayer, pet);
 		}
 		int stance = buttonId - BUTTON_STANCE_BASE;
 		if (stance >= 0 && stance < PetStance.values().length) {

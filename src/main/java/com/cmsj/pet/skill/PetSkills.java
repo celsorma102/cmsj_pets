@@ -3,8 +3,11 @@ package com.cmsj.pet.skill;
 import com.cmsj.Cmsj_pets;
 import com.cmsj.mixin.CreeperAccessor;
 import com.cmsj.pet.PetAttachments;
+import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetKindRegistry;
+import com.cmsj.pet.level.PetProfiles;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -26,14 +29,22 @@ import java.util.Map;
  * Skill points and learned skills.
  * <ul>
  *     <li>A pet has one skill point per level (30 at level 30).</li>
- *     <li>Pets start at half the health and damage of their vanilla mob; all growth comes from skills.</li>
+ *     <li>Pets start at half the health and damage of their vanilla mob and gain a share of it with every level,
+ *     faster the stronger the mob (its collar tier, see {@link PetConfig.LevelGrowth}); skills come on top.</li>
  *     <li>Arrows and explosions are halved in {@link PetAbilities}, the same as melee damage here.</li>
  * </ul>
  */
 public final class PetSkills {
-	/** Pets have this share of their vanilla health and damage before skills. */
+	/** Pets have this share of their vanilla health and damage at level 1. */
 	public static double baseShare() {
-		return com.cmsj.pet.PetConfig.get().levelOneStrength();
+		return PetConfig.get().levelOneStrength();
+	}
+
+	/** The share of the vanilla health and damage this pet has before skills: its level 1 share plus what its levels gave. */
+	public static double share(Mob pet) {
+		PetData data = Pets.get(pet);
+		int level = data == null ? 1 : Math.clamp(data.level(), 1, PetProfiles.get(pet.getType()).maxLevel());
+		return baseShare() + (level - 1) * (double) PetConfig.get().levelGrowth().of(PetProfiles.get(pet.getType()).collar());
 	}
 	private static final Identifier BASE_MODIFIER = Cmsj_pets.id("pet_base");
 	private static final Identifier SKILL_MODIFIER = Cmsj_pets.id("skills");
@@ -51,7 +62,7 @@ public final class PetSkills {
 	}
 
 	public static SkillTree tree(Mob pet) {
-		return SkillTrees.forType(pet.getType());
+		return PetKindRegistry.tree(pet.getType());
 	}
 
 	/** Every {@link #MILESTONE_INTERVAL} levels (10, 20, 30) a pet gets one bonus skill point. */
@@ -140,7 +151,7 @@ public final class PetSkills {
 
 	public static float stat(Mob pet, PetStat stat) {
 		PetData data = Pets.get(pet);
-		return data == null ? 0.0F : stats(SkillTrees.forType(pet.getType()), data.skills()).getOrDefault(stat, 0.0F);
+		return data == null ? 0.0F : stats(tree(pet), data.skills()).getOrDefault(stat, 0.0F);
 	}
 
 	public static Map<PetStat, Float> stats(SkillTree tree, Map<String, Integer> skills) {
@@ -160,7 +171,7 @@ public final class PetSkills {
 	// ---------------------------------------------------------------- applying
 
 	/**
-	 * Applies the half base, the skill attributes and the mob-specific skills (creeper fuse and charge,
+	 * Applies the base share (level 1 plus the levels' growth), the skill attributes and the mob-specific skills (creeper fuse and charge,
 	 * skeleton draw speed). Permanent modifiers, so they are saved with the mob.
 	 *
 	 * @param healGain heal the pet by the max health it gained
@@ -183,12 +194,17 @@ public final class PetSkills {
 		for (Holder<Attribute> attribute : HALVED) {
 			AttributeInstance instance = pet.getAttribute(attribute);
 			if (instance != null) {
-				// A flat cut of half the base value, so skill bonuses added on top stay whole.
-				instance.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER,
-						-instance.getBaseValue() * (1.0 - baseShare()), AttributeModifier.Operation.ADD_VALUE));
+				// A flat cut to the level-1 share of the base value, so skill bonuses added on top stay whole.
+				// Max health never goes below the config's floor (tiny mobs such as chickens and snow golems).
+				double base = instance.getBaseValue();
+				double wanted = base * share(pet);
+				if (attribute.equals(Attributes.MAX_HEALTH)) {
+					wanted = Math.max(wanted, PetConfig.get().minHealth());
+				}
+				instance.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER, wanted - base, AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
-		AttributeInstance reinforcements = pet.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE);
+		AttributeInstance reinforcements = pet.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
 		if (reinforcements != null) {
 			// Pet zombies never call wild zombies for help.
 			reinforcements.addOrReplacePermanentModifier(new AttributeModifier(BASE_MODIFIER, -1.0,

@@ -2,9 +2,16 @@ package com.cmsj.pet.goal;
 
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.combat.SlimeKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -18,6 +25,8 @@ import java.util.EnumSet;
  */
 public class PetFollowOwnerGoal extends Goal implements PetGoal {
 	private static final double TELEPORT_DISTANCE = 16.0;
+	/** Fliers cover ground fast and in a straight line: they get twice the range before being brought to the owner. */
+	public static final double FLYER_TELEPORT_DISTANCE = 32.0;
 	private static final double LEASH_WHILE_FIGHTING = 20.0;
 
 	private final Mob mob;
@@ -37,7 +46,8 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 
 	@Override
 	public boolean canUse() {
-		if (Pets.getOrder(mob) != PetOrder.FOLLOW || mob.isPassenger() || mob.isLeashed()) {
+		// A pet riding another pet (a skeleton on a skeleton horse) steers it to the owner; any other passenger is carried.
+		if (Pets.getOrder(mob) != PetOrder.FOLLOW || mob.isPassenger() && mob.getControlledVehicle() == null || mob.isLeashed()) {
 			return false;
 		}
 		Player owner = Pets.getOwner(mob);
@@ -65,14 +75,14 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 			return false;
 		}
 		// Slimes are steered, not pathed: they have no navigation to wait for.
-		return (mob instanceof net.minecraft.world.entity.monster.cubemob.AbstractCubeMob || !mob.getNavigation().isDone())
+		return (mob instanceof AbstractCubeMob || !mob.getNavigation().isDone())
 				&& distSqr > stopDistance * stopDistance;
 	}
 
 	/** Slimes are steered every tick: their move control forgets the wanted movement after each tick. */
 	@Override
 	public boolean requiresUpdateEveryTick() {
-		return mob instanceof net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+		return mob instanceof AbstractCubeMob;
 	}
 
 	@Override
@@ -92,18 +102,29 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 			return;
 		}
 		mob.getLookControl().setLookAt(owner, 10.0F, mob.getMaxHeadXRot());
-		if (mob.distanceToSqr(owner) <= TELEPORT_DISTANCE * TELEPORT_DISTANCE && com.cmsj.pet.kind.PetFighters.steer(mob, owner, 1.0)) {
+		double teleport = teleportDistance(mob);
+		if (mob.distanceToSqr(owner) <= teleport * teleport && SlimeKind.steer(mob, owner, 1.0)) {
 			return;
 		}
 		if (--timeToRecalcPath > 0) {
 			return;
 		}
 		timeToRecalcPath = adjustedTickDelay(10);
-		if (mob.distanceToSqr(owner) > TELEPORT_DISTANCE * TELEPORT_DISTANCE) {
+		if (mob.distanceToSqr(owner) > teleport * teleport) {
 			tryTeleportToOwner(owner);
 		} else {
 			mob.getNavigation().moveTo(owner, speed);
 		}
+	}
+
+	/** Whether the mob flies: bees, parrots, allays, vexes, blazes, phantoms. */
+	public static boolean flies(Mob mob) {
+		return mob.getNavigation() instanceof FlyingPathNavigation || mob instanceof Vex || mob instanceof Blaze || mob instanceof Phantom;
+	}
+
+	/** How far the owner can be before the pet is brought to them. */
+	public static double teleportDistance(Mob mob) {
+		return flies(mob) ? FLYER_TELEPORT_DISTANCE : TELEPORT_DISTANCE;
 	}
 
 	private boolean isFighting() {
@@ -121,7 +142,8 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 			int dy = mob.getRandom().nextIntBetweenInclusive(-1, 1);
 			BlockPos pos = ownerPos.offset(dx, dy, dz);
 			if (canTeleportTo(pos)) {
-				mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, mob.getYRot(), mob.getXRot());
+				Entity mover = mob.getControlledVehicle() != null ? mob.getControlledVehicle() : mob;
+				mover.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, mover.getYRot(), mover.getXRot());
 				mob.getNavigation().stop();
 				return;
 			}

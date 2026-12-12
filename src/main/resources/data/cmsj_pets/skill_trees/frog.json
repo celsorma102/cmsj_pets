@@ -1,0 +1,22 @@
+{
+  "comment": "Swamp hopper.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "swamp_forager",
+      "icon": "minecraft:lily_pad",
+      "stat": "swamp_forager"
+    },
+    "support": {
+      "id": "frog_leap",
+      "icon": "minecraft:slime_ball",
+      "stat": "frog_leap"
+    },
+    "vitality": {
+      "id": "amphibious",
+      "icon": "minecraft:ochre_froglight",
+      "stat": "amphibious"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "comment": "Leader.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "shepherd",
+      "icon": "minecraft:wheat",
+      "stat": "shepherd"
+    },
+    "support": {
+      "id": "war_horn",
+      "icon": "minecraft:goat_horn",
+      "stat": "war_horn"
+    },
+    "vitality": {
+      "id": "mountain_feet",
+      "icon": "minecraft:stone",
+      "stat": "mountain_feet"
+    }
+  }
+}

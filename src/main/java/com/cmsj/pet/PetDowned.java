@@ -1,11 +1,15 @@
 package com.cmsj.pet;
 
+import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRecord;
 import com.cmsj.pet.roster.PetRoster;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -64,11 +68,15 @@ public final class PetDowned {
 	private PetDowned() {
 	}
 
-	/** Must be registered after {@link com.cmsj.pet.skill.PetAbilities#init()}, so undying skills go first. */
+	/** Phase of the death check that downs a pet: after the default phase, where abilities that keep a pet alive run. */
+	public static final Identifier DOWNED_PHASE = Cmsj_pets.id("downed");
+
 	public static void init() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!isDowned(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
-		ServerLivingEntityEvents.ALLOW_DEATH.register(PetDowned::allowDeath);
+		// Undying, Nine lives, Split… register in the default phase; whatever order they are registered in, they run first.
+		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(Event.DEFAULT_PHASE, DOWNED_PHASE);
+		ServerLivingEntityEvents.ALLOW_DEATH.register(DOWNED_PHASE, PetDowned::allowDeath);
 	}
 
 	public static boolean isDowned(@Nullable Entity entity) {
@@ -118,7 +126,7 @@ public final class PetDowned {
 		}
 		level.playSound(null, pet.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 1.0F, 0.6F);
 		level.sendParticles(ParticleTypes.POOF, pet.getX(), pet.getY(0.3), pet.getZ(), 12, pet.getBbWidth() / 2.0, 0.2, pet.getBbWidth() / 2.0, 0.02);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner != null) {
 			owner.sendSystemMessage(Component.translatable("message.cmsj_pets.downed", PetRoster.nameOf(pet), downedTicks() / 20));
 		}
@@ -135,7 +143,7 @@ public final class PetDowned {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY(0.5), pet.getZ(), 20,
 				pet.getBbWidth() / 2.0, pet.getBbHeight() / 2.0, pet.getBbWidth() / 2.0, 0.1);
 		level.playSound(null, pet.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.5F, 1.0F);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner != null) {
 			owner.sendOverlayMessage(Component.translatable("message.cmsj_pets.revived", PetRoster.nameOf(pet)));
 		}
@@ -147,7 +155,7 @@ public final class PetDowned {
 	 * @return false if the owner is offline (the pet stays down until they come back)
 	 */
 	public static boolean knockOut(Mob pet) {
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		if (owner == null) {
 			return false;
 		}
@@ -173,11 +181,11 @@ public final class PetDowned {
 			return;
 		}
 		int left = pet.getAttachedOrElse(PetAttachments.DOWNED, downedTicks());
-		if (com.cmsj.pet.kind.PetPassives.tryPhoenix(pet, left)) {
+		if (PetKindEvents.getUpAlone(pet, left)) {
 			return;
 		}
 		pet.setTarget(null);
-		ServerPlayer owner = owner(pet);
+		ServerPlayer owner = PetHelpers.owner(pet);
 		boolean reviving = owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == level
 				&& owner.isShiftKeyDown() && owner.distanceToSqr(pet) <= REVIVE_RANGE * REVIVE_RANGE;
 
@@ -218,10 +226,5 @@ public final class PetDowned {
 	private static String bar(int progress, int total) {
 		int filled = Math.round(10.0F * progress / total);
 		return "■".repeat(filled) + "□".repeat(10 - filled);
-	}
-
-	private static @Nullable ServerPlayer owner(Mob pet) {
-		PetData data = Pets.get(pet);
-		return data == null || pet.level().getServer() == null ? null : pet.level().getServer().getPlayerList().getPlayer(data.owner());
 	}
 }
