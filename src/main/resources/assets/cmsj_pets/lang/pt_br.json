@@ -745,5 +745,22 @@
   "skill.cmsj_pets.war_mount.desc": "Montado: chifra o que você atacar, se estiver perto",
   "skill.cmsj_pets.war_plating": "Couraça",
   "skill.cmsj_pets.war_plating.desc": "-30%% de dano corpo a corpo recebido; imune a repulsão",
-  "message.cmsj_pets.capture.village_golem": "Este golem protege uma aldeia: só golens construídos por jogadores aceitam a coleira"
+  "message.cmsj_pets.capture.village_golem": "Este golem protege uma aldeia: só golens construídos por jogadores aceitam a coleira",
+  "screen.cmsj_pets.bestiary": "Bestiário",
+  "screen.cmsj_pets.bestiary.tab": "Bestiário",
+  "screen.cmsj_pets.bestiary.counter": "%s/%s descobertos",
+  "screen.cmsj_pets.bestiary.locked": "Derrote um mob deste tipo (ou deixe um pet seu derrotar) para revelar esta página.",
+  "screen.cmsj_pets.bestiary.max_level": "Nível máximo: %s",
+  "screen.cmsj_pets.bestiary.capture": "Captura:",
+  "screen.cmsj_pets.bestiary.capture.any": "a qualquer momento.",
+  "screen.cmsj_pets.bestiary.capture.weakened": "deixe-o com %s%% da vida ou menos.",
+  "screen.cmsj_pets.bestiary.capture.baby": "só filhotes.",
+  "screen.cmsj_pets.bestiary.capture.baby_or_tamed": "filhote, ou um que você domou.",
+  "screen.cmsj_pets.bestiary.capture.tamed": "dome-o do jeito vanilla antes.",
+  "screen.cmsj_pets.bestiary.capture.trap": "só os de armadilha de esqueleto.",
+  "screen.cmsj_pets.bestiary.capture.player_built": "só golens feitos por jogadores.",
+  "screen.cmsj_pets.bestiary.uniques": "Habilidades únicas",
+  "screen.cmsj_pets.bestiary.no_uniques": "Usa a árvore de lutador comum.",
+  "screen.cmsj_pets.bestiary.hint": "Passe o mouse numa habilidade para lê-la.",
+  "message.cmsj_pets.bestiary.unlocked": "Nova página no Bestiário: %s"
 }

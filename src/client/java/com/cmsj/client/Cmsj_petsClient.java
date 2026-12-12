@@ -1,10 +1,12 @@
 package com.cmsj.client;
 
 import com.cmsj.Cmsj_pets;
+import com.cmsj.client.screen.BestiaryScreen;
 import com.cmsj.client.screen.PetScreen;
 import com.cmsj.client.screen.PetsScreen;
 import com.cmsj.menu.PetMenu;
 import com.cmsj.menu.PetMenus;
+import com.cmsj.pet.bestiary.BestiaryPayload;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.RosterPayload;
 import com.cmsj.pet.skill.SkillTrees;
@@ -44,6 +46,16 @@ public class Cmsj_petsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SkillTreesPayload.TYPE, (payload, context) -> {
 			if (!context.client().hasSingleplayerServer()) {
 				SkillTrees.set(payload.trees());
+			}
+		});
+
+		ClientPlayNetworking.registerGlobalReceiver(BestiaryPayload.TYPE, (payload, context) -> {
+			ClientBestiary.set(payload.entries(), payload.weakenedPercent());
+			Minecraft minecraft = context.client();
+			if (minecraft.gui.screen() instanceof BestiaryScreen screen) {
+				screen.onBestiaryChanged();
+			} else {
+				minecraft.gui.setScreen(new BestiaryScreen());
 			}
 		});
 

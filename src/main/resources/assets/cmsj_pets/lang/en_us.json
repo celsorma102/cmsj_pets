@@ -745,5 +745,22 @@
   "skill.cmsj_pets.war_mount.desc": "Ridden: gores what you attack, when it is close",
   "skill.cmsj_pets.war_plating": "War Plating",
   "skill.cmsj_pets.war_plating.desc": "-30%% melee damage taken; no knockback",
-  "message.cmsj_pets.capture.village_golem": "This golem guards a village: only golems built by players accept a collar"
+  "message.cmsj_pets.capture.village_golem": "This golem guards a village: only golems built by players accept a collar",
+  "screen.cmsj_pets.bestiary": "Bestiary",
+  "screen.cmsj_pets.bestiary.tab": "Bestiary",
+  "screen.cmsj_pets.bestiary.counter": "%s/%s discovered",
+  "screen.cmsj_pets.bestiary.locked": "Defeat a mob of this kind (or let one of your pets do it) to reveal this page.",
+  "screen.cmsj_pets.bestiary.max_level": "Max level: %s",
+  "screen.cmsj_pets.bestiary.capture": "Capture:",
+  "screen.cmsj_pets.bestiary.capture.any": "any time.",
+  "screen.cmsj_pets.bestiary.capture.weakened": "weaken it to %s%% health or less.",
+  "screen.cmsj_pets.bestiary.capture.baby": "only babies.",
+  "screen.cmsj_pets.bestiary.capture.baby_or_tamed": "a baby, or one you tamed.",
+  "screen.cmsj_pets.bestiary.capture.tamed": "tame it the vanilla way first.",
+  "screen.cmsj_pets.bestiary.capture.trap": "only those from a skeleton trap.",
+  "screen.cmsj_pets.bestiary.capture.player_built": "only golems built by players.",
+  "screen.cmsj_pets.bestiary.uniques": "Unique skills",
+  "screen.cmsj_pets.bestiary.no_uniques": "Uses the shared fighter tree.",
+  "screen.cmsj_pets.bestiary.hint": "Hover a skill to read it.",
+  "message.cmsj_pets.bestiary.unlocked": "New bestiary page: %s"
 }

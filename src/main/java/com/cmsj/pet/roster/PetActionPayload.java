@@ -56,6 +56,8 @@ public record PetActionPayload(Action action, UUID pet) implements CustomPacketP
 		/** Follow or stay, for a loaded pet. */
 		TOGGLE_ORDER,
 		STORE_ALL,
-		RECALL_ALL
+		RECALL_ALL,
+		/** Send the bestiary and open it. */
+		BESTIARY
 	}
 }
