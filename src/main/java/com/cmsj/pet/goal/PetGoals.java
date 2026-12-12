@@ -37,6 +37,7 @@ public final class PetGoals {
 			PetKinds.prepare(mob);
 			return;
 		}
+		goals.addGoal(1, new PetShieldGoal(mob));
 		targets.addGoal(1, new PetOwnerHurtByTargetGoal(mob));
 		targets.addGoal(2, new PetOwnerHurtTargetGoal(mob));
 		if (mob instanceof PathfinderMob pathfinder) {

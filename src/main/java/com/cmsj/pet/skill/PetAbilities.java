@@ -172,6 +172,18 @@ public final class PetAbilities {
 		}
 	}
 
+	/** Shieldbearer: part of the damage a pet blocks with its shield goes back to whoever dealt it. */
+	public static void shieldCounter(LivingEntity defender, ServerLevel level, DamageSource source, float blocked) {
+		Mob pet = anyPet(defender);
+		if (pet == null || blocked <= 0.0F || !(source.getEntity() instanceof LivingEntity attacker) || Pets.sameTeam(pet, attacker)) {
+			return;
+		}
+		float counter = PetSkills.stat(pet, PetStat.SHIELD_COUNTER);
+		if (counter > 0.0F) {
+			attacker.hurtServer(level, level.damageSources().thorns(pet), blocked * counter);
+		}
+	}
+
 	private static void onHit(ServerLevel level, Mob pet, LivingEntity victim, DamageSource source, float damage) {
 		int burn = Math.round(PetSkills.stat(pet, PetStat.BURN) * 20.0F);
 		if (burn > 0) {

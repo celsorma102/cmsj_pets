@@ -327,7 +327,9 @@ public enum PetStat {
 	/** Extra knockback of the arrows a pet shoots from a bow, like Punch levels. */
 	BOW_KNOCKBACK(Unit.FLAT),
 	/** Extra enemies the arrows a pet shoots from a crossbow go through, like Piercing levels. */
-	PIERCE(Unit.FLAT);
+	PIERCE(Unit.FLAT),
+	/** Share of the damage a pet blocks with a shield that goes back to whoever dealt it. */
+	SHIELD_COUNTER(Unit.PERCENT);
 
 	/** The stat by its lowercase name, as data packs write it. */
 	public static final Codec<PetStat> CODEC = Codec.STRING.comapFlatMap(PetStat::byName, stat -> stat.name().toLowerCase(Locale.ROOT));
