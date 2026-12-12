@@ -4,6 +4,7 @@ import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.combat.SlimeKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
@@ -39,7 +40,8 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 
 	@Override
 	public boolean canUse() {
-		if (Pets.getOrder(mob) != PetOrder.FOLLOW || mob.isPassenger() || mob.isLeashed()) {
+		// A pet riding another pet (a skeleton on a skeleton horse) steers it to the owner; any other passenger is carried.
+		if (Pets.getOrder(mob) != PetOrder.FOLLOW || mob.isPassenger() && mob.getControlledVehicle() == null || mob.isLeashed()) {
 			return false;
 		}
 		Player owner = Pets.getOwner(mob);
@@ -123,7 +125,8 @@ public class PetFollowOwnerGoal extends Goal implements PetGoal {
 			int dy = mob.getRandom().nextIntBetweenInclusive(-1, 1);
 			BlockPos pos = ownerPos.offset(dx, dy, dz);
 			if (canTeleportTo(pos)) {
-				mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, mob.getYRot(), mob.getXRot());
+				Entity mover = mob.getControlledVehicle() != null ? mob.getControlledVehicle() : mob;
+				mover.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, mover.getYRot(), mover.getXRot());
 				mob.getNavigation().stop();
 				return;
 			}

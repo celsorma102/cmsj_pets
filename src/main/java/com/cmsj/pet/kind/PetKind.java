@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * What one kind of vanilla mob does as a pet: its skill tree and the hooks of its unique abilities. One class per
@@ -103,6 +104,14 @@ public interface PetKind {
 
 	/** Every tick while the pet is down (so not standing): true when it got up on its own. */
 	default boolean getUpAlone(ServerLevel level, Mob pet, int ticksLeft) {
+		return false;
+	}
+
+	/**
+	 * The owner used an item on the pet (before it is fed with it): true when the kind used it (a golden apple
+	 * curing a zombie villager…).
+	 */
+	default boolean useItem(ServerPlayer owner, Mob pet, ItemStack stack) {
 		return false;
 	}
 

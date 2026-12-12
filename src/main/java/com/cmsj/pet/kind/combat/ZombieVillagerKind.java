@@ -9,6 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -79,7 +79,8 @@ public final class ZombieVillagerKind implements PetKind {
 	 * Almost cured: a golden apple from the owner heals the pet fully and gives Absorption II. Returns false when the
 	 * pet doesn't know the skill (the apple is then plain food).
 	 */
-	public static boolean cure(Player owner, Mob villager, ItemStack apple) {
+	@Override
+	public boolean useItem(ServerPlayer owner, Mob villager, ItemStack apple) {
 		if (!(villager instanceof ZombieVillager) || !apple.is(Items.GOLDEN_APPLE) || !has(villager, PetStat.ALMOST_CURED)) {
 			return false;
 		}

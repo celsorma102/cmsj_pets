@@ -34,15 +34,14 @@ public final class LlamaKind extends MountKind {
 		if (!(pet instanceof Llama llama)) {
 			return;
 		}
-		trek(llama);
+		trek(llama, has(llama, PetStat.TREK));
 		if ((llama.tickCount + llama.getId()) % 20 == 0) {
 			spitGuard(level, llama);
 		}
 	}
 
-	/** Trek: the llama wears a hidden saddle, so its owner can steer it. */
-	private static void trek(Llama llama) {
-		boolean trek = has(llama, PetStat.TREK);
+	/** Trek: the llama wears a hidden saddle, so its owner can steer it (trader llamas always do). */
+	public static void trek(Llama llama, boolean trek) {
 		ItemStack saddle = llama.getItemBySlot(EquipmentSlot.SADDLE);
 		if (trek && saddle.isEmpty()) {
 			// Vanilla saddles only fit horses, camels, pigs and striders: this one fits any mob.

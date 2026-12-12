@@ -1,0 +1,34 @@
+{
+  "comment": "Lava walker: fast on lava without a fungus, keeps its rider from burning and never freezes.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "lava_paddle",
+      "icon": "minecraft:magma_cream",
+      "stat": "speed",
+      "per_rank": 0.04
+    },
+    "travel": {
+      "id": "lava_walker",
+      "icon": "minecraft:warped_fungus_on_a_stick",
+      "stat": "lava_walker"
+    },
+    "cargo": {
+      "id": "heat_shield",
+      "icon": "minecraft:fire_charge",
+      "stat": "heat_shield"
+    },
+    "resistance": {
+      "id": "thermal_skin",
+      "icon": "minecraft:magma_block",
+      "stat": "thermal_skin"
+    }
+  }
+}

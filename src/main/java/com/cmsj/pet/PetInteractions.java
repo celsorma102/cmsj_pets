@@ -5,7 +5,8 @@ import com.cmsj.item.CollarTier;
 import com.cmsj.menu.PetMenus;
 import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.kind.PetKinds;
-import com.cmsj.pet.kind.combat.ZombieVillagerKind;
+import com.cmsj.pet.kind.PetMounts;
+import com.cmsj.pet.kind.PetRiders;
 import com.cmsj.pet.level.PetProfiles;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
@@ -73,6 +74,15 @@ public final class PetInteractions {
 			return InteractionResult.PASS;
 		}
 
+		// The owner wants the seat: the pets riding the mount (a skeleton on a skeleton horse) get off.
+		if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && !player.isSecondaryUseActive() && PetMounts.isMountPet(mob)
+				&& PetRiders.hasPetRider(mob)) {
+			if (!level.isClientSide()) {
+				PetRiders.ejectPets(mob);
+			}
+			return InteractionResult.PASS;
+		}
+
 		if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && player.isSecondaryUseActive()) {
 			if (player instanceof ServerPlayer serverPlayer) {
 				PetMenus.open(serverPlayer, mob);
@@ -85,8 +95,7 @@ public final class PetInteractions {
 			return InteractionResult.SUCCESS;
 		}
 
-		// Almost cured (zombie villager): a golden apple heals it fully instead of feeding it.
-		if (ZombieVillagerKind.cure(player, mob, stack)) {
+		if (!stack.isEmpty() && player instanceof ServerPlayer serverPlayer && PetKindEvents.useItem(serverPlayer, mob, stack)) {
 			return InteractionResult.SUCCESS;
 		}
 
@@ -133,7 +142,8 @@ public final class PetInteractions {
 			return fail(player, "message.cmsj_pets.capture.not_baby");
 		}
 		// Mounts bond only after the vanilla taming (camels and happy ghasts need none).
-		if (category == PetCategory.MOUNT && mob instanceof AbstractHorse horse && !horse.isTamed()) {
+		if (category == PetCategory.MOUNT && (mob instanceof AbstractHorse horse && !horse.isTamed()
+				|| mob instanceof TamableAnimal tamable && !tamable.isTame())) {
 			return fail(player, "message.cmsj_pets.capture.not_tamed");
 		}
 		if (mob instanceof Enemy && mob.getHealth() > mob.getMaxHealth() * PetConfig.get().hostileCaptureHealth()) {

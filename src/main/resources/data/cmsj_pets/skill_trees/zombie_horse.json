@@ -1,0 +1,34 @@
+{
+  "comment": "Undead steed: never slowed, picks up rot on the way and heals on rotten flesh.",
+  "category": "mount",
+  "template": "cmsj_pets:mount",
+  "slots": {
+    "move_a": {
+      "id": "stride",
+      "icon": "minecraft:sugar",
+      "stat": "speed",
+      "per_rank": 0.05
+    },
+    "move_b": {
+      "id": "leap",
+      "icon": "minecraft:golden_carrot",
+      "stat": "jump",
+      "per_rank": 0.08
+    },
+    "travel": {
+      "id": "tireless_stride",
+      "icon": "minecraft:soul_sand",
+      "stat": "tireless_stride"
+    },
+    "cargo": {
+      "id": "rotten_pack",
+      "icon": "minecraft:rotten_flesh",
+      "stat": "rotten_pack"
+    },
+    "resistance": {
+      "id": "carrion_feast",
+      "icon": "minecraft:spider_eye",
+      "stat": "carrion_feast"
+    }
+  }
+}

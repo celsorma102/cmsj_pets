@@ -85,6 +85,10 @@ public final class PetMounts {
 		if (rows > 0 && has(mount, PetStat.DEEP_BAGS)) {
 			rows += DEEP_BAGS_ROWS;
 		}
+		// Merchant bag (trader llama): one more row, even without saddlebags.
+		if (has(mount, PetStat.MERCHANT_BAG)) {
+			rows++;
+		}
 		return Math.min(MAX_BAG_ROWS, rows);
 	}
 

@@ -24,11 +24,18 @@ import com.cmsj.pet.kind.combat.WitherSkeletonKind;
 import com.cmsj.pet.kind.combat.WolfKind;
 import com.cmsj.pet.kind.combat.ZombieKind;
 import com.cmsj.pet.kind.combat.ZombieVillagerKind;
+import com.cmsj.pet.kind.mount.CamelHuskKind;
 import com.cmsj.pet.kind.mount.CamelKind;
 import com.cmsj.pet.kind.mount.DonkeyKind;
 import com.cmsj.pet.kind.mount.HappyGhastKind;
 import com.cmsj.pet.kind.mount.HorseKind;
 import com.cmsj.pet.kind.mount.LlamaKind;
+import com.cmsj.pet.kind.mount.NautilusKind;
+import com.cmsj.pet.kind.mount.SkeletonHorseKind;
+import com.cmsj.pet.kind.mount.StriderKind;
+import com.cmsj.pet.kind.mount.TraderLlamaKind;
+import com.cmsj.pet.kind.mount.ZombieHorseKind;
+import com.cmsj.pet.kind.mount.ZombieNautilusKind;
 import com.cmsj.pet.kind.sustenance.ArmadilloKind;
 import com.cmsj.pet.kind.sustenance.AxolotlKind;
 import com.cmsj.pet.kind.sustenance.CatKind;
@@ -110,6 +117,13 @@ public final class PetKindRegistry {
 		register(new LlamaKind(), EntityTypes.LLAMA);
 		register(new CamelKind(), EntityTypes.CAMEL);
 		register(new HappyGhastKind(), EntityTypes.HAPPY_GHAST);
+		register(new TraderLlamaKind(), EntityTypes.TRADER_LLAMA);
+		register(new SkeletonHorseKind(), EntityTypes.SKELETON_HORSE);
+		register(new ZombieHorseKind(), EntityTypes.ZOMBIE_HORSE);
+		register(new CamelHuskKind(), EntityTypes.CAMEL_HUSK);
+		register(new StriderKind(), EntityTypes.STRIDER);
+		register(new NautilusKind(), EntityTypes.NAUTILUS);
+		register(new ZombieNautilusKind(), EntityTypes.ZOMBIE_NAUTILUS);
 	}
 
 	public static void register(PetKind kind, EntityType<?>... types) {
