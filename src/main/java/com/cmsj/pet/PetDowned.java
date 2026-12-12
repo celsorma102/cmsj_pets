@@ -1,12 +1,15 @@
 package com.cmsj.pet;
 
-import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.Cmsj_pets;
+import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRecord;
 import com.cmsj.pet.roster.PetRoster;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -65,11 +68,15 @@ public final class PetDowned {
 	private PetDowned() {
 	}
 
-	/** Must be registered after {@link com.cmsj.pet.skill.PetAbilities#init()}, so undying skills go first. */
+	/** Phase of the death check that downs a pet: after the default phase, where abilities that keep a pet alive run. */
+	public static final Identifier DOWNED_PHASE = Cmsj_pets.id("downed");
+
 	public static void init() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!isDowned(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
-		ServerLivingEntityEvents.ALLOW_DEATH.register(PetDowned::allowDeath);
+		// Undying, Nine lives, Split… register in the default phase; whatever order they are registered in, they run first.
+		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(Event.DEFAULT_PHASE, DOWNED_PHASE);
+		ServerLivingEntityEvents.ALLOW_DEATH.register(DOWNED_PHASE, PetDowned::allowDeath);
 	}
 
 	public static boolean isDowned(@Nullable Entity entity) {
@@ -174,7 +181,7 @@ public final class PetDowned {
 			return;
 		}
 		int left = pet.getAttachedOrElse(PetAttachments.DOWNED, downedTicks());
-		if (PetPassives.tryPhoenix(pet, left)) {
+		if (PetKindEvents.getUpAlone(pet, left)) {
 			return;
 		}
 		pet.setTarget(null);

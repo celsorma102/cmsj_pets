@@ -7,12 +7,15 @@ import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
+import com.cmsj.pet.kind.PetKindRegistry;
 import com.cmsj.pet.kind.PetMounts;
+import com.cmsj.pet.kind.mount.DonkeyKind;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
@@ -90,7 +93,7 @@ public class PetMountGameTest implements FabricClientGameTest {
 				EntityTypes.MULE, SkillTrees.DONKEY, EntityTypes.LLAMA, SkillTrees.LLAMA, EntityTypes.CAMEL, SkillTrees.CAMEL,
 				EntityTypes.HAPPY_GHAST, SkillTrees.HAPPY_GHAST);
 		for (var entry : trees.entrySet()) {
-			check(server -> PetCategory.of(entry.getKey()) == PetCategory.MOUNT && SkillTrees.forType(entry.getKey()) == entry.getValue()
+			check(server -> PetCategory.of(entry.getKey()) == PetCategory.MOUNT && PetKindRegistry.tree(entry.getKey()) == entry.getValue()
 					&& entry.getValue().category() == PetCategory.MOUNT, entry.getKey() + " should be a mount with its tree");
 		}
 		for (SkillTree tree : List.of(SkillTrees.HORSE, SkillTrees.DONKEY, SkillTrees.LLAMA, SkillTrees.CAMEL, SkillTrees.HAPPY_GHAST)) {
@@ -221,7 +224,7 @@ public class PetMountGameTest implements FabricClientGameTest {
 			donkey.removeEffect(MobEffects.SPEED);
 			donkey.hurtServer(level(server), level(server).damageSources().mobAttack(vindicator), 1.0F);
 			MobEffectInstance speed = donkey.getEffect(MobEffects.SPEED);
-			return near(vindicator.getHealth(), before - PetMounts.STUBBORN_KICK_DAMAGE) && speed != null && speed.getAmplifier() == 1;
+			return near(vindicator.getHealth(), before - DonkeyKind.STUBBORN_KICK_DAMAGE) && speed != null && speed.getAmplifier() == 1;
 		}, "stubborn kick should hit back and spur should give Speed II");
 		cleanup(ids);
 	}
@@ -247,7 +250,7 @@ public class PetMountGameTest implements FabricClientGameTest {
 			return null;
 		});
 		context.waitTicks(25);
-		check(server -> !PetMounts.ready(mob(server, ids[0]), PetStat.SPIT_GUARD), "spit guard should spit at a monster going for the owner");
+		check(server -> !PetCooldowns.ready(mob(server, ids[0]), PetStat.SPIT_GUARD), "spit guard should spit at a monster going for the owner");
 		cleanup(ids);
 	}
 
@@ -409,7 +412,7 @@ public class PetMountGameTest implements FabricClientGameTest {
 		}
 		pet.setAttached(PetAttachments.PET, data.withSkills(skills));
 		PetSkills.apply(pet, false);
-		PetMounts.resetCooldowns(pet);
+		PetCooldowns.reset(pet);
 	}
 
 	private static boolean near(float value, float expected) {

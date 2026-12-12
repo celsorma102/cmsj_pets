@@ -8,8 +8,10 @@ import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetCompanions;
 import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.pet.kind.sustenance.ArmadilloKind;
+import com.cmsj.pet.kind.sustenance.CatKind;
+import com.cmsj.pet.kind.sustenance.MooshroomKind;
 import com.cmsj.pet.skill.PetAbilities;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.SkillTree;
@@ -200,7 +202,7 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			Creeper creeper = (Creeper) mob(server, ids[1]);
 			creeper.setTarget(player(server));
 			creeper.setSwellDir(1);
-			PetCompanions.creeperWard(level(server), mob(server, ids[0]));
+			CatKind.creeperWard(level(server), mob(server, ids[0]));
 			return creeper.getTarget() == null && creeper.getSwellDir() == -1;
 		}, "creeper ward should calm a creeper going for the owner");
 		check(server -> {
@@ -255,7 +257,7 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			PetPassives.produce(level(server), mob(server, ids[0]));
 			int damage = player.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
 			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-			return damage == 100 - Math.round(chest.getMaxDamage() * PetCompanions.ARMOR_SMITH_SHARE);
+			return damage == 100 - Math.round(chest.getMaxDamage() * ArmadilloKind.ARMOR_SMITH_SHARE);
 		}, "armor smith should mend the owner's worn armor");
 		check(server -> {
 			ServerPlayer player = player(server);
@@ -285,11 +287,11 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 			return new UUID[]{pet.getUUID(), friend.getUUID(), victim(server, EntityTypes.VINDICATOR, 1.0, 5.0).getUUID()};
 		});
 		check(server -> {
-			ItemStack stew = PetCompanions.suspiciousStew(mob(server, ids[0]));
+			ItemStack stew = MooshroomKind.suspiciousStew(mob(server, ids[0]));
 			var effects = stew.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
 			return stew.is(Items.SUSPICIOUS_STEW) && effects != null && !effects.effects().isEmpty();
 		}, "suspicious stew should carry an effect");
-		context.waitTicks(PetCompanions.MUSHROOM_FEAST_INTERVAL + 10);
+		context.waitTicks(MooshroomKind.MUSHROOM_FEAST_INTERVAL + 10);
 		check(server -> Pets.getHunger(mob(server, ids[1])) > 5.0F, "mushroom feast should feed the pets around");
 		check(server -> {
 			LivingEntity attacker = mob(server, ids[2]);
@@ -428,7 +430,6 @@ public class PetCompanionsGameTest implements FabricClientGameTest {
 		pet.setAttached(PetAttachments.PET, data.withSkills(skills));
 		PetSkills.apply(pet, false);
 		PetPassives.resetTimers(pet);
-		PetCompanions.resetCooldowns(pet);
 	}
 
 	private static boolean near(float value, float expected) {

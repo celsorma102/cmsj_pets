@@ -6,6 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -65,6 +67,17 @@ public final class PetHelpers {
 	public static List<Mob> teamPets(ServerLevel level, UUID owner, Entity center, double range) {
 		return level.getEntitiesOfClass(Mob.class, center.getBoundingBox().inflate(range),
 				mob -> mob.isAlive() && Pets.isPet(mob) && owner.equals(Pets.teamOf(mob)) && !PetDowned.isDowned(mob));
+	}
+
+	/** The pet's owner when alive, in the same world and within {@code range} of the pet. */
+	public static @Nullable ServerPlayer nearOwner(Mob pet, double range) {
+		ServerPlayer owner = owner(pet);
+		return owner != null && owner.isAlive() && owner.level() == pet.level() && owner.distanceToSqr(pet) <= range * range ? owner : null;
+	}
+
+	/** A hit in close combat: the attacker itself dealt it, and it is no thorns. */
+	public static boolean melee(DamageSource source) {
+		return source.getEntity() != null && source.getDirectEntity() == source.getEntity() && !source.is(DamageTypes.THORNS);
 	}
 
 	/** Gives an effect with visible particles. */

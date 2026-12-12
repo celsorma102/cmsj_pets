@@ -1,8 +1,8 @@
 package com.cmsj.mixin;
 
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetPassives;
-import com.cmsj.pet.skill.PetUniques;
+import com.cmsj.pet.kind.sustenance.RabbitKind;
+import com.cmsj.pet.kind.PetKindEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -34,14 +34,14 @@ public abstract class LivingEntityEffectMixin {
 	@Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("RETURN"))
 	private void cmsj$afterEffect(MobEffectInstance effect, @Nullable Entity source, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ()) {
-			PetUniques.afterEffect((LivingEntity) (Object) this, effect, source);
+			PetKindEvents.afterEffect((LivingEntity) (Object) this, effect, source);
 		}
 	}
 
 	/** Resilient pets shrug off some effects. */
 	@Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
 	private void cmsj$resilient(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
-		if (PetUniques.immuneTo((LivingEntity) (Object) this, effect)) {
+		if (PetKindEvents.resists((LivingEntity) (Object) this, effect)) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -49,7 +49,7 @@ public abstract class LivingEntityEffectMixin {
 	/** Plunder: a victim of a pet fox drops its loot a second time. */
 	@Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
 	private void cmsj$plunder(ServerLevel level, DamageSource source, CallbackInfo ci) {
-		if (PetUniques.plunders(source) || PetPassives.luckyLoot(source, (LivingEntity) (Object) this)) {
+		if (PetKindEvents.doublesLoot(source, (LivingEntity) (Object) this) || RabbitKind.luckyLoot(source, (LivingEntity) (Object) this)) {
 			dropFromLootTable(level, source, true);
 		}
 	}

@@ -1,61 +1,44 @@
 package com.cmsj.pet.kind;
 
-import com.cmsj.Cmsj_pets;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetCategory;
-import com.cmsj.pet.PetData;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.skill.PetCooldowns;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import static com.cmsj.pet.PetHelpers.effect;
 import static com.cmsj.pet.PetHelpers.has;
 
 /**
  * Mounts: they never pick fights. They carry their owner (and friends), keep the owner's things in saddlebags and
- * look after their riders. Only one is out at a time.
+ * look after their riders. Only one is out at a time. What each mount does on its own is in its
+ * {@link com.cmsj.pet.kind.mount.MountKind}.
  */
 public final class PetMounts {
 	/** Saddlebag rows from Deep Bags, on top of the Saddlebags skill. */
@@ -64,21 +47,6 @@ public final class PetMounts {
 	public static final int COLLECT_INTERVAL = 10;
 	public static final int NIGHT_EYES_TICKS = 300;
 	public static final int SPUR_COOLDOWN = 200;
-	public static final double CARAVAN_RANGE = 16.0;
-	public static final float STUBBORN_KICK_DAMAGE = 4.0F;
-	public static final int STUBBORN_KICK_COOLDOWN = 20;
-	public static final double SPIT_GUARD_RANGE = 10.0;
-	public static final int SPIT_GUARD_COOLDOWN = 40;
-	public static final float THICK_WOOL_GUARD = 0.5F;
-	public static final double SANDSTORM_RANGE = 6.0;
-	public static final int SANDSTORM_COOLDOWN = 200;
-	public static final double TAILWIND_BONUS = 0.6;
-	public static final int CLOUD_DOCK_TICKS = 200;
-	public static final int GHAST_GUARD_COOLDOWN = 60;
-
-	private static final Identifier TAILWIND_ID = Cmsj_pets.id("tailwind");
-	/** Mount -> players riding it last tick (Cloud Dock). */
-	private static final Map<UUID, List<Player>> RIDERS = new HashMap<>();
 
 	private PetMounts() {
 	}
@@ -91,19 +59,6 @@ public final class PetMounts {
 
 	public static boolean isMountPet(@Nullable Entity entity) {
 		return entity instanceof Mob mob && Pets.isPet(mob) && PetCategory.isMount(mob) && !PetDowned.isDowned(mob);
-	}
-
-
-	public static boolean ready(Mob pet, PetStat stat) {
-		return PetCooldowns.ready(pet, stat);
-	}
-
-	private static boolean use(Mob pet, PetStat stat, int cooldown) {
-		return PetCooldowns.use(pet, stat, cooldown);
-	}
-
-	public static void resetCooldowns(Mob pet) {
-		PetCooldowns.reset(pet);
 	}
 
 	/** The owner, if riding the mount. */
@@ -234,15 +189,8 @@ public final class PetMounts {
 		if (!(mount.level() instanceof ServerLevel level) || !mount.isAlive()) {
 			return;
 		}
-		int time = mount.tickCount + mount.getId();
 		ServerPlayer owner = ownerRiding(mount);
-
-		if (mount instanceof Llama llama) {
-			trek(llama);
-		}
-		tailwind(mount, owner != null && has(mount, PetStat.TAILWIND));
-		cloudDock(mount);
-
+		int time = mount.tickCount + mount.getId();
 		if (owner != null) {
 			if (time % COLLECT_INTERVAL == 0) {
 				collect(level, mount, owner);
@@ -250,105 +198,6 @@ public final class PetMounts {
 			if (time % 100 == 0 && has(mount, PetStat.NIGHT_EYES)) {
 				effect(owner, MobEffects.NIGHT_VISION, NIGHT_EYES_TICKS, 0);
 			}
-			if (time % 40 == 0 && has(mount, PetStat.CARAVAN)) {
-				for (Mob pet : level.getEntitiesOfClass(Mob.class, mount.getBoundingBox().inflate(CARAVAN_RANGE),
-						pet -> pet != mount && Pets.isPet(pet) && Pets.isOwnedBy(pet, owner) && !PetDowned.isDowned(pet))) {
-					effect(pet, MobEffects.SPEED, 60, 0);
-				}
-				effect(mount, MobEffects.SPEED, 60, 0);
-			}
-			if (time % 40 == 0 && has(mount, PetStat.OASIS)) {
-				for (Entity passenger : mount.getPassengers()) {
-					if (passenger instanceof LivingEntity rider) {
-						effect(rider, MobEffects.REGENERATION, 60, 0);
-					}
-				}
-			}
-			if (time % 10 == 0 && has(mount, PetStat.DUNE_RUNNER)) {
-				var ground = mount.getBlockStateOn();
-				if (ground.is(BlockTags.SAND) || ground.is(BlockTags.TERRACOTTA) || ground.is(BlockTags.BADLANDS_TERRACOTTA)) {
-					effect(mount, MobEffects.SPEED, 20, 1);
-				}
-			}
-		}
-		if (time % 20 == 0 && mount instanceof Llama llama) {
-			spitGuard(level, llama);
-		}
-	}
-
-	/** Trek: the llama wears a hidden saddle, so its owner can steer it. */
-	private static void trek(Llama llama) {
-		boolean trek = has(llama, PetStat.TREK);
-		ItemStack saddle = llama.getItemBySlot(EquipmentSlot.SADDLE);
-		if (trek && saddle.isEmpty()) {
-			// Vanilla saddles only fit horses, camels, pigs and striders: this one fits any mob.
-			ItemStack hidden = new ItemStack(Items.SADDLE);
-			hidden.set(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.SADDLE).build());
-			llama.setItemSlot(EquipmentSlot.SADDLE, hidden);
-			llama.setDropChance(EquipmentSlot.SADDLE, 0.0F);
-		} else if (!trek && !saddle.isEmpty()) {
-			llama.setItemSlot(EquipmentSlot.SADDLE, ItemStack.EMPTY);
-		}
-	}
-
-	/** Tailwind: much faster flight while the owner rides. */
-	private static void tailwind(Mob mount, boolean on) {
-		AttributeInstance flying = mount.getAttribute(Attributes.FLYING_SPEED);
-		if (flying == null) {
-			return;
-		}
-		if (on && !flying.hasModifier(TAILWIND_ID)) {
-			flying.addTransientModifier(new AttributeModifier(TAILWIND_ID, TAILWIND_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-		} else if (!on && flying.hasModifier(TAILWIND_ID)) {
-			flying.removeModifier(TAILWIND_ID);
-		}
-	}
-
-	/** Cloud Dock: whoever gets off the ghast floats down. */
-	private static void cloudDock(Mob mount) {
-		if (!has(mount, PetStat.CLOUD_DOCK)) {
-			RIDERS.remove(mount.getUUID());
-			return;
-		}
-		List<Player> now = new ArrayList<>();
-		for (Entity passenger : mount.getPassengers()) {
-			if (passenger instanceof Player player) {
-				now.add(player);
-			}
-		}
-		for (Player before : RIDERS.getOrDefault(mount.getUUID(), List.of())) {
-			if (!now.contains(before) && before.isAlive()) {
-				effect(before, MobEffects.SLOW_FALLING, CLOUD_DOCK_TICKS, 0);
-			}
-		}
-		if (now.isEmpty()) {
-			RIDERS.remove(mount.getUUID());
-		} else {
-			RIDERS.put(mount.getUUID(), now);
-		}
-	}
-
-	/** Spit Guard: the llama spits at monsters that go for it or its owner. */
-	private static void spitGuard(ServerLevel level, Llama llama) {
-		if (!has(llama, PetStat.SPIT_GUARD) || !ready(llama, PetStat.SPIT_GUARD)) {
-			return;
-		}
-		PetData data = Pets.get(llama);
-		if (data == null) {
-			return;
-		}
-		for (Mob enemy : level.getEntitiesOfClass(Mob.class, llama.getBoundingBox().inflate(SPIT_GUARD_RANGE),
-				mob -> mob instanceof Enemy && mob.isAlive() && mob.getTarget() != null
-						&& (mob.getTarget() == llama || data.owner().equals(mob.getTarget().getUUID())))) {
-			spit(llama, enemy);
-			return;
-		}
-	}
-
-	private static void spit(Llama llama, LivingEntity target) {
-		if (use(llama, PetStat.SPIT_GUARD, SPIT_GUARD_COOLDOWN)) {
-			llama.performRangedAttack(target, 1.0F);
 		}
 	}
 
@@ -363,12 +212,8 @@ public final class PetMounts {
 		if (mount == null) {
 			return damage;
 		}
-		boolean fall = source.is(DamageTypeTags.IS_FALL);
-		if (fall) {
+		if (source.is(DamageTypeTags.IS_FALL)) {
 			damage *= 1.0F - Math.min(1.0F, PetSkills.stat(mount, PetStat.FALL_GUARD));
-		}
-		if (has(mount, PetStat.THICK_WOOL) && (fall || source.is(DamageTypeTags.IS_PROJECTILE))) {
-			damage *= 1.0F - THICK_WOOL_GUARD;
 		}
 		if (victim != mount) {
 			damage *= 1.0F - Math.min(0.5F, PetSkills.stat(mount, PetStat.RIDER_SHIELD));
@@ -385,39 +230,8 @@ public final class PetMounts {
 			return;
 		}
 		float spur = PetSkills.stat(mount, PetStat.SPUR);
-		if (spur > 0.0F && use(mount, PetStat.SPUR, SPUR_COOLDOWN)) {
+		if (spur > 0.0F && PetCooldowns.use(mount, PetStat.SPUR, SPUR_COOLDOWN)) {
 			effect(mount, MobEffects.SPEED, Math.round(spur * 20.0F), 1);
-		}
-		if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == mount || Pets.sameTeam(mount, attacker)
-				|| !attacker.isAlive()) {
-			return;
-		}
-		boolean melee = source.getDirectEntity() == attacker;
-		if (melee && attacker.distanceToSqr(mount) < 25.0 && use(mount, PetStat.STUBBORN_KICK, STUBBORN_KICK_COOLDOWN)) {
-			attacker.hurtServer(level, level.damageSources().mobAttack(mount), STUBBORN_KICK_DAMAGE);
-			attacker.knockback(1.5, mount.getX() - attacker.getX(), mount.getZ() - attacker.getZ(), level.damageSources().mobAttack(mount), STUBBORN_KICK_DAMAGE);
-			level.playSound(null, mount.blockPosition(), SoundEvents.DONKEY_ANGRY, SoundSource.NEUTRAL, 1.0F, 1.0F);
-		}
-		if (mount instanceof Llama llama && has(llama, PetStat.SPIT_GUARD)) {
-			spit(llama, attacker);
-		}
-		if (use(mount, PetStat.SANDSTORM, SANDSTORM_COOLDOWN)) {
-			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, mount.getBoundingBox().inflate(SANDSTORM_RANGE),
-					e -> e.isAlive() && e != mount && !Pets.sameTeam(mount, e) && !mount.hasPassenger(e)
-							&& (e == attacker || e instanceof Enemy))) {
-				effect(near, MobEffects.BLINDNESS, 60, 0);
-				effect(near, MobEffects.SLOWNESS, 60, 1);
-			}
-			level.sendParticles(ParticleTypes.WHITE_ASH, mount.getX(), mount.getY(0.5), mount.getZ(), 80, 3.0, 1.0, 3.0, 0.05);
-			level.playSound(null, mount.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.NEUTRAL, 1.5F, 0.6F);
-		}
-		if (use(mount, PetStat.GHAST_GUARD, GHAST_GUARD_COOLDOWN)) {
-			Vec3 from = new Vec3(mount.getX(), mount.getY(0.5), mount.getZ());
-			Vec3 direction = new Vec3(attacker.getX(), attacker.getY(0.5), attacker.getZ()).subtract(from).normalize();
-			SmallFireball fireball = new SmallFireball(level, mount, direction);
-			fireball.setPos(from.add(direction.scale(mount.getBbWidth() * 0.6)));
-			level.addFreshEntity(fireball);
-			level.playSound(null, mount.blockPosition(), SoundEvents.GHAST_SHOOT, SoundSource.NEUTRAL, 1.0F, 1.2F);
 		}
 	}
 }

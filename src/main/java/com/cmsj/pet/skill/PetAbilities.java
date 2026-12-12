@@ -3,10 +3,8 @@ package com.cmsj.pet.skill;
 import com.cmsj.mixin.CreeperAccessor;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
-import com.cmsj.pet.kind.PetCompanions;
-import com.cmsj.pet.kind.PetFighters;
+import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.kind.PetMounts;
-import com.cmsj.pet.kind.PetPassives;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,6 +42,8 @@ public final class PetAbilities {
 	private static final int SENTINEL_INTERVAL = 100;
 	private static final int WAR_CRY_INTERVAL = 200;
 	private static final float MAX_GUARD = 0.8F;
+	/** Thick fur, thick hide…: at most half the damage. */
+	private static final float MAX_DAMAGE_GUARD = 0.5F;
 
 	/** Marked target -> who marked it and how much extra damage the owner's side deals to it. */
 	private static final Map<UUID, Mark> MARKS = new HashMap<>();
@@ -97,6 +97,9 @@ public final class PetAbilities {
 				damage *= CRIT_MULTIPLIER;
 				level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 12, 0.3, 0.4, 0.3, 0.2);
 			}
+			if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
+				damage *= 1.0F + PetSkills.stat(attacker, PetStat.MAGIC_DAMAGE);
+			}
 			if (attacker.getHealth() < attacker.getMaxHealth() * 0.5F) {
 				damage *= 1.0F + PetSkills.stat(attacker, PetStat.FURY);
 			}
@@ -127,12 +130,10 @@ public final class PetAbilities {
 				guard += PetSkills.stat(defender, PetStat.BLAST_GUARD);
 			}
 			damage *= 1.0F - Math.min(MAX_GUARD, guard);
+			damage *= 1.0F - Math.min(MAX_DAMAGE_GUARD, PetSkills.stat(defender, PetStat.DAMAGE_GUARD));
 		}
-		damage = PetUniques.modifyDamage(victim, level, source, damage);
-		damage = PetFighters.modifyDamage(victim, level, source, damage);
-		damage = PetCompanions.modifyDamage(victim, level, source, damage);
 		damage = PetMounts.modifyDamage(victim, level, source, damage);
-		return PetPassives.modifyDamage(victim, level, source, damage);
+		return PetKindEvents.modifyDamage(victim, level, source, damage);
 	}
 
 	/** Dodge: a pet may avoid an attack completely. */

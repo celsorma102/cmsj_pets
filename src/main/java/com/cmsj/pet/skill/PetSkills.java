@@ -5,6 +5,7 @@ import com.cmsj.mixin.CreeperAccessor;
 import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
+import com.cmsj.pet.kind.PetKindRegistry;
 import com.cmsj.pet.Pets;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,7 +53,7 @@ public final class PetSkills {
 	}
 
 	public static SkillTree tree(Mob pet) {
-		return SkillTrees.forType(pet.getType());
+		return PetKindRegistry.tree(pet.getType());
 	}
 
 	/** Every {@link #MILESTONE_INTERVAL} levels (10, 20, 30) a pet gets one bonus skill point. */
@@ -141,7 +142,7 @@ public final class PetSkills {
 
 	public static float stat(Mob pet, PetStat stat) {
 		PetData data = Pets.get(pet);
-		return data == null ? 0.0F : stats(SkillTrees.forType(pet.getType()), data.skills()).getOrDefault(stat, 0.0F);
+		return data == null ? 0.0F : stats(tree(pet), data.skills()).getOrDefault(stat, 0.0F);
 	}
 
 	public static Map<PetStat, Float> stats(SkillTree tree, Map<String, Integer> skills) {

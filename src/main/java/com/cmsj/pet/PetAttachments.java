@@ -31,7 +31,7 @@ public final class PetAttachments {
 			.persistent(UUIDUtil.CODEC.listOf())
 			.initializer(List::of));
 
-	/** On a pet rabbit with the Burrow skill: the items in its chest. See {@link com.cmsj.pet.kind.PetPassives}. */
+	/** On a pet rabbit with the Burrow skill: the items in its chest. See {@link com.cmsj.pet.kind.sustenance.RabbitKind}. */
 	public static final AttachmentType<List<ItemStack>> BURROW = AttachmentRegistry.create(Cmsj_pets.id("burrow"),
 			builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()));
 
@@ -55,7 +55,7 @@ public final class PetAttachments {
 	public static final AttachmentType<Long> MINION = AttachmentRegistry.create(Cmsj_pets.id("minion"), builder -> builder
 			.persistent(Codec.LONG));
 
-	/** On a pet slime split into small slimes: game time when they join again. See {@link com.cmsj.pet.kind.SlimeSplit}. */
+	/** On a pet slime split into small slimes: game time when they join again. See {@link com.cmsj.pet.kind.combat.SlimeSplit}. */
 	public static final AttachmentType<Long> SPLIT = AttachmentRegistry.create(Cmsj_pets.id("split"), builder -> builder
 			.persistent(Codec.LONG));
 

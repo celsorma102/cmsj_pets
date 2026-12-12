@@ -3,9 +3,8 @@ package com.cmsj.pet;
 import com.cmsj.item.CollarItem;
 import com.cmsj.item.CollarTier;
 import com.cmsj.menu.PetMenus;
-import com.cmsj.pet.kind.PetFighters;
+import com.cmsj.pet.kind.PetKindEvents;
 import com.cmsj.pet.kind.PetKinds;
-import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.level.PetProfiles;
 import com.cmsj.pet.roster.PetKeeper;
 import com.cmsj.pet.roster.PetRoster;
@@ -80,7 +79,7 @@ public final class PetInteractions {
 		}
 
 		if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && player instanceof ServerPlayer serverPlayer
-				&& (PetPassives.openBurrow(serverPlayer, mob) || PetFighters.openVoidPocket(serverPlayer, mob))) {
+				&& PetKindEvents.interact(serverPlayer, mob)) {
 			return InteractionResult.SUCCESS;
 		}
 

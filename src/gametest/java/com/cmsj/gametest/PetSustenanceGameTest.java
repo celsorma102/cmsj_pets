@@ -9,6 +9,11 @@ import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
+import com.cmsj.pet.kind.sustenance.ChickenKind;
+import com.cmsj.pet.kind.sustenance.CowKind;
+import com.cmsj.pet.kind.sustenance.PigKind;
+import com.cmsj.pet.kind.sustenance.RabbitKind;
+import com.cmsj.pet.kind.sustenance.SheepKind;
 import com.cmsj.pet.roster.PetActionPayload;
 import com.cmsj.pet.roster.PetRoster;
 import com.cmsj.pet.skill.PetAbilities;
@@ -250,7 +255,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			player(server).setHealth(10.0F);
 			return near(PetPassives.xpMultiplier(mob(server, ids[1])), 1.3F);
 		}, "inspire should give the wolf 30% more XP");
-		context.waitTicks(PetPassives.OUT_OF_COMBAT_TICKS + 45);
+		context.waitTicks(CowKind.OUT_OF_COMBAT_TICKS + 45);
 		check(server -> player(server).getHealth() > 10.0F, "sanctuary should heal the owner out of combat");
 		check(server -> {
 			Mob cow = mob(server, ids[0]);
@@ -285,7 +290,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			PetDowned.goDown(mob(server, chicken));
 			return null;
 		});
-		context.waitTicks(PetPassives.PHOENIX_DELAY + 10);
+		context.waitTicks(ChickenKind.PHOENIX_DELAY + 10);
 		check(server -> !PetDowned.isDowned(mob(server, chicken)), "phoenix should get the chicken up after 10 s");
 		cleanup(new UUID[]{chicken});
 	}
@@ -306,7 +311,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> {
 			ServerPlayer player = player(server);
 			player.setHealth(player.getMaxHealth());
-			PetPassives.resetMantle(player);
+			SheepKind.resetMantle(player);
 			player.hurtServer(level(server), level(server).damageSources().generic(), 4.0F);
 			boolean absorbed = player.getHealth() == player.getMaxHealth();
 			player.hurtServer(level(server), level(server).damageSources().generic(), 4.0F);
@@ -335,7 +340,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		});
 		check(server -> PetPassives.produce(level(server), mob(server, pig)).size() >= 2, "truffle hunter should dig up an extra item");
 		context.waitTicks(25);
-		check(server -> player(server).getFoodData().getFoodLevel() >= PetPassives.FULL_BELLY_MIN_FOOD, "full belly keeps the owner fed");
+		check(server -> player(server).getFoodData().getFoodLevel() >= PigKind.FULL_BELLY_MIN_FOOD, "full belly keeps the owner fed");
 		check(server -> player(server).startRiding(mob(server, pig), true, false), "the owner should ride the pig");
 		context.waitTicks(25);
 		check(server -> {
@@ -362,8 +367,8 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 		check(server -> {
 			Mob rabbit = mob(server, ids[0]);
 			PetPassives.produce(level(server), rabbit);
-			boolean stored = PetPassives.burrow(rabbit).stream().anyMatch(stack -> stack.is(Items.RABBIT_HIDE));
-			boolean opened = PetPassives.openBurrow(player(server), rabbit) && player(server).containerMenu instanceof ChestMenu;
+			boolean stored = RabbitKind.burrow(rabbit).stream().anyMatch(stack -> stack.is(Items.RABBIT_HIDE));
+			boolean opened = RabbitKind.openBurrow(player(server), rabbit) && player(server).containerMenu instanceof ChestMenu;
 			player(server).closeContainer();
 			return stored && opened;
 		}, "burrow: productions go to the rabbit's chest, which the owner can open");
@@ -375,7 +380,7 @@ public class PetSustenanceGameTest implements FabricClientGameTest {
 			int lucky = 0;
 			for (int i = 0; i < 400; i++) {
 				husk.teleportTo(wolf.getX(), wolf.getY(), wolf.getZ() + 1.0);
-				if (PetPassives.luckyLoot(level(server).damageSources().mobAttack(wolf), husk)) {
+				if (RabbitKind.luckyLoot(level(server).damageSources().mobAttack(wolf), husk)) {
 					lucky++;
 				}
 			}
