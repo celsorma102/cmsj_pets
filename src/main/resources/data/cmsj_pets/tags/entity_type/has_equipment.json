@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:skeleton",
-    "minecraft:zombie"
+    "minecraft:zombie",
+    "minecraft:wither_skeleton"
   ]
 }
