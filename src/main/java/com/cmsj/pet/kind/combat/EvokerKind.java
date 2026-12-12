@@ -9,6 +9,7 @@ import com.cmsj.pet.goal.PetGoals;
 import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.level.PetLevels;
 import com.cmsj.pet.skill.PetCooldowns;
+import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
 import com.cmsj.pet.skill.SkillTrees;
@@ -122,6 +123,12 @@ public final class EvokerKind implements PetKind {
 			}
 		}
 		level.playSound(null, evoker.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.NEUTRAL, 1.0F, 0.8F);
+	}
+
+	/** Spectral blades: a vex summoned by a pet evoker hits harder, by what the evoker learned. */
+	public static float vexPower(Mob attacker, float damage) {
+		return attacker instanceof Vex vex && vex.getOwner() instanceof Mob evoker && Pets.isPet(evoker)
+				? damage * (1.0F + PetSkills.stat(evoker, PetStat.VEX_POWER)) : damage;
 	}
 
 	/** Fang storm: a bite of the fangs raises a ring of fangs around the victim. */

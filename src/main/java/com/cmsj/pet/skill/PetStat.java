@@ -382,6 +382,8 @@ public enum PetStat {
 	WAR_MOUNT(Unit.FLAG),
 	/** War plating (ravager): less melee damage, no knockback. */
 	WAR_PLATING(Unit.FLAG),
+	/** Spectral blades (evoker): more damage for the vexes it summons. */
+	VEX_POWER(Unit.PERCENT),
 
 	// ---- sustenance (passive) pets, see kind.sustenance
 	/** Chance of one more item per production (over 100%: more items). */

@@ -4,6 +4,7 @@ import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.PetConfig;
 import com.cmsj.pet.PetData;
+import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetPassives;
 import com.cmsj.pet.roster.PetRoster;
@@ -206,7 +207,8 @@ public final class PetLevels {
 	/** Adds experience, leveling the pet up as many times as it reaches. */
 	public static void addXp(Mob pet, float amount) {
 		PetData data = Pets.get(pet);
-		if (data == null || amount <= 0.0F) {
+		// Summoned minions (an evoker's vexes) live for a short while: they stay at level 1 and never announce level-ups.
+		if (data == null || amount <= 0.0F || PetMinions.isMinion(pet)) {
 			return;
 		}
 		amount *= PetPassives.xpMultiplier(pet);

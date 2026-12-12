@@ -32,7 +32,7 @@ public final class VexKind implements PetKind {
 	public static final float ARMOR_IGNORED = 0.3F;
 	public static final float DODGE_CHANCE = 0.25F;
 	public static final double FOLLOW_START = 8.0;
-	public static final double TELEPORT_DISTANCE = 24.0;
+	public static final double TELEPORT_DISTANCE = 48.0;
 
 	@Override
 	public SkillTree tree() {

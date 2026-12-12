@@ -320,7 +320,7 @@ public class PetNetherGameTest implements FabricClientGameTest {
 
 	private void ghast() {
 		UUID[] ids = server(server -> {
-			Mob ghast = pet(server, EntityTypes.GHAST, 60.0, 0.0);
+			Mob ghast = pet(server, EntityTypes.GHAST, 80.0, 0.0);
 			grant(ghast, "sky_watch", 1, "rebound", 1);
 			Pets.setOrder(ghast, PetOrder.FOLLOW);
 			Mob raider = victim(server, EntityTypes.VINDICATOR, -6.0, 6.0);

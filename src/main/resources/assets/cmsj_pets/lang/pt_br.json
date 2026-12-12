@@ -504,6 +504,8 @@
   "skill.cmsj_pets.binding_spell.desc": "Ataques causam Lentidão por %s",
   "skill.cmsj_pets.legion": "Legião",
   "skill.cmsj_pets.legion.desc": "Cada invocação traz 2 vexes a mais; todos lutam por você por 30s",
+  "skill.cmsj_pets.vex_power": "Lâminas Espectrais",
+  "skill.cmsj_pets.vex_power.desc": "Os vexes que você invoca causam +%s de dano",
   "skill.cmsj_pets.undying_pact": "Pacto Imortal",
   "skill.cmsj_pets.undying_pact.desc": "Salva você da morte como um Totem quando está perto (uma vez a cada 10 min)",
   "container.cmsj_pets.void_pocket": "Bolso do Vazio de %s",

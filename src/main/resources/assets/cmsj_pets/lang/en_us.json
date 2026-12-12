@@ -504,6 +504,8 @@
   "skill.cmsj_pets.binding_spell.desc": "Attacks apply Slowness for %s",
   "skill.cmsj_pets.legion": "Legion",
   "skill.cmsj_pets.legion.desc": "Every summon brings 2 more vexes; they all fight for you for 30s",
+  "skill.cmsj_pets.vex_power": "Spectral Blades",
+  "skill.cmsj_pets.vex_power.desc": "Your summoned vexes deal +%s damage",
   "skill.cmsj_pets.undying_pact": "Undying Pact",
   "skill.cmsj_pets.undying_pact.desc": "Saves you from death like a Totem while you are near (once every 10 min)",
   "container.cmsj_pets.void_pocket": "%s's Void Pocket",

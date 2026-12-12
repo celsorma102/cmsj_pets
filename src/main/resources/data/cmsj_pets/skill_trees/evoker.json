@@ -30,6 +30,15 @@
       "per_rank": 0.15
     },
     {
+      "id": "vex_power",
+      "branch": "damage",
+      "tier": 1,
+      "max_rank": 3,
+      "icon": "minecraft:iron_sword",
+      "stat": "vex_power",
+      "per_rank": 0.2
+    },
+    {
       "id": "hunter_mark",
       "branch": "damage",
       "tier": 2,

@@ -27,7 +27,8 @@
 			"com.cmsj.gametest.PetBestiaryGameTest",
 			"com.cmsj.gametest.PetMountXpGameTest",
 			"com.cmsj.gametest.PetCommandsGameTest",
-			"com.cmsj.gametest.PetFleeGameTest"
+			"com.cmsj.gametest.PetFleeGameTest",
+			"com.cmsj.gametest.PetEvokerFlyersGameTest"
 		]
 	},
 	"depends": {

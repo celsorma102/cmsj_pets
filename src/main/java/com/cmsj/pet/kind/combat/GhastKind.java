@@ -32,7 +32,7 @@ import static com.cmsj.pet.PetHelpers.owner;
 public final class GhastKind implements PetKind {
 	public static final double HOVER_HEIGHT = 6.0;
 	public static final double FOLLOW_START = 10.0;
-	public static final double TELEPORT_DISTANCE = 40.0;
+	public static final double TELEPORT_DISTANCE = 64.0;
 	public static final double SKY_WATCH_RANGE = 24.0;
 	public static final double REBOUND_RANGE = 4.0;
 	public static final double REBOUND_SPEED = 1.2;
