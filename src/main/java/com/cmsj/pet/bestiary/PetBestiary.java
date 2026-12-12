@@ -125,6 +125,9 @@ public final class PetBestiary {
 				if (t == EntityTypes.PARROT) {
 					return Capture.TAMED;
 				}
+				if (PetCategory.hasNoYoung(t)) {
+					return Capture.ANY;
+				}
 				return sample instanceof TamableAnimal ? Capture.BABY_OR_TAMED : Capture.BABY;
 			}
 			if (category == PetCategory.MOUNT && t != EntityTypes.CAMEL && t != EntityTypes.CAMEL_HUSK

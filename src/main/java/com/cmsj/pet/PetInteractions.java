@@ -142,7 +142,7 @@ public final class PetInteractions {
 		}
 		PetCategory category = PetCategory.of(mob);
 		// Sustenance pets bond only while young, or once tamed by this player (parrots have no young).
-		if (category == PetCategory.SUSTENANCE && !mob.isBaby()
+		if (category == PetCategory.SUSTENANCE && !mob.isBaby() && !PetCategory.hasNoYoung(mob.getType())
 				&& !(mob instanceof TamableAnimal tamable && tamable.isTame() && tamable.isOwnedBy(player))) {
 			return fail(player, "message.cmsj_pets.capture.not_baby");
 		}

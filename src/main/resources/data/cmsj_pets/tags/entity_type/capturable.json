@@ -60,6 +60,11 @@
     "minecraft:pillager",
     "minecraft:vindicator",
     "minecraft:ravager",
-    "minecraft:vex"
+    "minecraft:vex",
+    "minecraft:ocelot",
+    "minecraft:panda",
+    "minecraft:frog",
+    "minecraft:turtle",
+    "minecraft:bat"
   ]
 }

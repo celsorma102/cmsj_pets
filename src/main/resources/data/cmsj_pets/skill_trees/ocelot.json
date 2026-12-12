@@ -1,0 +1,22 @@
+{
+  "comment": "Jungle scout.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "jungle_forager",
+      "icon": "minecraft:cocoa_beans",
+      "stat": "jungle_forager"
+    },
+    "support": {
+      "id": "silent_stride",
+      "icon": "minecraft:sugar",
+      "stat": "silent_stride"
+    },
+    "vitality": {
+      "id": "feline_dodge",
+      "icon": "minecraft:feather",
+      "stat": "feline_dodge"
+    }
+  }
+}
