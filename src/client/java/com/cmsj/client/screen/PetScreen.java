@@ -12,11 +12,12 @@ import com.cmsj.pet.PetStance;
 import com.cmsj.pet.Pets;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -62,8 +63,6 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 
 	private @Nullable EditBox nameBox;
 	private String sentName = "";
-	private float xMouse;
-	private float yMouse;
 
 	public PetScreen(PetMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, WIDTH, HEIGHT);
@@ -182,10 +181,10 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		xMouse = mouseX;
-		yMouse = mouseY;
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		super.extractRenderState(graphics);
 		extractHungerTooltip(graphics, mouseX, mouseY);
 		PetData data = petData();
 		if (data != null && mouseX >= leftPos + PANEL_X && mouseX < leftPos + BAR_X + BAR_W + 2
@@ -195,23 +194,23 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 512, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 512, 256);
 
 		// Equipment slots only exist for pets that use them; the inventory slots are part of the background.
 		for (int i = 0; i < PetMenu.PET_SLOT_COUNT; i++) {
 			Slot slot = menu.slots.get(i);
 			if (slot.isActive()) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+				graphics.blitSprite(GuiPipeline.TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
 			}
 		}
 
 		Mob pet = menu.getPet();
 		if (pet != null) {
 			int size = (int) Math.min(30.0F, 50.0F / Math.max(pet.getBbHeight(), pet.getBbWidth()));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 32, topPos + 23, leftPos + 85, topPos + 96,
-					size, 0.0625F, xMouse, yMouse, pet);
+			EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, leftPos + 32, topPos + 23, leftPos + 85, topPos + 96,
+					size, 0.0625F, pet);
 			extractBar(graphics, HEART, BAR_HEALTH, Y_HEALTH, pet.getHealth() / pet.getMaxHealth());
 		}
 		PetData data = petData();
@@ -224,11 +223,11 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 	private void extractBar(GuiGraphicsExtractor graphics, Identifier icon, Identifier fill, int y, float fraction) {
 		int x = leftPos + BAR_X;
 		int top = topPos + y;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, leftPos + PANEL_X, top + 1, 9, 9);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_FRAME, x, top, BAR_W + 2, 11);
+		graphics.blitSprite(GuiPipeline.TEXTURED, icon, leftPos + PANEL_X, top + 1, 9, 9);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_FRAME, x, top, BAR_W + 2, 11);
 		int filled = Math.round(BAR_W * Math.clamp(fraction, 0.0F, 1.0F));
 		if (filled > 0) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, BAR_W, 9, 0, 0, x + 1, top + 1, filled, 9);
+			graphics.blitSprite(GuiPipeline.TEXTURED, fill, BAR_W, 9, 0, 0, x + 1, top + 1, filled, 9);
 		}
 	}
 
@@ -245,7 +244,7 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		PetData levelData = petData();
 		int titleRoom = 92;
 		if (levelData != null) {

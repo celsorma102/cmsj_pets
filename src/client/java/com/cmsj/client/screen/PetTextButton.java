@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -45,7 +45,7 @@ public class PetTextButton extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		Component text = label.get();
 		setMessage(text);
 		Component wanted = tooltip.get();
@@ -54,8 +54,8 @@ public class PetTextButton extends AbstractButton {
 			setTooltip(wanted == null ? null : Tooltip.create(wanted));
 		}
 
-		Identifier face = !active ? BUTTON_DISABLED : danger ? BUTTON_DANGER : isHoveredOrFocused() ? BUTTON_HOVER : BUTTON;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, face, getX(), getY(), width, height);
+		Identifier face = !active ? BUTTON_DISABLED : danger ? BUTTON_DANGER : (isHovered() || isFocused()) ? BUTTON_HOVER : BUTTON;
+		graphics.blitSprite(GuiPipeline.TEXTURED, face, getX(), getY(), width, height);
 		var font = Minecraft.getInstance().font;
 		int color = active ? 0xFFF3E3C3 : 0xFFB8A890;
 		String shown = text.getString();

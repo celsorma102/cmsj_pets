@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -38,12 +38,12 @@ public class PetIconButton extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		boolean isSelected = selected.getAsBoolean();
-		Identifier face = isSelected ? BUTTON_SELECTED : isHoveredOrFocused() ? BUTTON_HOVER : BUTTON;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, face, getX(), getY(), 20, 20);
+		Identifier face = isSelected ? BUTTON_SELECTED : (isHovered() || isFocused()) ? BUTTON_HOVER : BUTTON;
+		graphics.blitSprite(GuiPipeline.TEXTURED, face, getX(), getY(), 20, 20);
 		int pressed = isSelected ? 1 : 0;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, getX() + 2, getY() + 2 + pressed, 16, 16);
+		graphics.blitSprite(GuiPipeline.TEXTURED, icon, getX() + 2, getY() + 2 + pressed, 16, 16);
 	}
 
 	@Override

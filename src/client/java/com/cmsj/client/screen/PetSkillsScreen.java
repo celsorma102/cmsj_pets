@@ -16,7 +16,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -176,13 +176,15 @@ public class PetSkillsScreen extends Screen {
 	// ---------------------------------------------------------------- drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, WIDTH, HEIGHT, 512, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, WIDTH, HEIGHT, 512, 256);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		PetData data = data();
 		if (data != null) {
 			Component name = pet.getDisplayName();
@@ -205,7 +207,7 @@ public class PetSkillsScreen extends Screen {
 				graphics.setTooltipForNextFrame(tooltip(data, hovered), mouseX, mouseY);
 			}
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 
 	private void extractBranch(GuiGraphicsExtractor graphics, PetData data, SkillBranch branch) {
@@ -238,7 +240,7 @@ public class PetSkillsScreen extends Screen {
 				: state == PetSkills.LearnResult.LOCKED ? SKILL_LOCKED
 				: rank > 0 ? SKILL_LEARNED
 				: hovered && state == PetSkills.LearnResult.LEARNED ? SKILL_HOVER : SKILL;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, face, x, y, NODE, NODE);
+		graphics.blitSprite(GuiPipeline.TEXTURED, face, x, y, NODE, NODE);
 		graphics.item(new ItemStack(node.icon()), x + 3, y + 3);
 		if (state == PetSkills.LearnResult.LOCKED) {
 			graphics.fill(x + 2, y + 2, x + NODE - 2, y + NODE - 2, 0x88302418);

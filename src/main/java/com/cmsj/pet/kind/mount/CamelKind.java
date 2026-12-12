@@ -64,6 +64,6 @@ public final class CamelKind extends MountKind {
 			effect(near, MobEffects.SLOWNESS, 60, 1);
 		}
 		level.sendParticles(ParticleTypes.WHITE_ASH, camel.getX(), camel.getY(0.5), camel.getZ(), 80, 3.0, 1.0, 3.0, 0.05);
-		level.playSound(null, camel.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.NEUTRAL, 1.5F, 0.6F);
+		level.playSound(null, camel.blockPosition(), SoundEvents.SAND.breakSound().orElseThrow(), SoundSource.NEUTRAL, 1.5F, 0.6F);
 	}
 }

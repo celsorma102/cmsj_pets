@@ -85,7 +85,7 @@ public class PetMenu extends AbstractContainerMenu {
 			return inactiveSlot(x, y);
 		}
 		Container container = pet.createEquipmentSlotContainer(slot);
-		return new Slot(container, 0, x, y) {
+		return new Slot(container, 0, x, y, Slot.Section.EQUIPMENT) {
 			@Override
 			public boolean isActive() {
 				return hasEquipment;
@@ -99,7 +99,7 @@ public class PetMenu extends AbstractContainerMenu {
 	}
 
 	private static Slot inactiveSlot(int x, int y) {
-		return new Slot(new SimpleContainer(1), 0, x, y) {
+		return new Slot(new SimpleContainer(1), 0, x, y, Slot.Section.EQUIPMENT) {
 			@Override
 			public boolean isActive() {
 				return false;
