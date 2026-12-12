@@ -457,6 +457,28 @@ public enum PetStat {
 	LOOKOUT(Unit.FLAG),
 	EVASIVE_FLIGHT(Unit.FLAG),
 
+	// ---- third sustenance batch, see kind.sustenance
+	// ocelot
+	JUNGLE_FORAGER(Unit.FLAG),
+	SILENT_STRIDE(Unit.FLAG),
+	FELINE_DODGE(Unit.FLAG),
+	// panda
+	BAMBOO_FEAST(Unit.FLAG),
+	CALMING_PRESENCE(Unit.FLAG),
+	PLUSH_FUR(Unit.FLAG),
+	// frog
+	SWAMP_FORAGER(Unit.FLAG),
+	FROG_LEAP(Unit.FLAG),
+	AMPHIBIOUS(Unit.FLAG),
+	// turtle
+	EGG_LAYER(Unit.FLAG),
+	BREATH_GUARD(Unit.FLAG),
+	HARDSHELL(Unit.FLAG),
+	// bat
+	CAVE_FORAGER(Unit.FLAG),
+	NIGHT_SIGHT(Unit.FLAG),
+	NOCTURNAL(Unit.FLAG),
+
 	// ---- mounts, see PetMounts
 	FLY_SPEED(Unit.PERCENT, Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
 	WATER_SPEED(Unit.PERCENT, Attributes.WATER_MOVEMENT_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE),

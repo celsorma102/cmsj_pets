@@ -1,0 +1,22 @@
+{
+  "comment": "Cave scout.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "cave_forager",
+      "icon": "minecraft:amethyst_shard",
+      "stat": "cave_forager"
+    },
+    "support": {
+      "id": "night_sight",
+      "icon": "minecraft:spider_eye",
+      "stat": "night_sight"
+    },
+    "vitality": {
+      "id": "nocturnal",
+      "icon": "minecraft:black_dye",
+      "stat": "nocturnal"
+    }
+  }
+}

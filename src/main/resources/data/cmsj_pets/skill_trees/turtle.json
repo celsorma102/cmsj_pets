@@ -1,0 +1,22 @@
+{
+  "comment": "Shell keeper.",
+  "category": "sustenance",
+  "template": "cmsj_pets:sustenance",
+  "slots": {
+    "production": {
+      "id": "egg_layer",
+      "icon": "minecraft:turtle_egg",
+      "stat": "egg_layer"
+    },
+    "support": {
+      "id": "breath_guard",
+      "icon": "minecraft:potion",
+      "stat": "breath_guard"
+    },
+    "vitality": {
+      "id": "hardshell",
+      "icon": "minecraft:turtle_helmet",
+      "stat": "hardshell"
+    }
+  }
+}

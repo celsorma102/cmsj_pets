@@ -8,6 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * Combat pets fight with their vanilla attacks; sustenance pets never attack: they produce and support;
@@ -41,6 +42,11 @@ public enum PetCategory implements StringRepresentable {
 
 	public static PetCategory of(Entity entity) {
 		return of(entity.getType());
+	}
+
+	/** Sustenance mobs with no baby form to bond with (a frog's young is a tadpole, bats have none): any adult accepts the Collar. */
+	public static boolean hasNoYoung(EntityType<?> type) {
+		return type == EntityTypes.FROG || type == EntityTypes.BAT;
 	}
 
 	public static boolean isPassive(Entity entity) {
