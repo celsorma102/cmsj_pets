@@ -2,9 +2,11 @@ package com.cmsj.pet.kind.combat;
 
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.mixin.VexAccessor;
+import com.cmsj.pet.PetMinions;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.goal.PetFollowOwnerGoal;
+import com.cmsj.pet.goal.VexSummonerTargetGoal;
 import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
@@ -44,6 +46,10 @@ public final class VexKind implements PetKind {
 		if (pet instanceof Vex vex) {
 			((VexAccessor) vex).cmsj$setHasLimitedLife(false);
 			((MobAccessor) vex).cmsj$getGoalSelector().removeAllGoals(goal -> goal instanceof PetFollowOwnerGoal);
+			if (PetMinions.isMinion(vex)) {
+				// Summoned by an evoker: fights what the evoker fights, not only what it was summoned against.
+				((MobAccessor) vex).cmsj$getTargetSelector().addGoal(0, new VexSummonerTargetGoal(vex));
+			}
 		}
 	}
 
