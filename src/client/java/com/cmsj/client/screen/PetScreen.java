@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -109,6 +110,11 @@ public class PetScreen extends AbstractContainerScreen<PetMenu> {
 			addRenderableWidget(new PetTabButton(leftPos - 25, topPos + 98, new ItemStack(Items.BUNDLE),
 					Component.translatable("container.cmsj_pets.pet.saddlebags"), false, () -> pressButton(PetMenu.BUTTON_BAGS)));
 		}
+	}
+
+	/** The strip of tabs left of the panel, which other mods' panels must not cover. */
+	public Rect2i tabArea() {
+		return new Rect2i(leftPos - 25, topPos + 8, 25, 120);
 	}
 
 	private void openStats() {

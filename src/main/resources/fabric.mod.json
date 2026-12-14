@@ -20,6 +20,9 @@
 		],
 		"client": [
 			"com.cmsj.client.Cmsj_petsClient"
+		],
+		"jei_mod_plugin": [
+			"com.cmsj.client.jei.CmsjPetsJeiPlugin"
 		]
 	},
 	"mixins": [
@@ -34,5 +37,8 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"jei": "*"
 	}
 }

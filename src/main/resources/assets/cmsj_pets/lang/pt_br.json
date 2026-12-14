@@ -826,5 +826,13 @@
   "skill.cmsj_pets.night_sight": "Olhos Noturnos",
   "skill.cmsj_pets.night_sight.desc": "Você ganha Visão Noturna perto do morcego",
   "skill.cmsj_pets.nocturnal": "Noturno",
-  "skill.cmsj_pets.nocturnal.desc": "À noite o morcego leva 40%% menos dano"
+  "skill.cmsj_pets.nocturnal.desc": "À noite o morcego leva 40%% menos dano",
+  "jei.cmsj_pets.production": "Produção de Pets",
+  "jei.cmsj_pets.production.common": "Produzido enquanto o pet está alimentado",
+  "jei.cmsj_pets.production.rare": "Produzido de vez em quando; a habilidade Qualidade aumenta a chance",
+  "jei.cmsj_pets.collar.leather": "Captura os mobs que pedem coleira de couro.",
+  "jei.cmsj_pets.collar.iron": "Captura os mobs que pedem coleira de ferro ou inferior.",
+  "jei.cmsj_pets.collar.diamond": "Captura os mobs que pedem coleira de diamante ou inferior.",
+  "jei.cmsj_pets.collar.netherite": "Captura todos os mobs que uma coleira pode levar.",
+  "jei.cmsj_pets.collar.capture": "Clique com o botão direito no mob. Enfraqueça os hostis antes, pegue os passivos filhotes e dome as montarias do jeito vanilla. O Bestiário mostra o que cada mob exige."
 }
