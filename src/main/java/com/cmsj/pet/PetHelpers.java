@@ -1,5 +1,9 @@
 package com.cmsj.pet;
 
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.core.registries.Registries;
 import com.cmsj.pet.skill.PetSkills;
 import com.cmsj.pet.skill.PetStat;
 import net.minecraft.core.Holder;
@@ -80,6 +84,18 @@ public final class PetHelpers {
 	}
 
 	/** A hit in close combat: the attacker itself dealt it, and it is no thorns. */
+	/** TACZ's bullets: its own damage types, which it does not count as projectiles. Empty without TACZ. */
+	private static final TagKey<DamageType> BULLETS = TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("tacz", "bullets"));
+
+	public static boolean bullet(DamageSource source) {
+		return source.is(BULLETS);
+	}
+
+	/** An arrow, any other projectile or a bullet: what the ranged skills work on. */
+	public static boolean shot(DamageSource source) {
+		return source.is(DamageTypeTags.IS_PROJECTILE) || bullet(source);
+	}
+
 	public static boolean melee(DamageSource source) {
 		return source.getEntity() != null && source.getDirectEntity() == source.getEntity() && !source.is(DamageTypes.THORNS);
 	}

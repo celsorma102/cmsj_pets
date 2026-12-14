@@ -1,5 +1,12 @@
 package com.cmsj.gametest;
 
+import java.util.Map;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import com.cmsj.pet.skill.PetAbilities;
+import com.cmsj.pet.PetAttachments;
 import com.cmsj.pet.Pets;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
@@ -62,7 +69,58 @@ public class PetTaczGameTest implements FabricClientGameTest {
 			look(context, "zombie");
 			context.takeScreenshot("tacz_zombie");
 			discard(armed);
+
+			// The arrows' own effects travel with the bullets.
+			UUID[] stray = duel(EntityTypes.STRAY, 17, ItemStack.EMPTY, -8.0);
+			UUID[] bogged = duel(EntityTypes.BOGGED, EntityTypes.PIG, 17, ItemStack.EMPTY, 8.0);
+			context.waitTicks(60);
+			check(server(server -> mob(server, stray[1]).hasEffect(MobEffects.SLOWNESS)), "a stray's bullets should slow");
+			check(server(server -> mob(server, bogged[1]).hasEffect(MobEffects.POISON)), "a bogged's bullets should poison");
+			discard(stray);
+			discard(bogged);
+
+			// Piercing bolts: the bullet goes on to the husk behind.
+			float without = behindDamage(context, 0, -8.0);
+			float with = behindDamage(context, 2, 8.0);
+			System.out.println("PIERCE behind: without " + without + ", with " + with);
+			check(with > without, "Piercing bolts should reach the husk behind, without " + without + ", with " + with);
+
+			// Sharp arrows, on a bullet, is a percentage.
+			float[] dealt = server(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				Mob pet = spawn(player, EntityTypes.SKELETON, 0.0, -4.0);
+				Pets.makePet(pet, player);
+				Mob target = spawn(player, EntityTypes.HUSK, 0.0, -8.0);
+				DamageSource source = new DamageSource(player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+						.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("tacz", "bullet"))), pet);
+				float plain = PetAbilities.modifyDamage(target, player.level(), source, 10.0F);
+				pet.setAttached(PetAttachments.PET, Pets.get(pet).withSkills(Map.of("sharp_arrows", 5)));
+				float sharp = PetAbilities.modifyDamage(target, player.level(), source, 10.0F);
+				pet.discard();
+				target.discard();
+				return new float[]{plain, sharp};
+			});
+			check(dealt[0] < 10.0F && Math.abs(dealt[1] / dealt[0] - 1.25F) < 0.01F, "Sharp arrows 5 should add 25% to a bullet, "
+					+ dealt[0] + " -> " + dealt[1]);
 		}
+	}
+
+	/** Damage taken by a husk standing behind the target of a pet skeleton with this rank of Piercing bolts. */
+	private float behindDamage(ClientGameTestContext context, int rank, double x) {
+		UUID[] piercer = duel(EntityTypes.SKELETON, 17, ItemStack.EMPTY, x);
+		UUID behind = server(server -> {
+			Mob pet = mob(server, piercer[0]);
+			pet.setAttached(PetAttachments.PET, Pets.get(pet).withSkills(Map.of("piercing_bolts", rank)));
+			Mob husk = spawn(server.getPlayerList().getPlayers().getFirst(), EntityTypes.HUSK, x, 14.0);
+			husk.setNoAi(true);
+			husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+			husk.setHealth(1000.0F);
+			return husk.getUUID();
+		});
+		context.waitTicks(60);
+		float taken = 1000.0F - health(behind);
+		discard(new UUID[]{piercer[0], piercer[1], behind});
+		return taken;
 	}
 
 	/** Brings the camera next to the pet, to see how it holds the gun. */
@@ -78,13 +136,17 @@ public class PetTaczGameTest implements FabricClientGameTest {
 
 	/** A pet holding the gun and, eight blocks from it, a tough husk that does nothing. */
 	private UUID[] duel(EntityType<? extends Mob> type, int loaded, ItemStack offhand, double x) {
+		return duel(type, EntityTypes.HUSK, loaded, offhand, x);
+	}
+
+	private UUID[] duel(EntityType<? extends Mob> type, EntityType<? extends Mob> targetType, int loaded, ItemStack offhand, double x) {
 		return server(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			Mob pet = spawn(player, type, x, 4.0);
 			Pets.makePet(pet, player);
 			pet.setItemSlot(EquipmentSlot.MAINHAND, GunItemBuilder.create().setId(GUN).setAmmoCount(loaded).setFireMode(FireMode.SEMI).build());
 			pet.setItemSlot(EquipmentSlot.OFFHAND, offhand.copy());
-			Mob target = spawn(player, EntityTypes.HUSK, x, 12.0);
+			Mob target = spawn(player, targetType, x, 12.0);
 			target.setNoAi(true);
 			target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
 			target.setHealth(1000.0F);

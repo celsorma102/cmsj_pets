@@ -1,4 +1,4 @@
-package com.cmsj.mixin;
+package com.cmsj.mixin.tacz;
 
 import com.cmsj.compat.tacz.TaczBonus;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +18,7 @@ public abstract class TaczAmmoCheckMixin {
 	@Final
 	private LivingEntity shooter;
 
-	@Inject(method = "needCheckAmmo", at = @At("HEAD"), cancellable = true, remap = false)
+	@Inject(method = "needCheckAmmo", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
 	private void cmsj$freeAmmo(CallbackInfoReturnable<Boolean> cir) {
 		if (TaczBonus.marksman(shooter)) {
 			cir.setReturnValue(false);

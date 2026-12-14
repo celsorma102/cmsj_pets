@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.cmsj.mixin.tacz",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "TaczAmmoCheckMixin",
+    "TaczBulletAccessor",
+    "TaczSpreadMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

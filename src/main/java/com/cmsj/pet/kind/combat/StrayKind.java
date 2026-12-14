@@ -1,5 +1,6 @@
 package com.cmsj.pet.kind.combat;
 
+import com.cmsj.pet.PetHelpers;
 import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.skill.PetStat;
 import com.cmsj.pet.skill.SkillTree;
@@ -51,18 +52,19 @@ public final class StrayKind implements PetKind {
 	/** Piercing ice: slowed targets take more arrow damage. */
 	@Override
 	public float modifyDamageDealt(ServerLevel level, Mob stray, LivingEntity victim, DamageSource source, float damage) {
-		return has(stray, PetStat.PIERCING_ICE) && source.is(DamageTypeTags.IS_PROJECTILE) && victim.hasEffect(MobEffects.SLOWNESS)
+		return has(stray, PetStat.PIERCING_ICE) && PetHelpers.shot(source) && victim.hasEffect(MobEffects.SLOWNESS)
 				? damage * (1.0F + SLOWED_BONUS) : damage;
 	}
 
 	/** Frost arrow: every third arrow that hits freezes the target in place for a second. */
 	@Override
 	public void afterHit(ServerLevel level, Mob stray, LivingEntity victim, DamageSource source, float damage) {
-		if (!source.is(DamageTypeTags.IS_PROJECTILE) || !has(stray, PetStat.FROST_ARROW) || !victim.isAlive()) {
+		if (!PetHelpers.shot(source) || !has(stray, PetStat.FROST_ARROW) || !victim.isAlive()) {
 			return;
 		}
 		int hits = HITS.merge(stray.getUUID(), 1, Integer::sum);
-		if (hits < FROST_EVERY) {
+		// Bullets come much faster than arrows: twice as many are needed.
+		if (hits < (PetHelpers.bullet(source) ? 2 * FROST_EVERY : FROST_EVERY)) {
 			return;
 		}
 		HITS.remove(stray.getUUID());

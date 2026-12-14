@@ -3,6 +3,8 @@ package com.cmsj.compat.tacz;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.goal.PetGoal;
+import com.cmsj.pet.skill.PetSkills;
+import com.cmsj.pet.skill.PetStat;
 import com.cmsj.mixin.MobAccessor;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ShootResult;
@@ -25,11 +27,16 @@ import java.util.EnumSet;
 public class TaczGunGoal extends Goal implements PetGoal {
 	private static final int BURST = 3;
 	private static final int BURST_PAUSE = 15;
+	/** Volley: every third burst has two more bullets. */
+	private static final int VOLLEY_EVERY = 3;
+	private static final int VOLLEY_EXTRA = 2;
+	private static final float MAX_QUICKER = 0.6F;
 
 	private final Mob mob;
 	private ItemStack drawn = ItemStack.EMPTY;
 	private int shots;
 	private int pause;
+	private int bursts;
 
 	public TaczGunGoal(Mob mob) {
 		this.mob = mob;
@@ -38,7 +45,7 @@ public class TaczGunGoal extends Goal implements PetGoal {
 
 	@Override
 	public boolean canUse() {
-		return holdsGun(mob) && target() != null;
+		return TaczCompat.holdsGun(mob) && target() != null;
 	}
 
 	@Override
@@ -61,13 +68,27 @@ public class TaczGunGoal extends Goal implements PetGoal {
 
 	@Override
 	public void stop() {
-		IGunOperator.fromLivingEntity(mob).aim(false);
+		if (TaczCompat.enabled()) {
+			try {
+				IGunOperator.fromLivingEntity(mob).aim(false);
+			} catch (LinkageError | RuntimeException e) {
+				TaczCompat.disable(e);
+			}
+		}
 		mob.setAggressive(false);
 		mob.getNavigation().stop();
 	}
 
 	@Override
 	public void tick() {
+		try {
+			fight();
+		} catch (LinkageError | RuntimeException e) {
+			TaczCompat.disable(e);
+		}
+	}
+
+	private void fight() {
 		LivingEntity target = target();
 		if (target == null) {
 			return;
@@ -107,9 +128,11 @@ public class TaczGunGoal extends Goal implements PetGoal {
 		ShootResult result = operator.shoot(() -> pitch, () -> yaw);
 		switch (result) {
 			case SUCCESS -> {
-				if (++shots >= BURST) {
+				boolean volley = PetSkills.stat(mob, PetStat.VOLLEY) > 0.0F && bursts % VOLLEY_EVERY == VOLLEY_EVERY - 1;
+				if (++shots >= (volley ? BURST + VOLLEY_EXTRA : BURST)) {
 					shots = 0;
-					pause = BURST_PAUSE;
+					bursts++;
+					pause = Math.round(BURST_PAUSE * (1.0F - quickDraw()));
 				}
 			}
 			case NEED_BOLT -> operator.bolt();
@@ -120,10 +143,15 @@ public class TaczGunGoal extends Goal implements PetGoal {
 		}
 	}
 
+	/** Quick draw: less time between bursts and a faster reload. */
+	private float quickDraw() {
+		return Math.min(MAX_QUICKER, PetSkills.stat(mob, PetStat.DRAW_SPEED));
+	}
+
 	/** Marksmen reload faster: the reload's start time is pushed back a little every tick. */
 	private void hurryReload(IGunOperator operator) {
 		ShooterDataHolder data = operator.getDataHolder();
-		float faster = TaczBonus.reloadSpeed(mob);
+		float faster = TaczBonus.reloadSpeed(mob) + quickDraw();
 		if (faster > 0.0F && data.reloadStateType.isReloading()) {
 			data.reloadTimestamp -= Math.round(50.0F * faster);
 		}

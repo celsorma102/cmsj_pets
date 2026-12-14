@@ -1,5 +1,8 @@
 package com.cmsj.pet.skill;
 
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
+import com.cmsj.pet.PetHelpers;
 import com.cmsj.mixin.CreeperAccessor;
 import com.cmsj.pet.PetDowned;
 import com.cmsj.pet.Pets;
@@ -83,12 +86,17 @@ public final class PetAbilities {
 		if (attacker != null && !Pets.sameTeam(attacker, victim)) {
 			boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE);
 			boolean explosion = source.is(DamageTypeTags.IS_EXPLOSION);
-			if (projectile || explosion || source.getDirectEntity() instanceof EvokerFangs) {
+			boolean bullet = PetHelpers.bullet(source);
+			if (projectile || bullet || explosion || source.getDirectEntity() instanceof EvokerFangs) {
 				// Melee is halved through the attack damage attribute; arrows, blasts and evoker fangs are halved here.
 				damage *= (float) PetSkills.share(attacker);
 			}
 			if (projectile) {
 				damage += PetSkills.stat(attacker, PetStat.ARROW_DAMAGE);
+			}
+			if (bullet) {
+				// The weapon skills as a percentage: a flat bonus per bullet would be far too much on an automatic gun.
+				damage *= 1.0F + PetSkills.stat(attacker, PetStat.ARROW_DAMAGE) / 15.0F + PetSkills.stat(attacker, PetStat.ATTACK_DAMAGE) / 30.0F;
 			}
 			if (explosion) {
 				damage *= 1.0F + PetSkills.stat(attacker, PetStat.EXPLOSION_DAMAGE);
@@ -184,7 +192,28 @@ public final class PetAbilities {
 		}
 	}
 
+	/** What a skeleton's own arrows or sword would add, carried by its bullets; and Taut string's push. */
+	private static void bulletEffects(LivingEntity victim, Mob pet, DamageSource source, float damage) {
+		EntityType<?> type = pet.getType();
+		if (type == EntityTypes.STRAY) {
+			effect(victim, MobEffects.SLOWNESS, 5.0F, 0, pet);
+		} else if (type == EntityTypes.BOGGED) {
+			effect(victim, MobEffects.POISON, 5.0F, 0, pet);
+		} else if (type == EntityTypes.PARCHED) {
+			effect(victim, MobEffects.WEAKNESS, 5.0F, 0, pet);
+		} else if (type == EntityTypes.WITHER_SKELETON) {
+			effect(victim, MobEffects.WITHER, 10.0F, 0, pet);
+		}
+		float knockback = PetSkills.stat(pet, PetStat.BOW_KNOCKBACK);
+		if (knockback > 0.0F) {
+			victim.knockback(knockback * 0.15, pet.getX() - victim.getX(), pet.getZ() - victim.getZ(), source, damage);
+		}
+	}
+
 	private static void onHit(ServerLevel level, Mob pet, LivingEntity victim, DamageSource source, float damage) {
+		if (PetHelpers.bullet(source)) {
+			bulletEffects(victim, pet, source, damage);
+		}
 		int burn = Math.round(PetSkills.stat(pet, PetStat.BURN) * 20.0F);
 		if (burn > 0) {
 			victim.igniteForTicks(burn);

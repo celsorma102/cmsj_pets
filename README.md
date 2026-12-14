@@ -88,6 +88,19 @@ With TACZ Refabricated for 26.4 installed, a combat pet holding a gun in its mai
 - Put the ammunition in the pet's off hand; it reloads from there.
 - Pets of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) spend no ammunition, and with levels they spread less, reload faster, hit harder and shoot from farther.
 
+The attack skills of the pet's tree work with the gun too:
+
+| Skill | With a gun |
+|---|---|
+| Sharp Arrows, Black Blade | +5% bullet damage per rank |
+| Quick Draw | shorter pause between bursts and faster reload |
+| Taut String | bullets push the target |
+| Piercing Bolts | bullets go through more enemies |
+| Volley | every 3rd burst has 2 more bullets |
+| Flame Arrows, Headshot, Hunter's Mark and other on-hit skills | same as with arrows |
+
+Bullets also carry the skeleton variant's own effect: Slowness (stray), Poison (bogged), Weakness (parched) or Wither (wither skeleton).
+
 To build, put the TACZ jar in `libs/` (it is not part of this repository). `./gradlew -Ptacz runClientGameTest` runs the tests with it, and also needs the Forge Config API Port jar there.
 
 ## Configuration

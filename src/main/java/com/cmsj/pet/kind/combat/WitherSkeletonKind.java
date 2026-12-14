@@ -1,5 +1,6 @@
 package com.cmsj.pet.kind.combat;
 
+import com.cmsj.pet.PetHelpers;
 import com.cmsj.pet.Pets;
 import com.cmsj.pet.kind.PetKind;
 import com.cmsj.pet.skill.PetStat;
@@ -52,7 +53,7 @@ public final class WitherSkeletonKind implements PetKind {
 	/** Decay: each hit makes the Wither stronger. */
 	@Override
 	public void afterHit(ServerLevel level, Mob skeleton, LivingEntity victim, DamageSource source, float damage) {
-		if (melee(source) && has(skeleton, PetStat.DECAY) && victim.isAlive()) {
+		if ((melee(source) || PetHelpers.bullet(source)) && has(skeleton, PetStat.DECAY) && victim.isAlive()) {
 			// Runs before the vanilla hit adds Wither I, which never lowers a stronger Wither.
 			MobEffectInstance wither = victim.getEffect(MobEffects.WITHER);
 			int amplifier = wither == null ? 0 : Math.min(DECAY_MAX_AMPLIFIER, wither.getAmplifier() + 1);
