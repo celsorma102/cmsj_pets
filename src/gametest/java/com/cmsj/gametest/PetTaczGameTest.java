@@ -79,6 +79,13 @@ public class PetTaczGameTest implements FabricClientGameTest {
 			discard(stray);
 			discard(bogged);
 
+			// Every type of gun is fired, each its own way. Launchers cost even a skeleton its ammunition.
+			for (String gun : new String[]{"hk_mp5a5", "ak47", "sks_tactical", "ai_awp", "db_long", "m249"}) {
+				check(damageWith(context, gun, 5) > 0.0F, "a pet skeleton should hit with " + gun);
+			}
+			check(damageWith(context, "rpg7", 0) == 0.0F, "a pet skeleton should not get free rockets");
+			check(damageWith(context, "rpg7", 1) > 0.0F, "a pet skeleton should fire a loaded rocket launcher");
+
 			// Piercing bolts: the bullet goes on to the husk behind.
 			float without = behindDamage(context, 0, -8.0);
 			float with = behindDamage(context, 2, 8.0);
@@ -103,6 +110,21 @@ public class PetTaczGameTest implements FabricClientGameTest {
 			check(dealt[0] < 10.0F && Math.abs(dealt[1] / dealt[0] - 1.25F) < 0.01F, "Sharp arrows 5 should add 25% to a bullet, "
 					+ dealt[0] + " -> " + dealt[1]);
 		}
+	}
+
+	/** Damage a husk takes from a pet skeleton holding this gun with so many rounds in it. */
+	private float damageWith(ClientGameTestContext context, String id, int loaded) {
+		UUID[] pair = duel(EntityTypes.SKELETON, 0, ItemStack.EMPTY, -8.0);
+		server(server -> {
+			mob(server, pair[0]).setItemSlot(EquipmentSlot.MAINHAND, GunItemBuilder.create()
+					.setId(Identifier.fromNamespaceAndPath("tacz", id)).setAmmoCount(loaded).setFireMode(FireMode.SEMI).build());
+			return 0;
+		});
+		context.waitTicks(140);
+		float taken = 1000.0F - health(pair[1]);
+		System.out.println("GUN " + id + " loaded " + loaded + ": " + taken);
+		discard(pair);
+		return taken;
 	}
 
 	/** Damage taken by a husk standing behind the target of a pet skeleton with this rank of Piercing bolts. */

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
  */
 public final class TaczBonus {
 	private static final int TOP_LEVEL = 30;
+	private static final double MAX_RANGE = 64.0;
 
 	private TaczBonus() {
 	}
@@ -27,14 +28,14 @@ public final class TaczBonus {
 		return atLevelOne + (atTopLevel - atLevelOne) * share * share;
 	}
 
-	/** Bullets in a burst: 1 at first, 2 from level 12, 3 from 19, 4 from 24 and 5 from 28. */
-	public static int burst(Mob pet) {
-		return Math.round(grown(pet, 1.0F, 5.0F));
+	/** Bullets in a burst, more with levels, by the type of the gun. */
+	public static int burst(Mob pet, GunProfile gun) {
+		return Math.round(grown(pet, gun.burstAtLevelOne, gun.burstAtTopLevel));
 	}
 
 	/** Ticks between bursts. */
-	public static int pause(Mob pet) {
-		return Math.round(grown(pet, 30.0F, 8.0F));
+	public static int pause(Mob pet, GunProfile gun) {
+		return Math.round(grown(pet, 30.0F, 8.0F) * gun.pause);
 	}
 
 	/** Multiplies the bullet spread. */
@@ -52,7 +53,8 @@ public final class TaczBonus {
 		return marksman(shooter) ? grown(shooter, 0.7F, 1.6F) : 1.0F;
 	}
 
-	public static double range(LivingEntity shooter) {
-		return marksman(shooter) ? grown(shooter, 20.0F, 40.0F) : 24.0;
+	/** From how far the pet shoots this type of gun: skeletons from closer at first, much farther later. */
+	public static double range(LivingEntity shooter, GunProfile gun) {
+		return marksman(shooter) ? Math.min(MAX_RANGE, gun.range * grown(shooter, 0.8F, 1.6F)) : gun.range;
 	}
 }

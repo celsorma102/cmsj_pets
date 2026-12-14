@@ -1,6 +1,7 @@
 package com.cmsj.compat.tacz;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import org.slf4j.Logger;
@@ -63,7 +64,9 @@ public final class TaczCompat {
 		String[][] methods = {
 				{"api.entity.IGunOperator", "fromLivingEntity", "draw", "shoot", "aim", "bolt", "reload", "getDataHolder"},
 				{"api.entity.ShootResult"},
-				{"api.item.IGun", "getIGunOrNull"},
+				{"api.item.IGun", "getIGunOrNull", "getGunId"},
+				{"api.TimelessAPI", "getCommonGunIndex"},
+				{"resource.index.CommonGunIndex", "getType"},
 				{"api.event.common.EntityHurtByGunEvent", "getAttacker", "getBaseAmount"},
 				{"entity.shooter.ShooterDataHolder"},
 		};
@@ -117,6 +120,24 @@ public final class TaczCompat {
 		}
 	}
 
+	/** The type of the gun the mob holds; a rifle when unknown. */
+	static GunProfile profile(LivingEntity holder) {
+		if (!enabled) {
+			return GunProfile.RIFLE;
+		}
+		try {
+			return guns.profile(holder);
+		} catch (LinkageError | RuntimeException e) {
+			disable(e);
+			return GunProfile.RIFLE;
+		}
+	}
+
+	/** Pet skeletons spend no ammunition, except with rocket and grenade launchers. */
+	public static boolean freeAmmo(LivingEntity shooter) {
+		return TaczBonus.marksman(shooter) && profile(shooter) != GunProfile.RPG;
+	}
+
 	/**
 	 * The part compiled against TACZ. It is left out of a build made without the TACZ jar (see build.gradle), so it is
 	 * only reached by name.
@@ -127,5 +148,7 @@ public final class TaczCompat {
 		void addGoal(Mob pet, GoalSelector goals);
 
 		boolean holdsGun(Mob pet);
+
+		GunProfile profile(LivingEntity holder);
 	}
 }

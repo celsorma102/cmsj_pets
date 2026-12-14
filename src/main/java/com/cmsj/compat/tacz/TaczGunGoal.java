@@ -29,6 +29,10 @@ public class TaczGunGoal extends Goal implements PetGoal {
 	private static final int VOLLEY_EVERY = 3;
 	private static final int VOLLEY_EXTRA = 2;
 	private static final float MAX_QUICKER = 0.6F;
+	/** How far along its aim a pet must be before a shot, with the types that take aim. */
+	private static final float AIMED = 0.9F;
+	/** No rocket while a friend (or the shooter) is this close to the target. */
+	private static final double BLAST_CLEARANCE = 6.0;
 
 	private final Mob mob;
 	private ItemStack drawn = ItemStack.EMPTY;
@@ -106,7 +110,8 @@ public class TaczGunGoal extends Goal implements PetGoal {
 		mob.yHeadRot = yaw;
 		mob.setXRot(pitch);
 
-		double range = TaczBonus.range(mob);
+		GunProfile gun = TaczCompat.profile(mob);
+		double range = TaczBonus.range(mob, gun);
 		boolean clear = mob.distanceToSqr(target) <= range * range && mob.getSensing().hasLineOfSight(target);
 		if (clear) {
 			mob.getNavigation().stop();
@@ -120,18 +125,19 @@ public class TaczGunGoal extends Goal implements PetGoal {
 			pause--;
 			return;
 		}
-		if (!clear) {
+		if (!clear || gun.takesAim && operator.getSynAimingProgress() < AIMED || gun == GunProfile.RPG && !safeToBlast(target)) {
 			return;
 		}
 		ShootResult result = operator.shoot(() -> pitch, () -> yaw);
 		switch (result) {
 			case SUCCESS -> {
-				boolean volley = PetSkills.stat(mob, PetStat.VOLLEY) > 0.0F && bursts % VOLLEY_EVERY == VOLLEY_EVERY - 1;
-				int burst = TaczBonus.burst(mob);
+				// Snipers and launchers stay at one shot.
+				boolean volley = gun.burstAtTopLevel > 1 && PetSkills.stat(mob, PetStat.VOLLEY) > 0.0F && bursts % VOLLEY_EVERY == VOLLEY_EVERY - 1;
+				int burst = TaczBonus.burst(mob, gun);
 				if (++shots >= (volley ? burst + VOLLEY_EXTRA : burst)) {
 					shots = 0;
 					bursts++;
-					pause = Math.round(TaczBonus.pause(mob) * (1.0F - quickDraw()));
+					pause = Math.round(TaczBonus.pause(mob, gun) * (1.0F - quickDraw()));
 				}
 			}
 			case NEED_BOLT -> operator.bolt();
@@ -140,6 +146,12 @@ public class TaczGunGoal extends Goal implements PetGoal {
 			default -> {
 			}
 		}
+	}
+
+	/** True when the explosion on the target would reach neither the shooter nor anyone on its side. */
+	private boolean safeToBlast(LivingEntity target) {
+		return mob.distanceToSqr(target) > BLAST_CLEARANCE * BLAST_CLEARANCE && mob.level().getEntitiesOfClass(LivingEntity.class,
+				target.getBoundingBox().inflate(BLAST_CLEARANCE), other -> Pets.sameTeam(mob, other)).isEmpty();
 	}
 
 	/** Quick draw: less time between bursts and a faster reload. */

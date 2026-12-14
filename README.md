@@ -86,14 +86,26 @@ Planned next: dolphin, squid and glow squid, then phantom, guardian, shulker, en
 With TACZ Refabricated for 26.4 installed, a combat pet holding a gun in its main hand shoots with it.
 
 - Put the ammunition in the pet's off hand; it reloads from there. Pets of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) spend none.
-- Levels matter a lot, and most near the top: bursts go from 1 bullet to 2 (level 12), 3 (level 19), 4 (level 24) and 5 (level 28), with shorter pauses.
+- Levels matter a lot, most near the top: longer bursts and shorter pauses.
+- Each type of gun is used its own way:
+
+| Gun type | Bullets per burst (level 1 to 30) | Pause | Range | |
+|---|---|---|---|---|
+| Pistol | 1 to 3 | short | 20 | |
+| SMG | 2 to 7 | short | 18 | |
+| Rifle (and types from gun packs) | 1 to 5 | medium | 28 | |
+| DMR | 1 to 2 | medium | 36 | aims before firing |
+| Sniper | 1 | long | 48 | aims before firing |
+| Shotgun | 1 to 2 | long | 8 | closes in |
+| Machine gun | 3 to 12 | long | 28 | |
+| Rocket or grenade launcher | 1 | very long | 32 | skeletons spend ammunition too; no shot with a friend near the target |
 
 | Skeleton family | Level 1 | Level 30 |
 |---|---|---|
 | Bullet damage | -30% | +60% |
 | Spread | 40% wider | 70% narrower |
 | Reload | 30% slower | 60% faster |
-| Range (others: 24) | 20 blocks | 40 blocks |
+| Range | 20% shorter | 60% longer (64 at most) |
 
 The attack skills of the pet's tree work with the gun too:
 
