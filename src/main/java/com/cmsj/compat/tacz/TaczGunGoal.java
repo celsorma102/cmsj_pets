@@ -25,8 +25,6 @@ import java.util.EnumSet;
  * flag, which vanilla attack goals also need, so a pet told to stay still shoots from where it is.
  */
 public class TaczGunGoal extends Goal implements PetGoal {
-	private static final int BURST = 3;
-	private static final int BURST_PAUSE = 15;
 	/** Volley: every third burst has two more bullets. */
 	private static final int VOLLEY_EVERY = 3;
 	private static final int VOLLEY_EXTRA = 2;
@@ -129,10 +127,11 @@ public class TaczGunGoal extends Goal implements PetGoal {
 		switch (result) {
 			case SUCCESS -> {
 				boolean volley = PetSkills.stat(mob, PetStat.VOLLEY) > 0.0F && bursts % VOLLEY_EVERY == VOLLEY_EVERY - 1;
-				if (++shots >= (volley ? BURST + VOLLEY_EXTRA : BURST)) {
+				int burst = TaczBonus.burst(mob);
+				if (++shots >= (volley ? burst + VOLLEY_EXTRA : burst)) {
 					shots = 0;
 					bursts++;
-					pause = Math.round(BURST_PAUSE * (1.0F - quickDraw()));
+					pause = Math.round(TaczBonus.pause(mob) * (1.0F - quickDraw()));
 				}
 			}
 			case NEED_BOLT -> operator.bolt();
@@ -152,7 +151,7 @@ public class TaczGunGoal extends Goal implements PetGoal {
 	private void hurryReload(IGunOperator operator) {
 		ShooterDataHolder data = operator.getDataHolder();
 		float faster = TaczBonus.reloadSpeed(mob) + quickDraw();
-		if (faster > 0.0F && data.reloadStateType.isReloading()) {
+		if (faster != 0.0F && data.reloadStateType.isReloading()) {
 			data.reloadTimestamp -= Math.round(50.0F * faster);
 		}
 	}

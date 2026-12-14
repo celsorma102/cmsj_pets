@@ -6,8 +6,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 
 /**
- * What a pet of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) is better at with a gun.
- * The bonuses grow from level 1 to 30. No TACZ class is used here, so the mixins can call it freely.
+ * How a pet's level shapes its gun fighting: weak at first and very strong near level 30. Every pet gets longer bursts
+ * with shorter pauses; pets of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) also go from
+ * worse than the others to much better in damage, aim, reload and range. No TACZ class is used here, so the mixins can
+ * call it freely.
  */
 public final class TaczBonus {
 	private static final int TOP_LEVEL = 30;
@@ -19,27 +21,38 @@ public final class TaczBonus {
 		return shooter instanceof AbstractSkeleton skeleton && Pets.isPet(skeleton);
 	}
 
+	/** From the first value at level 1 to the second at level 30, growing faster the higher the level. */
 	private static float grown(LivingEntity shooter, float atLevelOne, float atTopLevel) {
 		float share = Math.clamp((Pets.get((Mob) shooter).level() - 1) / (float) (TOP_LEVEL - 1), 0.0F, 1.0F);
-		return atLevelOne + (atTopLevel - atLevelOne) * share;
+		return atLevelOne + (atTopLevel - atLevelOne) * share * share;
+	}
+
+	/** Bullets in a burst: 1 at first, 2 from level 12, 3 from 19, 4 from 24 and 5 from 28. */
+	public static int burst(Mob pet) {
+		return Math.round(grown(pet, 1.0F, 5.0F));
+	}
+
+	/** Ticks between bursts. */
+	public static int pause(Mob pet) {
+		return Math.round(grown(pet, 30.0F, 8.0F));
 	}
 
 	/** Multiplies the bullet spread. */
 	public static float spread(LivingEntity shooter) {
-		return marksman(shooter) ? grown(shooter, 0.75F, 0.5F) : 1.0F;
+		return marksman(shooter) ? grown(shooter, 1.4F, 0.3F) : 1.0F;
 	}
 
-	/** How much faster the reload goes. */
+	/** How much faster (slower, when negative) the reload goes. */
 	public static float reloadSpeed(LivingEntity shooter) {
-		return marksman(shooter) ? grown(shooter, 0.10F, 0.33F) : 0.0F;
+		return marksman(shooter) ? grown(shooter, -0.3F, 0.6F) : 0.0F;
 	}
 
-	/** Multiplies the bullet damage. */
+	/** Multiplies the bullet damage, on top of the pet's strength share. */
 	public static float damage(LivingEntity shooter) {
-		return marksman(shooter) ? grown(shooter, 1.05F, 1.10F) : 1.0F;
+		return marksman(shooter) ? grown(shooter, 0.7F, 1.6F) : 1.0F;
 	}
 
 	public static double range(LivingEntity shooter) {
-		return marksman(shooter) ? 32.0 : 24.0;
+		return marksman(shooter) ? grown(shooter, 20.0F, 40.0F) : 24.0;
 	}
 }
