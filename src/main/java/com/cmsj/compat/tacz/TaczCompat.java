@@ -1,6 +1,5 @@
 package com.cmsj.compat.tacz;
 
-import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -22,6 +21,7 @@ public final class TaczCompat {
 	private static final String TACZ = "com.tacz.guns.";
 
 	private static volatile boolean enabled;
+	private static Guns guns;
 
 	private TaczCompat() {
 	}
@@ -38,9 +38,13 @@ public final class TaczCompat {
 			return;
 		}
 		try {
-			Events.register();
+			guns = (Guns) Class.forName("com.cmsj.compat.tacz.TaczGuns").getDeclaredConstructor().newInstance();
+			guns.register();
 			enabled = true;
-		} catch (LinkageError | RuntimeException e) {
+		} catch (ClassNotFoundException e) {
+			LOGGER.warn("Pets will not use guns: this build of CMSJ Pets was made without TACZ support");
+			return;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			disable(e);
 			return;
 		}
@@ -96,7 +100,7 @@ public final class TaczCompat {
 
 	public static void addGoal(Mob pet, GoalSelector goals) {
 		if (enabled) {
-			goals.addGoal(1, new TaczGunGoal(pet));
+			guns.addGoal(pet, goals);
 		}
 	}
 
@@ -106,20 +110,22 @@ public final class TaczCompat {
 			return false;
 		}
 		try {
-			return TaczGunGoal.holdsGun(pet);
+			return guns.holdsGun(pet);
 		} catch (LinkageError | RuntimeException e) {
 			disable(e);
 			return false;
 		}
 	}
 
-	private static final class Events {
-		static void register() {
-			EntityHurtByGunEvent.PRE.register(event -> {
-				if (enabled && event.getAttacker() != null) {
-					event.setBaseAmount(event.getBaseAmount() * TaczBonus.damage(event.getAttacker()));
-				}
-			});
-		}
+	/**
+	 * The part compiled against TACZ. It is left out of a build made without the TACZ jar (see build.gradle), so it is
+	 * only reached by name.
+	 */
+	interface Guns {
+		void register();
+
+		void addGoal(Mob pet, GoalSelector goals);
+
+		boolean holdsGun(Mob pet);
 	}
 }

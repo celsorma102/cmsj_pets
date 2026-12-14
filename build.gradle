@@ -38,6 +38,13 @@ loom {
 	}
 }
 
+// TACZ (guns for pets) is optional, and its jar is not ours to put in the repository. Without it in libs/ (as on
+// GitHub Actions) the classes that need it are left out, and the jar built has no gun support.
+def hasTacz = !fileTree(dir: "libs", include: "TACZ*.jar").isEmpty()
+if (!hasTacz) {
+	logger.warn("No TACZ jar in libs/: building without gun support")
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -73,6 +80,16 @@ fabricApi {
 dependencies {
 	gametestCompileOnly fileTree(dir: "libs", include: "TACZ*.jar")
 	gametestCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+}
+
+if (!hasTacz) {
+	sourceSets.main.java.exclude "com/cmsj/compat/tacz/TaczGuns.java", "com/cmsj/compat/tacz/TaczGunGoal.java"
+	sourceSets.gametest.java.exclude "com/cmsj/gametest/PetTaczGameTest.java"
+	tasks.named("processGametestResources") {
+		filesMatching("fabric.mod.json") {
+			filter { line -> line.contains("PetTaczGameTest") ? null : line }
+		}
+	}
 }
 
 processResources {

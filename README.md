@@ -101,7 +101,7 @@ The attack skills of the pet's tree work with the gun too:
 
 Bullets also carry the skeleton variant's own effect: Slowness (stray), Poison (bogged), Weakness (parched) or Wither (wither skeleton).
 
-To build, put the TACZ jar in `libs/` (it is not part of this repository). `./gradlew -Ptacz runClientGameTest` runs the tests with it, and also needs the Forge Config API Port jar there.
+To build with gun support, put the TACZ jar in `libs/` (it is not part of this repository). Without it, as on GitHub Actions, the mod still builds, with no gun support: release jars must be built with the TACZ jar present. `./gradlew -Ptacz runClientGameTest` runs the tests with it, and also needs the Forge Config API Port jar there.
 
 ## Configuration
 
