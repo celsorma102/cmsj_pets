@@ -3,14 +3,10 @@
 	"id": "cmsj_pets",
 	"version": "${version}",
 	"name": "CMSJ Pets",
-	"description": "Turns vanilla mobs into pets that fight and help the way they already do in the game.",
+	"description": "Capture mobs with a Collar, level them up and grow them through skill trees: fighters, mounts that carry you, and passive pets that produce items and support you.",
 	"authors": [
-		"Me!"
+		"celsorma102"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "CC0-1.0",
 	"icon": "assets/cmsj_pets/icon.png",
 	"environment": "*",
