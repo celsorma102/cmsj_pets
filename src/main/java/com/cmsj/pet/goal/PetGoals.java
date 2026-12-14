@@ -1,5 +1,6 @@
 package com.cmsj.pet.goal;
 
+import com.cmsj.compat.tacz.TaczCompat;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.PetCategory;
 import com.cmsj.pet.kind.PetKinds;
@@ -42,6 +43,7 @@ public final class PetGoals {
 			return;
 		}
 		goals.addGoal(1, new PetShieldGoal(mob));
+		TaczCompat.addGoal(mob, goals);
 		targets.addGoal(1, new PetOwnerHurtByTargetGoal(mob));
 		targets.addGoal(2, new PetOwnerHurtTargetGoal(mob));
 		if (mob instanceof PathfinderMob pathfinder) {

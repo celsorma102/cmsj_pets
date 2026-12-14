@@ -36,7 +36,8 @@
 			"com.cmsj.gametest.PetIllagerAlliesGameTest",
 			"com.cmsj.gametest.PetPassivesBatch5GameTest",
 			"com.cmsj.gametest.PetWeaponGameTest",
-			"com.cmsj.gametest.PetJeiGameTest"
+			"com.cmsj.gametest.PetJeiGameTest",
+			"com.cmsj.gametest.PetTaczGameTest"
 		]
 	},
 	"depends": {

@@ -1,5 +1,6 @@
 package com.cmsj.pet.kind;
 
+import com.cmsj.compat.tacz.TaczCompat;
 import com.cmsj.mixin.MobAccessor;
 import com.cmsj.pet.PetOrder;
 import com.cmsj.pet.Pets;
@@ -40,6 +41,12 @@ public final class PetBrains {
 			wanted = null;
 		}
 		LivingEntity attacking = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+		// With a gun, the fight is run by the pet's gun goal: the brain must neither attack nor walk.
+		if (wanted != null && TaczCompat.holdsGun(pet)) {
+			brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			return;
+		}
 		if (wanted != null) {
 			if (attacking != wanted) {
 				brain.setMemory(MemoryModuleType.ATTACK_TARGET, wanted);

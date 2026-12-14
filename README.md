@@ -81,6 +81,15 @@ For operators:
 
 Planned next: dolphin, squid and glow squid, then phantom, guardian, shulker, endermite, silverfish, creaking, copper golem, sulfur cube and warden.
 
+## Guns (optional, TACZ Refabricated)
+
+With TACZ Refabricated for 26.4 installed, a combat pet holding a gun in its main hand shoots with it.
+
+- Put the ammunition in the pet's off hand; it reloads from there.
+- Pets of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) spend no ammunition, and with levels they spread less, reload faster, hit harder and shoot from farther.
+
+To build, put the TACZ jar in `libs/` (it is not part of this repository). `./gradlew -Ptacz runClientGameTest` runs the tests with it, and also needs the Forge Config API Port jar there.
+
 ## Configuration
 
 `config/cmsj_pets.json` is created on first run with every default spelled out:

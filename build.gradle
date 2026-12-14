@@ -49,6 +49,13 @@ dependencies {
 	// JEI, optional: compile against its API only, and have the whole mod in the development runs.
 	clientCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
 	localRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
+
+	// TACZ (guns for pets), optional. Its jar is not ours to distribute: put it in libs/ to build.
+	compileOnly fileTree(dir: "libs", include: "TACZ*.jar")
+	// ./gradlew runClientGameTest -Ptacz: run with TACZ and what it needs (both jars in libs/).
+	if (project.hasProperty("tacz")) {
+		localRuntime fileTree(dir: "libs", include: ["TACZ*.jar", "forgeconfigapiport*.jar"])
+	}
 }
 
 fabricApi {
@@ -64,6 +71,7 @@ fabricApi {
 
 // The gametests look into JEI; added after configureTests, which creates their source set.
 dependencies {
+	gametestCompileOnly fileTree(dir: "libs", include: "TACZ*.jar")
 	gametestCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
 }
 

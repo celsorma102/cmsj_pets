@@ -9,6 +9,8 @@
     "AbstractIllagerMixin",
     "AbstractNautilusMixin",
     "AbstractSkeletonMixin",
+    "TaczAmmoCheckMixin",
+    "TaczSpreadMixin",
     "ArmadilloMixin",
     "BatAccessor",
     "BeeMixin",

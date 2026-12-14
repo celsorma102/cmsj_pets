@@ -42,3 +42,6 @@ replay_*.log
 # logs
 
 *.log
+
+# third-party mod jars, not ours to distribute
+libs/
