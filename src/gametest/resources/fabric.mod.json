@@ -5,6 +5,9 @@
 	"name": "CMSJ Pets client gametests",
 	"environment": "*",
 	"entrypoints": {
+		"jei_mod_plugin": [
+			"com.cmsj.gametest.JeiProbe"
+		],
 		"fabric-client-gametest": [
 			"com.cmsj.gametest.PetScreenGameTest",
 			"com.cmsj.gametest.PetsListGameTest",
@@ -32,7 +35,8 @@
 			"com.cmsj.gametest.PetScaleGameTest",
 			"com.cmsj.gametest.PetIllagerAlliesGameTest",
 			"com.cmsj.gametest.PetPassivesBatch5GameTest",
-			"com.cmsj.gametest.PetWeaponGameTest"
+			"com.cmsj.gametest.PetWeaponGameTest",
+			"com.cmsj.gametest.PetJeiGameTest"
 		]
 	},
 	"depends": {

@@ -826,5 +826,13 @@
   "skill.cmsj_pets.night_sight": "Night Eyes",
   "skill.cmsj_pets.night_sight.desc": "You get Night Vision while near the bat",
   "skill.cmsj_pets.nocturnal": "Nocturnal",
-  "skill.cmsj_pets.nocturnal.desc": "At night the bat takes 40%% less damage"
+  "skill.cmsj_pets.nocturnal.desc": "At night the bat takes 40%% less damage",
+  "jei.cmsj_pets.production": "Pet Production",
+  "jei.cmsj_pets.production.common": "Made while the pet is fed",
+  "jei.cmsj_pets.production.rare": "Made now and then; the Quality skill raises the chance",
+  "jei.cmsj_pets.collar.leather": "Captures the mobs that ask for a leather collar.",
+  "jei.cmsj_pets.collar.iron": "Captures the mobs that ask for an iron collar or less.",
+  "jei.cmsj_pets.collar.diamond": "Captures the mobs that ask for a diamond collar or less.",
+  "jei.cmsj_pets.collar.netherite": "Captures every mob a collar can take.",
+  "jei.cmsj_pets.collar.capture": "Right-click a mob with it. Weaken hostile mobs first, take passive ones while young, and tame mounts the vanilla way. The Bestiary shows what each mob needs."
 }

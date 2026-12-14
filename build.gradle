@@ -9,6 +9,14 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	maven {
+		name = "Jared's maven (JEI)"
+		url = "https://maven.blamejared.com/"
+		content {
+			includeGroup "mezz.jei"
+			includeGroupByRegex "net\\.mezzdev.*"
+		}
+	}
 }
 
 loom {
@@ -37,6 +45,10 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// JEI, optional: compile against its API only, and have the whole mod in the development runs.
+	clientCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+	localRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
 }
 
 fabricApi {
@@ -48,6 +60,11 @@ fabricApi {
 		enableGameTests = false
 		enableClientGameTests = true
 	}
+}
+
+// The gametests look into JEI; added after configureTests, which creates their source set.
+dependencies {
+	gametestCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
 }
 
 processResources {
