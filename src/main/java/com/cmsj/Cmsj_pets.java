@@ -42,6 +42,7 @@ public class Cmsj_pets implements ModInitializer {
 		PetInteractions.init();
 		PetKeeper.init();
 		PetBestiary.init();
+		com.cmsj.compat.tacz.TaczCompat.init();
 		PetCommands.init();
 		PetProfiles.init();
 		SkillTrees.init();

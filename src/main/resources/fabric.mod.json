@@ -23,6 +23,7 @@
 	},
 	"mixins": [
 		"cmsj_pets.mixins.json",
+		"cmsj_pets.tacz.mixins.json",
 		{
 			"config": "cmsj_pets.client.mixins.json",
 			"environment": "client"

@@ -81,6 +81,47 @@ For operators:
 
 Planned next: dolphin, squid and glow squid, then phantom, guardian, shulker, endermite, silverfish, creaking, copper golem, sulfur cube and warden.
 
+## Guns (optional, TACZ Refabricated)
+
+With TACZ Refabricated for 26.4 installed, a combat pet holding a gun in its main hand shoots with it.
+
+- Put the ammunition in the pet's off hand; it reloads from there. Pets of the skeleton family (skeleton, stray, bogged, wither skeleton, parched) spend none.
+- Levels matter a lot, most near the top: longer bursts and shorter pauses.
+- Each type of gun is used its own way:
+
+| Gun type | Bullets per burst (level 1 to 30) | Pause | Range | |
+|---|---|---|---|---|
+| Pistol | 1 to 3 | short | 20 | |
+| SMG | 2 to 7 | short | 18 | |
+| Rifle (and types from gun packs) | 1 to 5 | medium | 28 | |
+| DMR | 1 to 2 | medium | 36 | aims before firing |
+| Sniper | 1 | long | 48 | aims before firing |
+| Shotgun | 1 to 2 | long | 8 | closes in |
+| Machine gun | 3 to 12 | long | 28 | |
+| Rocket or grenade launcher | 1 | very long | 32 | skeletons spend ammunition too; no shot with a friend near the target |
+
+| Skeleton family | Level 1 | Level 30 |
+|---|---|---|
+| Bullet damage | -30% | +60% |
+| Spread | 40% wider | 70% narrower |
+| Reload | 30% slower | 60% faster |
+| Range | 20% shorter | 60% longer (64 at most) |
+
+The attack skills of the pet's tree work with the gun too:
+
+| Skill | With a gun |
+|---|---|
+| Sharp Arrows, Black Blade | +5% bullet damage per rank |
+| Quick Draw | shorter pause between bursts and faster reload |
+| Taut String | bullets push the target |
+| Piercing Bolts | bullets go through more enemies |
+| Volley | every 3rd burst has 2 more bullets |
+| Flame Arrows, Headshot, Hunter's Mark and other on-hit skills | same as with arrows |
+
+Bullets also carry the skeleton variant's own effect: Slowness (stray), Poison (bogged), Weakness (parched) or Wither (wither skeleton).
+
+To build with gun support, put the TACZ jar in `libs/` (it is not part of this repository). Without it, as on GitHub Actions, the mod still builds, with no gun support: release jars must be built with the TACZ jar present. `./gradlew -Ptacz runClientGameTest` runs the tests with it, and also needs the Forge Config API Port jar there.
+
 ## Configuration
 
 `config/cmsj_pets.json` is created on first run with every default spelled out:
