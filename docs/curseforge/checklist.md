@@ -9,7 +9,7 @@ Confira as regras atuais do CurseForge antes de enviar.
 - Logo: `logo.png` (512x512)
 - Categoria: Mobs (e, se quiser, Adventure and RPG)
 - Licença: MIT License (a mesma do arquivo `LICENSE`)
-- Capturas de tela: `screenshots/` são dos testes (mundo plano); de preferência, tire as suas jogando.
+- Capturas de tela: envie `screenshots/` (1920x1080, cenas montadas no jogo) na galeria, na ordem dos números.
 
 ## Arquivo
 - `build/libs/cmsj_pets-1.0.0.jar` (não envie o `-sources.jar`)

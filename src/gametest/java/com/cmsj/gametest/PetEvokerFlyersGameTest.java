@@ -67,6 +67,13 @@ public class PetEvokerFlyersGameTest implements FabricClientGameTest {
 	}
 
 	private void flyers() {
+		// The vexes and blazes of the parts above would draw the bee away while it is on its way.
+		server(server -> {
+			server.overworld().getEntitiesOfClass(Mob.class, player(server).getBoundingBox().inflate(64.0)).forEach(Mob::discard);
+			return null;
+		});
+		context.waitTicks(2);
+
 		check(server -> {
 			Mob zombie = spawn(server, EntityTypes.ZOMBIE, -5.0, 4.0, false);
 			return PetFollowOwnerGoal.flies(spawn(server, EntityTypes.BEE, 0.0, 6.0, false)) && PetFollowOwnerGoal.flies(spawn(server, EntityTypes.ALLAY, 1.0, 6.0, false))
