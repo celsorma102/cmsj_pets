@@ -6,7 +6,7 @@ Confira as regras atuais do CurseForge antes de enviar.
 - Nome: CMSJ Pets
 - Resumo: Capture vanilla mobs with a Collar, level them up and grow them through skill trees.
 - Descrição: `description.md`
-- Logo: `logo.png` (400x400)
+- Logo: `logo.png` (512x512)
 - Categoria: Mobs (e, se quiser, Adventure and RPG)
 - Licença: MIT License (a mesma do arquivo `LICENSE`)
 - Capturas de tela: `screenshots/` são dos testes (mundo plano); de preferência, tire as suas jogando.
