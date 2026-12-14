@@ -8,7 +8,7 @@ A Fabric mod for Minecraft **26.4** that lets you capture mobs with a **Collar**
 | Minecraft | 26.4 |
 | Java | 25 or newer |
 | Requires | Fabric Loader 0.20.1+ and Fabric API |
-| License | CC0 |
+| License | MIT |
 
 ## Playing
 
@@ -124,4 +124,4 @@ Other tasks:
 
 ## License
 
-[CC0 1.0](LICENSE)
+[MIT](LICENSE)

@@ -7,7 +7,7 @@
 	"authors": [
 		"celsorma102"
 	],
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/cmsj_pets/icon.png",
 	"environment": "*",
 	"entrypoints": {

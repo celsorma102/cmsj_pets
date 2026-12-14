@@ -8,7 +8,7 @@ Confira as regras atuais do CurseForge antes de enviar.
 - Descrição: `description.md`
 - Logo: `logo.png` (400x400)
 - Categoria: Mobs (e, se quiser, Adventure and RPG)
-- Licença: a do repositório é CC0 (qualquer um pode copiar e republicar). Troque antes de publicar se não for isso que você quer.
+- Licença: MIT License (a mesma do arquivo `LICENSE`)
 - Capturas de tela: `screenshots/` são dos testes (mundo plano); de preferência, tire as suas jogando.
 
 ## Arquivo
